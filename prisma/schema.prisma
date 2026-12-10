@@ -1,0 +1,443 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Goal {
+  WEIGHT_LOSS
+  MUSCLE_GAIN
+  GENERAL_HEALTH
+  ATHLETIC
+}
+
+enum Diet {
+  OMNIVORE
+  VEGETARIAN
+  VEGAN
+  GLUTEN_FREE
+  KETO
+  PLANT_BASED
+}
+
+enum ActivityLevel {
+  SEDENTARY
+  LIGHT
+  MODERATE
+  ACTIVE
+  VERY_ACTIVE
+}
+
+enum ScanSource {
+  IMAGE
+  LABEL_OCR
+  TEXT
+  BARCODE
+}
+
+// A scan is an analysis job, not a user-facing record: when it reaches COMPLETED it has
+// already produced its one FoodLogEntry. There is no review/approval state.
+enum ScanStatus {
+  PROCESSING
+  COMPLETED
+  FAILED
+  CANCELLED
+}
+
+enum NutritionBasis {
+  PER_SERVING
+  PER_100G
+}
+
+enum NutritionProvenance {
+  LABEL_OCR
+  FOOD_DATABASE
+  AI_ESTIMATE
+  USER_CORRECTION
+  MIXED
+}
+
+enum MealType {
+  BREAKFAST
+  LUNCH
+  DINNER
+  SNACK
+}
+
+enum ConsentType {
+  AI_PROCESSING
+  IMAGE_PROCESSING
+  PERSONALIZATION
+  OFFLINE_CACHE
+  PUSH_NOTIFICATIONS
+}
+
+enum MediaStatus {
+  READY
+  DELETED
+}
+
+model User {
+  id                    String             @id @default(cuid())
+  name                  String?
+  email                 String?            @unique
+  emailVerified         DateTime?
+  image                 String?
+  timezone              String             @default("UTC")
+  locale                String             @default("en")
+  onboardingCompletedAt DateTime?
+  deletionPendingAt     DateTime?
+  createdAt             DateTime           @default(now())
+  updatedAt             DateTime           @updatedAt
+  accounts              Account[]
+  sessions              Session[]
+  profile               Profile?
+  targets               NutritionTarget[]
+  consents              Consent[]
+  allergies             UserAllergy[]
+  media                 MediaAsset[]
+  scans                 Scan[]
+  foodLogs              FoodLogEntry[]
+  hydration             HydrationEntry[]
+  bookmarks             Bookmark[]
+  shares                SharedLink[]
+  pushSubs              PushSubscription[]
+  insights              WeeklyInsight[]
+  preferences           Preference?
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+  user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@index([userId])
+}
+
+model Session {
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model VerificationToken {
+  identifier String
+  token      String
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+model Profile {
+  id            String        @id @default(cuid())
+  userId        String        @unique
+  goal          Goal          @default(GENERAL_HEALTH)
+  diet          Diet          @default(OMNIVORE)
+  age           Int           @default(25)
+  ageCapturedAt DateTime      @default(now())
+  weightKg      Decimal       @db.Decimal(6, 2)
+  heightCm      Decimal       @db.Decimal(6, 2)
+  activityLevel ActivityLevel @default(MODERATE)
+  unitSystem    String        @default("METRIC")
+  avatarMediaId String?
+  version       Int           @default(1)
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  user          User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model NutritionTarget {
+  id                   String   @id @default(cuid())
+  userId               String
+  effectiveDate        DateTime @db.Date
+  calories             Int
+  proteinGrams         Decimal  @db.Decimal(8, 2)
+  carbsGrams           Decimal  @db.Decimal(8, 2)
+  fatsGrams            Decimal  @db.Decimal(8, 2)
+  hydrationMl          Int
+  calorieMethod        String   @default("mifflin-generic-v1")
+  macroMethod          String   @default("user-provided-v1")
+  manualOverride       Boolean  @default(false)
+  sourceProfileVersion Int
+  createdAt            DateTime @default(now())
+  user                 User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, effectiveDate, createdAt])
+}
+
+model Consent {
+  id            String      @id @default(cuid())
+  userId        String
+  type          ConsentType
+  granted       Boolean
+  policyVersion String
+  occurredAt    DateTime    @default(now())
+  user          User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, type, occurredAt])
+}
+
+model Allergy {
+  id            String        @id @default(cuid())
+  key           String        @unique
+  name          String
+  synonyms      String[]
+  userAllergies UserAllergy[]
+}
+
+model UserAllergy {
+  userId    String
+  allergyId String
+  note      String?
+  user      User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  allergy   Allergy @relation(fields: [allergyId], references: [id], onDelete: Cascade)
+
+  @@id([userId, allergyId])
+}
+
+model Preference {
+  userId             String   @id
+  hydrationReminders Boolean  @default(false)
+  reminderTimes      String[] @default([])
+  weeklySummary      Boolean  @default(false)
+  offlineCache       Boolean  @default(false)
+  updatedAt          DateTime @updatedAt
+  user               User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// The sanitised image lives in the row itself (`data`/`thumbnailData` are PostgreSQL `bytea`) so
+// uploads do not depend on a writable local disk. Keep this model out of `include: true` reads
+// that do not need the bytes: Prisma loads every scalar of an included model, blobs included.
+model MediaAsset {
+  id            String      @id @default(cuid())
+  userId        String
+  mimeType      String
+  data          Bytes
+  thumbnailData Bytes?
+  bytes         Int
+  checksum      String
+  width         Int
+  height        Int
+  status        MediaStatus @default(READY)
+  createdAt     DateTime    @default(now())
+  deletedAt     DateTime?
+  user          User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  scans         Scan[]
+
+  @@index([userId, createdAt])
+}
+
+model Scan {
+  id                String                 @id @default(cuid())
+  userId            String
+  clientMutationId  String
+  source            ScanSource
+  status            ScanStatus             @default(PROCESSING)
+  stage             String                 @default("QUEUED")
+  scannedAt         DateTime               @default(now())
+  mediaId           String?
+  ocrText           String?
+  correctedOcrText  String?
+  ocrConfidence     Decimal?               @db.Decimal(5, 2)
+  textInput         String?
+  barcode           String?
+  productSnapshotId String?
+  failureCode       String?
+  attempt           Int                    @default(1)
+  currentVersion    Int                    @default(0)
+  model             String?
+  promptVersion     String?
+  createdAt         DateTime               @default(now())
+  updatedAt         DateTime               @updatedAt
+  user              User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  media             MediaAsset?            @relation(fields: [mediaId], references: [id], onDelete: SetNull)
+  productSnapshot   ProductSnapshot?       @relation(fields: [productSnapshotId], references: [id], onDelete: SetNull)
+  versions          ScanNutritionVersion[]
+  narrative         ScanNarrative?
+  foodLogs          FoodLogEntry[]
+  bookmark          Bookmark?
+  shares            SharedLink[]
+
+  @@unique([userId, clientMutationId])
+  @@index([userId, scannedAt, id])
+  @@index([userId, status])
+}
+
+model ScanNutritionVersion {
+  id                  String              @id @default(cuid())
+  scanId              String
+  version             Int
+  foodName            String
+  brand               String?
+  servingDescription  String
+  servingGrams        Decimal?            @db.Decimal(8, 2)
+  basis               NutritionBasis
+  calories            Decimal?            @db.Decimal(9, 2)
+  proteinGrams        Decimal?            @db.Decimal(8, 2)
+  carbsGrams          Decimal?            @db.Decimal(8, 2)
+  fatsGrams           Decimal?            @db.Decimal(8, 2)
+  fiberGrams          Decimal?            @db.Decimal(8, 2)
+  sugarGrams          Decimal?            @db.Decimal(8, 2)
+  sodiumMg            Decimal?            @db.Decimal(10, 2)
+  micronutrients      Json                @default("[]")
+  rating              String?
+  isProcessed         Boolean?
+  provenance          NutritionProvenance
+  confidence          Decimal?            @db.Decimal(4, 3)
+  // Informational "please verify" notes (unreadable values, allergen conflicts). They never
+  // gate logging.
+  fieldsNeedingReview String[]            @default([])
+  parentVersion       Int?
+  createdAt           DateTime            @default(now())
+  scan                Scan                @relation(fields: [scanId], references: [id], onDelete: Cascade)
+  narrative           ScanNarrative?
+  foodLogs            FoodLogEntry[]
+
+  @@unique([scanId, version])
+  @@index([scanId, createdAt])
+}
+
+model ScanNarrative {
+  id                 String                @id @default(cuid())
+  scanId             String                @unique
+  scan               Scan                  @relation(fields: [scanId], references: [id], onDelete: Cascade)
+  nutritionVersionId String?               @unique
+  nutritionVersion   ScanNutritionVersion? @relation(fields: [nutritionVersionId], references: [id], onDelete: SetNull)
+  summary            String
+  healthInsight      String
+  tags               String[]              @default([])
+  ingredients        Json                  @default("[]")
+  alternatives       Json                  @default("[]")
+  disclaimerVersion  String                @default("ai-estimate-v1")
+  createdAt          DateTime              @default(now())
+}
+
+model FoodLogEntry {
+  id                 String                @id @default(cuid())
+  userId             String
+  clientMutationId   String
+  scanId             String?
+  nutritionVersionId String?
+  consumedAt         DateTime
+  localDate          DateTime              @db.Date
+  timezone           String
+  meal               MealType
+  servingQuantity    Decimal?              @db.Decimal(8, 3)
+  consumedGrams      Decimal?              @db.Decimal(8, 2)
+  foodName           String
+  servingDescription String
+  calories           Decimal?              @db.Decimal(9, 2)
+  proteinGrams       Decimal?              @db.Decimal(8, 2)
+  carbsGrams         Decimal?              @db.Decimal(8, 2)
+  fatsGrams          Decimal?              @db.Decimal(8, 2)
+  fiberGrams         Decimal?              @db.Decimal(8, 2)
+  sugarGrams         Decimal?              @db.Decimal(8, 2)
+  sodiumMg           Decimal?              @db.Decimal(10, 2)
+  version            Int                   @default(1)
+  createdAt          DateTime              @default(now())
+  updatedAt          DateTime              @updatedAt
+  deletedAt          DateTime?
+  user               User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  scan               Scan?                 @relation(fields: [scanId], references: [id], onDelete: SetNull)
+  nutritionVersion   ScanNutritionVersion? @relation(fields: [nutritionVersionId], references: [id], onDelete: SetNull)
+
+  @@unique([userId, clientMutationId])
+  @@index([userId, localDate, consumedAt])
+}
+
+model ProductSnapshot {
+  id        String   @id @default(cuid())
+  barcode   String
+  source    String   @default("OPEN_FOOD_FACTS")
+  payload   Json
+  fetchedAt DateTime @default(now())
+  expiresAt DateTime
+  scans     Scan[]
+
+  @@index([barcode, fetchedAt])
+}
+
+model HydrationEntry {
+  id               String    @id @default(cuid())
+  userId           String
+  clientMutationId String
+  amountMl         Int
+  consumedAt       DateTime
+  localDate        DateTime  @db.Date
+  timezone         String
+  createdAt        DateTime  @default(now())
+  deletedAt        DateTime?
+  user             User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, clientMutationId])
+  @@index([userId, localDate, consumedAt])
+}
+
+model Bookmark {
+  userId    String
+  scanId    String   @unique
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  scan      Scan     @relation(fields: [scanId], references: [id], onDelete: Cascade)
+
+  @@id([userId, scanId])
+}
+
+model SharedLink {
+  id        String    @id @default(cuid())
+  userId    String
+  scanId    String
+  version   Int
+  tokenHash String    @unique
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  scan      Scan      @relation(fields: [scanId], references: [id], onDelete: Cascade)
+
+  @@index([userId, scanId])
+}
+
+model PushSubscription {
+  id        String    @id @default(cuid())
+  userId    String
+  endpoint  String    @unique
+  p256dh    String
+  auth      String
+  platform  String?
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model WeeklyInsight {
+  id         String   @id @default(cuid())
+  userId     String
+  weekStart  DateTime @db.Date
+  sourceHash String
+  metrics    Json
+  narrative  String
+  createdAt  DateTime @default(now())
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, weekStart, sourceHash])
+}

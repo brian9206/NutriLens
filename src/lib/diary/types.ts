@@ -1,0 +1,39 @@
+/**
+ * Plain DTO shapes shared by the diary queries (server) and the diary components (client).
+ * Kept out of `queries.ts` because that module is `server-only`.
+ */
+export type DiaryEntryDto = {
+  id: string;
+  scanId: string | null;
+  consumedAt: string;
+  localDate: string;
+  meal: string;
+  servingQuantity: number | null;
+  consumedGrams: number | null;
+  foodName: string;
+  servingDescription: string;
+  calories: number | null;
+  proteinGrams: number | null;
+  carbsGrams: number | null;
+  fatsGrams: number | null;
+  fiberGrams: number | null;
+  sugarGrams: number | null;
+  sodiumMg: number | null;
+  version: number;
+  /** True once the entry has been edited in the diary (the stored version moved past 1). */
+  edited: boolean;
+  mediaId: string | null;
+  source: string | null;
+  scanStatus: string | null;
+  bookmarked: boolean;
+};
+
+/** A scan that has no diary entry yet: still processing, or failed. */
+export type AttentionScanDto = {
+  id: string;
+  status: string;
+  source: string;
+  mediaId: string | null;
+  scannedAt: string;
+  failureCode: string | null;
+};

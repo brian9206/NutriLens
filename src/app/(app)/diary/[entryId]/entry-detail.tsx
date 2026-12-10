@@ -1,0 +1,118 @@
+import Link from "next/link";
+import { AlertTriangle, ArrowLeft, Info } from "lucide-react";
+import { Badge } from "@/components/ui/misc";
+import { formatDateTime, formatNumber } from "@/lib/utils";
+import { getDictionary } from "@/lib/i18n/dictionaries";
+import { createTranslator } from "@/lib/i18n/t";
+import { mealLabel, provenanceLabel, sourceLabel } from "@/lib/i18n/labels";
+import type { Locale } from "@/lib/i18n/config";
+import type { DiaryEntryDto } from "@/lib/diary/types";
+import type { ScanDto } from "@/lib/scans/dto";
+import { NutritionEditForm } from "./nutrition-edit-form";
+import { EntryActions } from "./entry-actions";
+
+/**
+ * One page for one food: the diary entry you can edit, plus the scan analysis it came from.
+ * There is no separate scan screen and no review/approve step.
+ */
+export async function EntryDetail({ entry, scan, timezone, locale }: { entry: DiaryEntryDto; scan: ScanDto | null; timezone: string; locale: Locale }) {
+  const dict = await getDictionary(locale);
+  const t = createTranslator(locale, dict);
+  const d = dict.diary;
+  const food = scan?.current ?? null;
+  const amount = entry.servingQuantity !== null
+    ? t("diary.servingCount", { count: entry.servingQuantity })
+    : entry.consumedGrams !== null
+      ? `${formatNumber(entry.consumedGrams, 0, locale)} ${dict.common.grams}`
+      : entry.servingDescription;
+  const macros: [string, number | null, string][] = [
+    [dict.scanDetail.protein, entry.proteinGrams, "bg-emerald-500"],
+    [dict.scanDetail.carbs, entry.carbsGrams, "bg-cyan-500"],
+    [dict.scanDetail.fats, entry.fatsGrams, "bg-amber-500"],
+    [dict.scanDetail.fiber, entry.fiberGrams, "bg-violet-500"],
+    [dict.scanDetail.sugar, entry.sugarGrams, "bg-rose-500"],
+    [dict.scanDetail.sodiumMg, entry.sodiumMg, "bg-zinc-500"],
+  ];
+  return <div className="page-shell pt-0">
+    <div className="relative -mx-5 mb-5 h-56 overflow-hidden bg-gradient-to-br from-amber-500/20 to-zinc-900">
+      {entry.mediaId ? <img src={`/api/media/${entry.mediaId}`} alt={entry.foodName} className="size-full object-cover" /> : <div className="grid size-full place-items-center text-5xl">🥗</div>}
+      <div className="absolute inset-0 bg-gradient-to-t from-zinc-950 via-transparent to-zinc-950/30" />
+      <Link href="/diary" aria-label={d.backToDiary} className="absolute left-4 top-4 grid size-11 place-items-center rounded-full bg-zinc-950/75 text-zinc-200 backdrop-blur"><ArrowLeft className="size-5" /></Link>
+      <div className="absolute inset-x-5 bottom-4 flex items-end justify-between gap-2">
+        <div><Badge className="bg-zinc-950/70">{mealLabel(entry.meal, t)}</Badge><p className="mt-2 text-[10px] text-zinc-400">{formatDateTime(entry.consumedAt, timezone, locale)}</p></div>
+        {food?.rating && <div className="grid size-14 place-items-center rounded-full bg-amber-500 font-display text-2xl font-extrabold text-zinc-950">{food.rating}</div>}
+      </div>
+    </div>
+
+    <div className="flex items-start justify-between gap-3">
+      <div className="min-w-0"><h1 className="font-display text-3xl font-extrabold tracking-tight">{entry.foodName}</h1>{food?.brand && <p className="mt-1 text-sm text-zinc-400">{food.brand}</p>}</div>
+    </div>
+    <div className="mt-2 flex flex-wrap gap-1">
+      {entry.scanId
+        ? <Badge className="bg-amber-500/10 text-amber-300">{t("diary.fromScan", { source: food ? sourceLabel(scan!.source, t) : d.scanned })}</Badge>
+        : <Badge className="bg-zinc-800 text-zinc-300">{d.manualEntry}</Badge>}
+      {food && <Badge>{provenanceLabel(food.provenance, t)}</Badge>}
+      {food?.confidence !== null && food?.confidence !== undefined && <Badge>{t("scanDetail.confidence", { percent: Math.round(food.confidence * 100) })}</Badge>}
+      {entry.edited && <Badge className="bg-amber-500/10 text-amber-300">{d.edited}</Badge>}
+    </div>
+
+    <section className="mt-4 rounded-2xl border border-zinc-800 bg-zinc-900 p-5">
+      <p className="text-[10px] font-bold uppercase tracking-widest text-zinc-500">{t("diary.caloriesHeader", { serving: amount })}</p>
+      <p className="mt-1 font-display text-5xl font-extrabold tabular">{formatNumber(entry.calories, 0, locale)} <span className="text-sm font-medium text-zinc-400">{dict.common.kcal}</span></p>
+      <div className="mt-5 grid grid-cols-3 gap-2">
+        {macros.map(([label, value, color]) => (
+          <div key={label} className="rounded-xl bg-zinc-800 p-2.5 text-center"><p className="font-display text-lg font-bold tabular">{formatNumber(value, 1, locale)}</p><p className="text-[9px] uppercase tracking-wide text-zinc-500">{label}</p><div className={`mt-1 h-0.5 rounded ${color}`} /></div>
+        ))}
+      </div>
+      <p className="mt-3 text-[10px] leading-4 text-zinc-500">{d.editCountsNote}</p>
+    </section>
+
+    <div className="mt-4"><NutritionEditForm entry={entry} /></div>
+
+    {scan?.narrative?.allergenConflicts.length ? <div role="alert" className="mt-4 rounded-xl border border-red-500/20 bg-red-500/10 p-3"><p className="flex items-center gap-2 text-sm font-bold text-red-200"><AlertTriangle className="size-4" />{dict.scanDetail.allergenConflictTitle}</p><p className="mt-1 text-xs text-red-300">{t("scanDetail.allergenConflictBody", { list: scan.narrative.allergenConflicts.join(", ") })}</p></div> : scan?.narrative?.allergenStatus === "UNKNOWN" ? <div className="mt-4 rounded-xl bg-amber-500/10 p-3 text-xs text-amber-300">{dict.scanDetail.allergenUnknown}</div> : null}
+
+    {food && <ScanAnalysis scan={scan!} food={food} locale={locale} />}
+    <EntryActions entry={entry} />
+    <p className="mt-5 text-center text-[10px] leading-4 text-zinc-600">{dict.scanDetail.aiInsightDisclaimer}</p>
+  </div>;
+}
+
+
+/**
+ * What the scan reported, kept read-only and collapsed: it is the provenance of the entry above,
+ * not a second set of numbers competing with it.
+ */
+async function ScanAnalysis({ scan, food, locale }: { scan: ScanDto; food: NonNullable<ScanDto["current"]>; locale: Locale }) {
+  const dict = await getDictionary(locale);
+  const t = createTranslator(locale, dict);
+  const d = dict.scanDetail;
+  return <details className="mt-5 rounded-2xl border border-zinc-800 bg-zinc-900 p-4">
+    <summary className="cursor-pointer font-display text-lg font-bold">{dict.diary.analysisTitle}</summary>
+    {scan.narrative && <section className="mt-3 rounded-xl border border-amber-500/20 bg-amber-500/5 p-4"><p className="text-sm italic leading-6 text-zinc-300">“{scan.narrative.summary}”</p><div className="mt-3 flex flex-wrap gap-1">{scan.narrative.tags.map((tag) => <Badge key={tag}>{tag}</Badge>)}</div></section>}
+
+    <div className="mt-3 rounded-xl bg-zinc-800 p-4">
+      <p className="text-[10px] font-bold uppercase tracking-widest text-zinc-500">{t("scanDetail.caloriesHeader", { serving: food.servingDescription })}</p>
+      <p className="mt-1 font-display text-3xl font-extrabold tabular">{formatNumber(food.calories, 0, locale)} <span className="text-xs font-medium text-zinc-400">{dict.common.kcal}</span></p>
+      <p className="mt-1 text-[10px] text-zinc-500">{food.basis === "PER_100G" ? d.per100g : d.perServing}</p>
+      <div className="mt-3 grid grid-cols-4 gap-1 text-center text-[10px]"><Metric label={dict.scanDetail.protein} value={food.proteinGrams} locale={locale} /><Metric label={dict.scanDetail.carbs} value={food.carbsGrams} locale={locale} /><Metric label={dict.scanDetail.fats} value={food.fatsGrams} locale={locale} /><Metric label={dict.scanDetail.sugar} value={food.sugarGrams} locale={locale} /></div>
+      {food.rating && <p className="mt-3 flex gap-2 text-[10px] leading-4 text-zinc-500"><Info className="mt-0.5 size-3 shrink-0" />{d.ratingDisclaimer}</p>}
+    </div>
+
+    {food.micronutrients.length > 0 && <section className="mt-4"><h3 className="font-display text-base font-bold">{d.vitaminsTitle}</h3><div className="mt-2 grid grid-cols-2 gap-2">{food.micronutrients.map((micro) => <div key={micro.name} className="rounded-xl bg-zinc-800 p-3"><p className="text-xs text-zinc-400">{micro.name}</p><p className="mt-1 font-display text-lg font-bold tabular">{formatNumber(micro.amount, 2, locale)} {micro.unit}</p>{micro.percentDailyValue != null && <p className="text-[10px] text-zinc-600">{t("scanDetail.percentDv", { percent: micro.percentDailyValue })}</p>}</div>)}</div></section>}
+
+    {scan.narrative && scan.narrative.ingredients.length > 0 && <section className="mt-4">
+      <h3 className="font-display text-base font-bold">{d.ingredientsTitle}</h3><p className="mb-2 text-xs text-zinc-500">{d.ingredientsHint}</p>
+      <div className="space-y-1.5">{scan.narrative.ingredients.map((ingredient, index) => <details key={`${ingredient.text}-${index}`} className="rounded-xl border border-zinc-800 bg-zinc-800 p-3"><summary className="min-h-6 cursor-pointer text-sm text-zinc-200">{ingredient.text}</summary><div className="mt-2 border-t border-zinc-700 pt-2 text-xs leading-5 text-zinc-400"><p>{ingredient.plainName || d.plainNameMissing}</p>{ingredient.eNumber && <p className="mt-1 text-amber-300">{t("scanDetail.additiveWarning", { eNumber: ingredient.eNumber })}</p>}</div></details>)}</div>
+    </section>}
+
+    {scan.narrative?.alternatives.length ? <details className="mt-4"><summary className="cursor-pointer font-display text-base font-bold">{d.compareAlternatives}</summary><div className="mt-3 space-y-3">{scan.narrative.alternatives.map((alt) => <div key={alt.name} className="rounded-xl bg-zinc-800 p-3"><p className="text-sm font-bold text-amber-300">{alt.name}</p><p className="mt-1 text-xs text-zinc-400">{alt.reason}</p><div className="mt-2 grid grid-cols-4 gap-1 text-center text-[10px]"><Metric label={dict.common.kcal} value={alt.calories} locale={locale} /><Metric label="P" value={alt.proteinGrams} locale={locale} /><Metric label="C" value={alt.carbsGrams} locale={locale} /><Metric label="F" value={alt.fatsGrams} locale={locale} /></div><p className={`mt-2 text-[10px] ${alt.allergens?.length ? "text-red-300" : "text-zinc-500"}`}>{alt.allergens?.length ? t("scanDetail.allergenConflictPrefix", { list: alt.allergens.join(", ") }) : d.ingredientSafetyOk}</p></div>)}</div></details> : null}
+
+    {scan.narrative && <section className="mt-4 rounded-xl bg-zinc-800 p-4"><h3 className="font-display text-base font-bold">{d.aiInsightTitle}</h3><p className="mt-2 text-xs leading-5 text-zinc-400">{scan.narrative.healthInsight}</p></section>}
+
+    {food.fieldsNeedingReview.length > 0 && <section className="mt-4"><h3 className="font-display text-base font-bold">{dict.diary.verifyTitle}</h3><ul className="mt-2 space-y-1">{food.fieldsNeedingReview.map((note) => <li key={note} className="rounded-lg bg-amber-500/10 px-2.5 py-2 text-[11px] leading-4 text-amber-300">{note}</li>)}</ul></section>}
+  </details>;
+}
+
+async function Metric({ label, value, locale }: { label: string; value: number | null; locale: Locale }) {
+  return <div><p className="font-bold text-zinc-200">{formatNumber(value, 1, locale)}</p><p className="text-zinc-600">{label}</p></div>;
+}

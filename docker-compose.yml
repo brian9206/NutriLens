@@ -1,0 +1,13 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: nutrilens
+      POSTGRES_PASSWORD: nutrilens
+      POSTGRES_DB: nutrilens
+    ports:
+      - "5433:5432"
+    volumes:
+      - nutrilens_pg:/var/lib/postgresql/data
+volumes:
+  nutrilens_pg:

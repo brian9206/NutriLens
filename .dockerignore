@@ -1,0 +1,14 @@
+# Dependencies and build output are produced inside the image.
+node_modules
+.next
+coverage
+*.tsbuildinfo
+
+# Secrets must arrive as runtime environment variables, never in the build context.
+.env
+.env.local
+.env.*.local
+
+# Local-only artifacts.
+storage
+.git

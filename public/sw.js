@@ -13,11 +13,14 @@
 //     stored document, and it holds no account data.
 //   * Cross-origin requests are left to the browser's own HTTP cache.
 //
-// Bump VERSION when the precache list or a strategy below changes: it is part of the shell
-// cache name, and `activate` uses it to drop the previous release's shell.
+// `VERSION` is bumped by hand when the precache list or a strategy below changes. `BUILD` is
+// restamped by `scripts/stamp-sw.mjs` on every build: a browser only installs a worker whose
+// bytes changed, so a deploy that left this file identical would never reach an app that stays
+// open. Either constant changes the shell cache name, and `activate` drops the previous release.
 
 const VERSION = "v2";
-const SHELL_CACHE = `nutrilens-shell-${VERSION}`;
+const BUILD = "dev";
+const SHELL_CACHE = `nutrilens-shell-${VERSION}-${BUILD}`;
 // Next.js content-hashes everything under `/_next/static/`, so a single cache can serve
 // several releases at once. Keeping it across updates means a page that was loaded by the
 // previous worker can still fetch its own chunks after the new worker has taken over.

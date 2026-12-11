@@ -210,9 +210,13 @@ key/placeholder parity between the two locales.
   `registration.update()` every 30 minutes, on foreground and when connectivity returns, because
   browsers otherwise only re-check the script on a full navigation (throttled to roughly once a
   day). When a new worker takes control the page reloads — deferred until the tab is hidden, so an
-  in-flight scan upload or a half-filled diary form is never discarded. Bump `VERSION` in `sw.js`
-  when the precache list or a strategy changes; that is what prunes the previous release's shell
-  cache. `tests/service-worker.test.ts` runs the worker in a fake service-worker scope.
+  in-flight scan upload or a half-filled diary form is never discarded. **Every build is a new
+  worker**, because a browser only installs a script whose bytes changed: `scripts/stamp-sw.mjs`
+  runs from `prebuild` and restamps the `BUILD` constant in `public/sw.js` (from `SW_BUILD_ID`,
+  else the git short SHA, else the build time; the Docker build context excludes `.git`). A new
+  `BUILD` renames the shell cache, and `activate` prunes the previous release's. `VERSION` is still
+  bumped by hand when the precache list or a strategy changes.
+  `tests/service-worker.test.ts` runs the worker in a fake service-worker scope.
 - Sanitized private media is stored in PostgreSQL: the `MediaAsset` row holds the bytes itself
   (`data` / `thumbnailData` `bytea` columns) alongside its checksum, dimensions, and owner. There
   is no writable media directory and no object-storage credential to configure; `/api/media/[mediaId]`

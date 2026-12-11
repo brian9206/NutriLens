@@ -10,6 +10,18 @@ import { describe, expect, it } from "vitest";
 const ORIGIN = "https://nutrilens.test";
 const SW_SOURCE = readFileSync(fileURLToPath(new URL("../public/sw.js", import.meta.url)), "utf8");
 
+// The shell cache is named after the worker's constants, and `BUILD` is restamped on every build
+// (`scripts/stamp-sw.mjs`), so read them back instead of pinning the tests to one release.
+function workerConstant(name: string) {
+  const match = new RegExp(`^const ${name} = "([^"]+)";$`, "m").exec(SW_SOURCE);
+  if (!match) throw new Error(`public/sw.js has no ${name} constant`);
+  return match[1];
+}
+
+const SHELL_CACHE = `nutrilens-shell-${workerConstant("VERSION")}-${workerConstant("BUILD")}`;
+// A shell cache left by an earlier release: same shape, a different build.
+const STALE_SHELL_CACHE = `nutrilens-shell-${workerConstant("VERSION")}-stale`;
+
 class FakeRequest {
   readonly url: string;
   readonly mode: string;
@@ -220,7 +232,7 @@ describe("service worker install", () => {
     const worker = createWorker(healthyFetch);
     await worker.install();
 
-    expect(worker.caches.urls("nutrilens-shell-v2")).toEqual([
+    expect(worker.caches.urls(SHELL_CACHE)).toEqual([
       `${ORIGIN}/offline`,
       `${ORIGIN}/manifest.webmanifest`,
       `${ORIGIN}/icon.svg`,
@@ -243,7 +255,7 @@ describe("service worker install", () => {
 
     await worker.install();
 
-    expect(worker.caches.urls("nutrilens-shell-v2")).toEqual([
+    expect(worker.caches.urls(SHELL_CACHE)).toEqual([
       `${ORIGIN}/offline`,
       `${ORIGIN}/manifest.webmanifest`,
     ]);
@@ -260,7 +272,7 @@ describe("service worker fetch", () => {
 
     expect(await response.text()).toBe("<html>diary</html>");
     // A document carries diary data, so it must never be stored.
-    expect(worker.caches.urls("nutrilens-shell-v2")).not.toContain(`${ORIGIN}/diary`);
+    expect(worker.caches.urls(SHELL_CACHE)).not.toContain(`${ORIGIN}/diary`);
   });
 
   it("falls back to the offline page when a navigation cannot reach the server", async () => {
@@ -318,7 +330,7 @@ describe("service worker activate", () => {
     const worker = createWorker(healthyFetch);
     await worker.install();
     // Caches left behind by an older release, and one owned by the account screen.
-    const oldShell = await worker.caches.open("nutrilens-shell-v1");
+    const oldShell = await worker.caches.open(STALE_SHELL_CACHE);
     await oldShell.put(`${ORIGIN}/offline`, new FakeResponse("old"));
     const privateCache = await worker.caches.open("nutrilens-private-records");
     await privateCache.put(`${ORIGIN}/x`, new FakeResponse("mine"));
@@ -327,9 +339,9 @@ describe("service worker activate", () => {
 
     await worker.activate();
 
-    expect(worker.caches.stores.has("nutrilens-shell-v1")).toBe(false);
+    expect(worker.caches.stores.has(STALE_SHELL_CACHE)).toBe(false);
     expect(worker.caches.stores.has("nutrilens-private-records")).toBe(true);
-    expect(worker.caches.urls("nutrilens-shell-v2")).toContain(`${ORIGIN}/offline`);
+    expect(worker.caches.urls(SHELL_CACHE)).toContain(`${ORIGIN}/offline`);
     expect(worker.caches.urls("nutrilens-assets")).toContain(
       `${ORIGIN}/_next/static/chunks/old.js`,
     );

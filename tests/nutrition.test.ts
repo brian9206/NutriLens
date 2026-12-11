@@ -1,10 +1,22 @@
 import { describe, expect, it } from "vitest";
-import { calculateCalorieTarget, matchAllergens, scaleNutrients } from "@/lib/nutrition/calculations";
+import { calculateCalorieTarget, calculateHydrationTarget, calculateMacroTargets, matchAllergens, scaleNutrients } from "@/lib/nutrition/calculations";
 
 describe("calorie targets", () => {
   it("preserves the documented generic formula", () => {
     expect(calculateCalorieTarget(70, 170, 25, "MODERATE")).toBe(2546);
     expect(calculateCalorieTarget(70, 170, 22, "LIGHT")).toBe(2279);
+  });
+});
+
+describe("macro and hydration suggestions", () => {
+  it("suggests a balanced 20/50/30 split in whole grams", () => {
+    expect(calculateMacroTargets(1940)).toEqual({ proteinGrams: 97, carbsGrams: 243, fatsGrams: 65 });
+    expect(calculateMacroTargets(2546)).toEqual({ proteinGrams: 127, carbsGrams: 318, fatsGrams: 85 });
+  });
+
+  it("suggests hydration from body weight", () => {
+    expect(calculateHydrationTarget(70)).toBe(2450);
+    expect(calculateHydrationTarget(82.5)).toBe(2888);
   });
 });
 

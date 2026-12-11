@@ -13,6 +13,18 @@ export function calculateCalorieTarget(weightKg: number, heightCm: number, age: 
   return Math.round(bmr * ACTIVITY_MULTIPLIER[activity]);
 }
 
+export function calculateMacroTargets(calories: number) {
+  return {
+    proteinGrams: Math.round((calories * 0.2) / 4),
+    carbsGrams: Math.round((calories * 0.5) / 4),
+    fatsGrams: Math.round((calories * 0.3) / 9),
+  };
+}
+
+export function calculateHydrationTarget(weightKg: number) {
+  return Math.round(weightKg * 35);
+}
+
 type NutrientInput = {
   calories?: number | null;
   proteinGrams?: number | null;

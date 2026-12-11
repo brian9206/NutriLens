@@ -23,7 +23,7 @@ export function OnboardingReview(p: Props) {
         <SmallNumber label={t("diary.carbsG")} value={p.carbs} setValue={p.setCarbs} />
         <SmallNumber label={t("diary.fatsG")} value={p.fats} setValue={p.setFats} />
       </div>
-      <NumberField label={t("onboarding.dailyWater")} value={Number(p.hydration || 0)} unit={t("common.ml")} min={1} max={20000} onChange={(v) => p.setHydration(String(v))} />
+      <SmallNumber label={`${t("onboarding.dailyWater")} (${t("common.ml")})`} value={p.hydration} setValue={p.setHydration} min="1" max="20000" step="1" />
     </Card>
     <label className="mt-4 flex min-h-11 items-start gap-3 rounded-xl bg-zinc-900 p-3 text-xs leading-5 text-zinc-400"><input type="checkbox" checked={p.offlineCache} onChange={(e) => p.setOfflineCache(e.target.checked)} className="mt-0.5 size-4 accent-amber-500" />{t("onboarding.cacheLabel")}</label>
     <p className="mt-3 text-[11px] leading-5 text-zinc-500">{t("onboarding.consent")}</p>

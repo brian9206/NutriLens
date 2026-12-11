@@ -459,7 +459,7 @@ const en = {
     activityVeryActive: "Athlete",
     activityVeryActiveCopy: "Hard exercise or physical job",
     reviewTitle: "Review targets",
-    reviewCopy: "Confirm your calculated energy target, then enter the macro and hydration targets you want to follow.",
+    reviewCopy: "Targets are suggested from your profile; adjust any value you want to follow.",
     dailyCalories: "Daily calories",
     dailyWater: "Daily water",
     cacheLabel: "Cache previously viewed records on this device for read-only offline access. Browser storage is not inherently encrypted.",

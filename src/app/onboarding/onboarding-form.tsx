@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, Check, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/misc";
-import { calculateCalorieTarget, type Activity } from "@/lib/nutrition/calculations";
+import { calculateCalorieTarget, calculateHydrationTarget, calculateMacroTargets, type Activity } from "@/lib/nutrition/calculations";
 import { useT } from "@/lib/i18n/provider";
 import type { TranslationKey } from "@/lib/i18n/t";
 import { OnboardingSteps } from "./onboarding-steps";
@@ -20,6 +20,12 @@ const STEP_KEYS: readonly TranslationKey[] = [
   "onboarding.stepActivity",
   "onboarding.stepReview",
 ];
+const DEFAULT_AGE = 25;
+const DEFAULT_WEIGHT_KG = 70;
+const DEFAULT_HEIGHT_CM = 170;
+const DEFAULT_ACTIVITY: Activity = "MODERATE";
+const DEFAULT_CALORIES = calculateCalorieTarget(DEFAULT_WEIGHT_KG, DEFAULT_HEIGHT_CM, DEFAULT_AGE, DEFAULT_ACTIVITY);
+const DEFAULT_MACROS = calculateMacroTargets(DEFAULT_CALORIES);
 
 export function OnboardingForm({ initialName, allergies, alreadyComplete }: Props) {
   const router = useRouter();
@@ -31,25 +37,39 @@ export function OnboardingForm({ initialName, allergies, alreadyComplete }: Prop
   const [goal, setGoal] = useState("GENERAL_HEALTH");
   const [diet, setDiet] = useState("OMNIVORE");
   const [allergyIds, setAllergyIds] = useState<string[]>([]);
-  const [age, setAge] = useState(25);
-  const [weightKg, setWeightKg] = useState(70);
-  const [heightCm, setHeightCm] = useState(170);
-  const [activity, setActivity] = useState<Activity>("MODERATE");
-  const [calories, setCalories] = useState(() => calculateCalorieTarget(70, 170, 25, "MODERATE"));
-  const [protein, setProtein] = useState("");
-  const [carbs, setCarbs] = useState("");
-  const [fats, setFats] = useState("");
-  const [hydration, setHydration] = useState("");
+  const [age, setAge] = useState(DEFAULT_AGE);
+  const [weightKg, setWeightKg] = useState(DEFAULT_WEIGHT_KG);
+  const [heightCm, setHeightCm] = useState(DEFAULT_HEIGHT_CM);
+  const [activity, setActivity] = useState<Activity>(DEFAULT_ACTIVITY);
+  const [calories, setCalories] = useState(DEFAULT_CALORIES);
+  const [protein, setProtein] = useState(String(DEFAULT_MACROS.proteinGrams));
+  const [carbs, setCarbs] = useState(String(DEFAULT_MACROS.carbsGrams));
+  const [fats, setFats] = useState(String(DEFAULT_MACROS.fatsGrams));
+  const [hydration, setHydration] = useState(String(calculateHydrationTarget(DEFAULT_WEIGHT_KG)));
   const [offlineCache, setOfflineCache] = useState(false);
   const timezone = useMemo(() => Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC", []);
 
-  function recalc(a = age, w = weightKg, h = heightCm, act = activity) { setCalories(calculateCalorieTarget(w, h, a, act)); }
+  function suggestMacros(nextCalories: number) {
+    const suggested = calculateMacroTargets(nextCalories);
+    setProtein(String(suggested.proteinGrams));
+    setCarbs(String(suggested.carbsGrams));
+    setFats(String(suggested.fatsGrams));
+  }
+  function updateCalories(nextCalories: number) { setCalories(nextCalories); suggestMacros(nextCalories); }
+  function recalc(a = age, w = weightKg, h = heightCm, act = activity) {
+    updateCalories(calculateCalorieTarget(w, h, a, act));
+    if (w !== weightKg) setHydration(String(calculateHydrationTarget(w)));
+  }
   function skip() {
     if (step === 0) setName(initialName || t("onboarding.defaultName"));
     if (step === 1) setGoal("GENERAL_HEALTH");
     if (step === 2) { setDiet("OMNIVORE"); setAllergyIds([]); }
-    if (step === 3) { setAge(25); setWeightKg(70); setHeightCm(170); recalc(25, 70, 170); }
-    if (step === 4) { setActivity("MODERATE"); recalc(age, weightKg, heightCm, "MODERATE"); }
+    if (step === 3) {
+      setAge(DEFAULT_AGE); setWeightKg(DEFAULT_WEIGHT_KG); setHeightCm(DEFAULT_HEIGHT_CM);
+      updateCalories(calculateCalorieTarget(DEFAULT_WEIGHT_KG, DEFAULT_HEIGHT_CM, DEFAULT_AGE, DEFAULT_ACTIVITY));
+      setHydration(String(calculateHydrationTarget(DEFAULT_WEIGHT_KG)));
+    }
+    if (step === 4) { setActivity(DEFAULT_ACTIVITY); recalc(age, weightKg, heightCm, DEFAULT_ACTIVITY); }
     setStep((s) => Math.min(5, s + 1));
   }
   async function complete() {
@@ -88,7 +108,7 @@ export function OnboardingForm({ initialName, allergies, alreadyComplete }: Prop
             selectActivity={(v) => { setActivity(v); recalc(age, weightKg, heightCm, v); }}
           />
         ) : (
-          <OnboardingReview {...{ calories, setCalories, protein, setProtein, carbs, setCarbs, fats, setFats, hydration, setHydration, offlineCache, setOfflineCache, alreadyComplete, error }} />
+          <OnboardingReview {...{ calories, setCalories: updateCalories, protein, setProtein, carbs, setCarbs, fats, setFats, hydration, setHydration, offlineCache, setOfflineCache, alreadyComplete, error }} />
         )}
       </div>
       <div className="sticky bottom-0 mt-6 flex gap-3 bg-zinc-950 py-3">

@@ -458,7 +458,7 @@ const zhTW = {
     activityVeryActive: "運動員",
     activityVeryActiveCopy: "高強度訓練或體力工作",
     reviewTitle: "確認目標",
-    reviewCopy: "確認系統計算出的熱量目標，再填入你想遵循的三大營養素與飲水目標。",
+    reviewCopy: "系統已根據你的個人資料建議目標，你可以依需求調整任何數值。",
     dailyCalories: "每日熱量",
     dailyWater: "每日飲水",
     cacheLabel: "在這台裝置快取曾瀏覽過的紀錄，供離線唯讀使用。瀏覽器儲存空間本身並未加密。",

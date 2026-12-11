@@ -18,7 +18,7 @@ export function NumberField({ label, value, unit, min, max, onChange }: { label:
   return <div><div className="mb-1.5 flex items-center justify-between"><Label className="mb-0">{label}</Label><span className="text-xs font-bold text-amber-400">{value} {unit}</span></div><input aria-label={label} type="range" min={min} max={max} value={value} onChange={(e) => onChange(Number(e.target.value))} className="h-11 w-full accent-amber-500" /></div>;
 }
 
-export function SmallNumber({ label, value, setValue }: { label: string; value: string; setValue: (v: string) => void }) {
+export function SmallNumber({ label, value, setValue, min = "0", max, step }: { label: string; value: string; setValue: (v: string) => void; min?: string; max?: string; step?: string }) {
   const t = useT();
-  return <div><Label>{label}</Label><Input aria-label={label} type="number" inputMode="decimal" min="0" value={value} onChange={(e) => setValue(e.target.value)} placeholder={t("onboarding.required")} /></div>;
+  return <div><Label>{label}</Label><Input aria-label={label} type="number" inputMode="decimal" min={min} max={max} step={step} value={value} onChange={(e) => setValue(e.target.value)} placeholder={t("onboarding.required")} /></div>;
 }

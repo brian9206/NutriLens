@@ -2,15 +2,17 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, NotebookText, ScanLine, UserRound } from "lucide-react";
+import { ChartColumn, Home, NotebookText, ScanLine, UserRound } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useT } from "@/lib/i18n/provider";
 
 // The diary sits next to Home because scanning is logging: every completed scan becomes an entry,
-// so there is no separate "archive" destination any more.
+// so there is no separate "archive" destination any more. The weekly report is the chart-based
+// view of the same records, so it lives between the diary and the scanner.
 const items = [
   { href: "/home", labelKey: "nav.home", icon: Home },
   { href: "/diary", labelKey: "nav.diary", icon: NotebookText },
+  { href: "/insights/weekly", labelKey: "nav.weekly", icon: ChartColumn },
   { href: "/scanner", labelKey: "nav.scanner", icon: ScanLine },
   { href: "/account", labelKey: "nav.account", icon: UserRound },
 ] as const;

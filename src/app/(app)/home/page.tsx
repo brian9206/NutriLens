@@ -6,6 +6,7 @@ import { AppHeader } from "@/components/navigation/app-header";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/misc";
 import { localDateFor } from "@/lib/utils";
+import { weekStartFor } from "@/lib/weekly/week";
 import { IntakeCard, MacroCard } from "./dashboard-cards";
 import { OfflineSnapshotWriter } from "@/components/offline-snapshot";
 import { getDictionary } from "@/lib/i18n/dictionaries";
@@ -22,9 +23,7 @@ export default async function HomePage() {
   const home = dict.home;
   const today = localDateFor(new Date(), user.timezone);
   const dashboard = await getDashboard(user.id, user.timezone, locale, today);
-  const weekStart = new Date(`${today}T00:00:00.000Z`);
-  weekStart.setUTCDate(weekStart.getUTCDate() - ((weekStart.getUTCDay() + 6) % 7));
-  const insight = await getWeeklyInsight(user.id, weekStart.toISOString().slice(0, 10), locale);
+  const insight = await getWeeklyInsight(user.id, weekStartFor(today), locale);
   const hour = Number(new Intl.DateTimeFormat("en-US", { hour: "numeric", hour12: false, timeZone: user.timezone }).format(new Date()));
   const greeting = hour < 12 ? home.goodMorning : hour < 17 ? home.goodAfternoon : home.goodEvening;
   const target = dashboard.target;

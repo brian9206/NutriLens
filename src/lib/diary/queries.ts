@@ -6,6 +6,8 @@ import { localDateFor } from "@/lib/utils";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { createTranslator } from "@/lib/i18n/t";
 import type { AttentionScanDto, DiaryEntryDto } from "@/lib/diary/types";
+import { buildInsightMetrics } from "@/lib/weekly/summary";
+import { weekDates } from "@/lib/weekly/week";
 import type { Locale } from "@/lib/i18n/config";
 
 const toNumber = (v: unknown) => v === null || v === undefined ? null : Number(v);
@@ -136,32 +138,20 @@ export async function getHistory(userId: string, options: { q?: string; meal?: s
 }
 
 export async function getWeeklyInsight(userId: string, start: string, locale: Locale) {
+  const dates = weekDates(start);
+  const range = dates.map((date) => new Date(`${date}T00:00:00.000Z`));
+  const [logs, water] = await Promise.all([
+    prisma.foodLogEntry.findMany({ where: { userId, localDate: { in: range }, deletedAt: null } }),
+    prisma.hydrationEntry.findMany({ where: { userId, localDate: { in: range }, deletedAt: null } }),
+  ]);
+  const metrics = buildInsightMetrics(logs, water);
   const dict = await getDictionary(locale);
   const t = createTranslator(locale, dict);
-  const dates = Array.from({ length: 7 }, (_, i) => {
-    const d = new Date(`${start}T00:00:00.000Z`);
-    d.setUTCDate(d.getUTCDate() + i);
-    return d;
-  });
-  const logs = await prisma.foodLogEntry.findMany({ where: { userId, localDate: { in: dates }, deletedAt: null } });
-  const water = await prisma.hydrationEntry.findMany({ where: { userId, localDate: { in: dates }, deletedAt: null } });
-  const days = new Map<string, typeof logs>();
-  for (const log of logs) {
-    const key = log.localDate.toISOString().slice(0, 10);
-    days.set(key, [...(days.get(key) ?? []), log]);
-  }
-  const activeDays = [...days.values()];
-  const avgCalories = activeDays.length ? activeDays.reduce((sum, rows) => sum + rows.reduce((s, row) => s + Number(row.calories ?? 0), 0), 0) / activeDays.length : null;
-  const totalProtein = logs.reduce((sum, row) => sum + Number(row.proteinGrams ?? 0), 0);
-  const waterMl = water.reduce((sum, row) => sum + row.amountMl, 0);
-  const counts = new Map<string, number>();
-  logs.forEach((row) => counts.set(row.foodName, (counts.get(row.foodName) ?? 0) + 1));
-  const topFoods = [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([name, count]) => ({ name, count }));
-  const metrics = { loggedDays: activeDays.length, averageCalories: avgCalories, totalProtein: logs.length ? totalProtein : null, hydrationMl: water.length ? waterMl : null, topFoods };
-  const narrative = !activeDays.length
+  const waterMl = water.reduce((total, row) => total + row.amountMl, 0);
+  const narrative = !metrics.loggedDays
     ? dict.insights.narrativeEmpty
-    : avgCalories !== null
-      ? t("insights.narrativeWithAvg", { days: activeDays.length, calories: Math.round(avgCalories), liters: (waterMl / 1000).toFixed(2) })
-      : t("insights.narrativeWithoutAvg", { days: activeDays.length, liters: (waterMl / 1000).toFixed(2) });
+    : metrics.averageCalories !== null
+      ? t("insights.narrativeWithAvg", { days: metrics.loggedDays, calories: Math.round(metrics.averageCalories), liters: (waterMl / 1000).toFixed(2) })
+      : t("insights.narrativeWithoutAvg", { days: metrics.loggedDays, liters: (waterMl / 1000).toFixed(2) });
   return { start, metrics, narrative };
 }

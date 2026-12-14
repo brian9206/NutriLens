@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { AlertTriangle, ArrowLeft, Info } from "lucide-react";
 import { Badge } from "@/components/ui/misc";
+import { NutriScore } from "@/components/ui/nutri-score";
 import { formatDateTime, formatNumber } from "@/lib/utils";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { createTranslator } from "@/lib/i18n/t";
@@ -39,8 +40,11 @@ export async function EntryDetail({ entry, scan, timezone, locale }: { entry: Di
       <div className="absolute inset-0 bg-gradient-to-t from-zinc-950 via-transparent to-zinc-950/30" />
       <Link href="/diary" aria-label={d.backToDiary} className="absolute left-4 top-4 grid size-11 place-items-center rounded-full bg-zinc-950/75 text-zinc-200 backdrop-blur"><ArrowLeft className="size-5" /></Link>
       <div className="absolute inset-x-5 bottom-4 flex items-end justify-between gap-2">
-        <div><Badge className="bg-zinc-950/70">{mealLabel(entry.meal, t)}</Badge><p className="mt-2 text-[10px] text-zinc-400">{formatDateTime(entry.consumedAt, timezone, locale)}</p></div>
-        {food?.rating && <div className="grid size-14 place-items-center rounded-full bg-amber-500 font-display text-2xl font-extrabold text-zinc-950">{food.rating}</div>}
+        <div>
+          <Badge className="bg-zinc-950/70">{mealLabel(entry.meal, t)}</Badge>
+          <p className="mt-2 text-[10px] text-zinc-400">{formatDateTime(entry.consumedAt, timezone, locale)}</p>
+        </div>
+        {food?.rating && <NutriScore rating={food.rating} />}
       </div>
     </div>
 
@@ -64,6 +68,7 @@ export async function EntryDetail({ entry, scan, timezone, locale }: { entry: Di
           <div key={label} className="rounded-xl bg-zinc-800 p-2.5 text-center"><p className="font-display text-lg font-bold tabular">{formatNumber(value, 1, locale)}</p><p className="text-[9px] uppercase tracking-wide text-zinc-500">{label}</p><div className={`mt-1 h-0.5 rounded ${color}`} /></div>
         ))}
       </div>
+      {food?.rating && <p className="mt-3 flex gap-2 text-[10px] leading-4 text-zinc-500"><Info className="mt-0.5 size-3 shrink-0" />{dict.scanDetail.ratingDisclaimer}</p>}
       <p className="mt-3 text-[10px] leading-4 text-zinc-500">{d.editCountsNote}</p>
     </section>
 
@@ -95,7 +100,6 @@ async function ScanAnalysis({ scan, food, locale }: { scan: ScanDto; food: NonNu
       <p className="mt-1 font-display text-3xl font-extrabold tabular">{formatNumber(food.calories, 0, locale)} <span className="text-xs font-medium text-zinc-400">{dict.common.kcal}</span></p>
       <p className="mt-1 text-[10px] text-zinc-500">{food.basis === "PER_100G" ? d.per100g : d.perServing}</p>
       <div className="mt-3 grid grid-cols-4 gap-1 text-center text-[10px]"><Metric label={dict.scanDetail.protein} value={food.proteinGrams} locale={locale} /><Metric label={dict.scanDetail.carbs} value={food.carbsGrams} locale={locale} /><Metric label={dict.scanDetail.fats} value={food.fatsGrams} locale={locale} /><Metric label={dict.scanDetail.sugar} value={food.sugarGrams} locale={locale} /></div>
-      {food.rating && <p className="mt-3 flex gap-2 text-[10px] leading-4 text-zinc-500"><Info className="mt-0.5 size-3 shrink-0" />{d.ratingDisclaimer}</p>}
     </div>
 
     {food.micronutrients.length > 0 && <section className="mt-4"><h3 className="font-display text-base font-bold">{d.vitaminsTitle}</h3><div className="mt-2 grid grid-cols-2 gap-2">{food.micronutrients.map((micro) => <div key={micro.name} className="rounded-xl bg-zinc-800 p-3"><p className="text-xs text-zinc-400">{micro.name}</p><p className="mt-1 font-display text-lg font-bold tabular">{formatNumber(micro.amount, 2, locale)} {micro.unit}</p>{micro.percentDailyValue != null && <p className="text-[10px] text-zinc-600">{t("scanDetail.percentDv", { percent: micro.percentDailyValue })}</p>}</div>)}</div></section>}

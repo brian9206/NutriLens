@@ -16,7 +16,7 @@ export default async function AuthenticatedLayout({ children }: { children: Reac
   return (
     <Providers>
       <LocaleCookieSync current={requestLocale} expected={accountLocale} />
-      <main id="main" className="min-h-dvh pb-20">{children}</main>
+      <main id="main" className="min-h-dvh pb-20 lg:pb-0 lg:pl-60">{children}</main>
       <AppNav />
     </Providers>
   );

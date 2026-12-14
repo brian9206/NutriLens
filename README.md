@@ -39,7 +39,7 @@ Never use an API key embedded in `references/app`; revoke it. Secrets belong onl
 Each scan builds a randomized provider order, tries the first provider, and fails over to the
 others when a request fails or its response is empty, truncated, malformed, or rejected by the
 nutrition schema. Every provider is attempted at most once per scan, and the model that actually
-answered is stored on the scan.
+answered is stored on the scan alongside its display alias.
 
 ```dotenv
 AI_PROVIDER_COUNT=2
@@ -48,14 +48,17 @@ AI_PROVIDER_1_TYPE=openai
 AI_PROVIDER_1_BASE_URL=https://api.openai.com/v1
 AI_PROVIDER_1_API_KEY=sk-xxxx
 AI_PROVIDER_1_MODEL=gpt-6.1-terra
+AI_PROVIDER_1_ALIAS=GPT Terra
 
 AI_PROVIDER_2_TYPE=gemini
 AI_PROVIDER_2_API_KEY=sk-xxxx
 AI_PROVIDER_2_MODEL=gemini-3.5-flash-lite
+AI_PROVIDER_2_ALIAS=Gemini Flash Lite
 ```
 
 Every slot from `1` through `AI_PROVIDER_COUNT` requires `TYPE`, `API_KEY`, and `MODEL`.
-`TYPE` is `openai` or `gemini`. `BASE_URL` is optional: OpenAI defaults to
+`ALIAS` is optional and is the name shown in the AI badge on scan details; when omitted it
+defaults to `MODEL`. `TYPE` is `openai` or `gemini`. `BASE_URL` is optional: OpenAI defaults to
 `https://api.openai.com/v1`, while Gemini uses its official endpoint. `PROXY_URL` is optional and
 routes only that provider through an HTTP(S) proxy, for example
 `AI_PROVIDER_1_PROXY_URL=http://127.0.0.1:8877`. Proxy credentials can be embedded as

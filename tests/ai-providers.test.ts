@@ -1,12 +1,15 @@
 import { describe, expect, it, vi } from "vitest";
 import { parseAiProviders, providerOrder, withProviderFailover, type AiProvider } from "@/lib/ai/providers";
 import { aiNutritionSchema, parseAiNutritionResponse } from "@/lib/ai/schema";
+import { provenanceLabel } from "@/lib/i18n/labels";
+import type { Translator } from "@/lib/i18n/t";
 
 const provider = (index: number, type: AiProvider["type"] = "gemini"): AiProvider => ({
   index,
   type,
   apiKey: `key-${index}`,
   model: `model-${index}`,
+  alias: `Alias ${index}`,
 });
 
 function analysis(foodName = "Chicken rice") {
@@ -30,6 +33,7 @@ describe("AI provider configuration", () => {
       AI_PROVIDER_1_BASE_URL: "https://api.openai.com/v1",
       AI_PROVIDER_1_API_KEY: "sk-openai",
       AI_PROVIDER_1_MODEL: "gpt-6.1-terra",
+      AI_PROVIDER_1_ALIAS: "GPT Terra",
       AI_PROVIDER_2_TYPE: "gemini",
       AI_PROVIDER_2_API_KEY: "sk-gemini",
       AI_PROVIDER_2_MODEL: "gemini-3.5-flash-lite",
@@ -42,6 +46,7 @@ describe("AI provider configuration", () => {
         baseUrl: "https://api.openai.com/v1",
         apiKey: "sk-openai",
         model: "gpt-6.1-terra",
+        alias: "GPT Terra",
         proxyUrl: undefined,
       },
       {
@@ -50,6 +55,7 @@ describe("AI provider configuration", () => {
         baseUrl: undefined,
         apiKey: "sk-gemini",
         model: "gemini-3.5-flash-lite",
+        alias: "gemini-3.5-flash-lite",
         proxyUrl: undefined,
       },
     ]);
@@ -64,6 +70,7 @@ describe("AI provider configuration", () => {
       AI_PROVIDER_1_PROXY_URL: "http://127.0.0.1:8877",
     });
     expect(openai.baseUrl).toBe("https://api.openai.com/v1");
+    expect(openai.alias).toBe("gpt-6.1-terra");
     expect(openai.proxyUrl).toBe("http://127.0.0.1:8877");
   });
 
@@ -169,5 +176,21 @@ describe("shared model response parsing", () => {
   it("parses valid output", () => {
     expect(aiNutritionSchema.parse(analysis()).calories).toBe(500);
     expect(parseAiNutritionResponse(JSON.stringify(analysis("Soup"))).foodName).toBe("Soup");
+  });
+});
+
+describe("scan detail provenance label", () => {
+  const t: Translator = (key) => key;
+
+  it("uses the model alias for AI estimates", () => {
+    expect(provenanceLabel("AI_ESTIMATE", t, "GPT Terra")).toBe("GPT Terra");
+  });
+
+  it("keeps the translated AI label when no alias is available", () => {
+    expect(provenanceLabel("AI_ESTIMATE", t, null)).toBe("provenance.aiEstimate");
+  });
+
+  it("does not replace provenance labels for non-AI sources", () => {
+    expect(provenanceLabel("LABEL_OCR", t, "GPT Terra")).toBe("provenance.labelOcr");
   });
 });

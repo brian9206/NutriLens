@@ -7,7 +7,7 @@ describe("shared scan allergens", () => {
   function scan(allergens: string[]): ScanDto {
     return {
       id: "scan1", source: "IMAGE", status: "COMPLETED", scannedAt: "2026-12-10T04:30:00.000Z", mediaId: null,
-      failureCode: null, currentVersion: 1, current: null,
+      failureCode: null, currentVersion: 1, modelAlias: null, current: null,
       narrative: {
         summary: "Yogurt", healthInsight: "Protein rich", tags: ["dairy"],
         ingredients: [{ text: "milk" }],

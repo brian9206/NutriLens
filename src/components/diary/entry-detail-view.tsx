@@ -146,7 +146,7 @@ export async function EntryDetailView({
         ) : (
           <Badge className="bg-zinc-800 text-zinc-300">{d.manualEntry}</Badge>
         )}
-        {food && <Badge>{provenanceLabel(food.provenance, t)}</Badge>}
+        {food && <Badge>{provenanceLabel(food.provenance, t, scan?.modelAlias)}</Badge>}
         {food?.confidence !== null && food?.confidence !== undefined && (
           <Badge>
             {t("scanDetail.confidence", {

@@ -27,7 +27,8 @@ const PROVENANCE_KEYS = {
   MIXED: "provenance.mixed",
 } as const satisfies Record<string, TranslationKey>;
 
-export function provenanceLabel(provenance: string, t: Translator): string {
+export function provenanceLabel(provenance: string, t: Translator, modelAlias?: string | null): string {
+  if (provenance === "AI_ESTIMATE" && modelAlias) return modelAlias;
   const key = (PROVENANCE_KEYS as Record<string, TranslationKey | undefined>)[provenance];
   return key ? t(key) : provenance.replace(/_/g, " ");
 }

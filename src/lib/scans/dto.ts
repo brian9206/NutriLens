@@ -4,6 +4,8 @@
  */
 export type ScanDto = {
   id: string; source: string; status: string; scannedAt: string; mediaId: string | null; failureCode: string | null; currentVersion: number; bookmarked?: boolean;
+  /** Display name of the model that produced the current AI analysis. */
+  modelAlias: string | null;
   /** The diary entry written by the analysis; `null` while it is still running (or after it failed). */
   entryId?: string | null;
   current: null | { version: number; foodName: string; brand: string | null; servingDescription: string; servingGrams: number | null; basis: string; calories: number | null; proteinGrams: number | null; carbsGrams: number | null; fatsGrams: number | null; fiberGrams: number | null; sugarGrams: number | null; sodiumMg: number | null; rating: string | null; provenance: string; confidence: number | null; fieldsNeedingReview: string[]; micronutrients: { name: string; amount: number | null; unit: string; percentDailyValue?: number | null }[] };

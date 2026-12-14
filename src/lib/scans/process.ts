@@ -75,8 +75,11 @@ export async function processScan(scanId: string, attempt: number) {
           calorieTarget: scan.user.targets[0]?.calories, allergies: scan.user.allergies.map((a) => a.allergy.name),
           language: locale,
         });
-        // Record the provider that actually answered, not whichever model happened to be first.
-        await prisma.scan.updateMany({ where: { id: scanId, attempt }, data: { model: aiResult.provider.model } });
+        // Record the provider that actually answered, plus its display alias.
+        await prisma.scan.updateMany({
+          where: { id: scanId, attempt },
+          data: { model: aiResult.provider.model, modelAlias: aiResult.provider.alias },
+        });
         result = { ...aiResult.analysis, offAllergens: [], provenance: "AI_ESTIMATE" as const };
       }
     }

@@ -9,6 +9,7 @@ const providerSchema = z.object({
   TYPE: z.enum(["openai", "gemini"]),
   API_KEY: z.string().trim().min(1),
   MODEL: z.string().trim().min(1),
+  ALIAS: z.string().trim().min(1).optional(),
   BASE_URL: httpUrl.optional(),
   PROXY_URL: httpUrl.optional(),
 });
@@ -18,6 +19,8 @@ export type AiProvider = {
   type: "openai" | "gemini";
   apiKey: string;
   model: string;
+  /** Display name for the scan, defaulting to the model when no alias is configured. */
+  alias: string;
   baseUrl?: string;
   proxyUrl?: string;
 };
@@ -47,6 +50,7 @@ export function parseAiProviders(source: EnvSource): AiProvider[] {
       TYPE: optional(source, `${prefix}_TYPE`),
       API_KEY: optional(source, `${prefix}_API_KEY`),
       MODEL: optional(source, `${prefix}_MODEL`),
+      ALIAS: optional(source, `${prefix}_ALIAS`),
       BASE_URL: optional(source, `${prefix}_BASE_URL`),
       PROXY_URL: optional(source, `${prefix}_PROXY_URL`),
     });
@@ -62,6 +66,7 @@ export function parseAiProviders(source: EnvSource): AiProvider[] {
       type: provider.TYPE,
       apiKey: provider.API_KEY,
       model: provider.MODEL,
+      alias: provider.ALIAS ?? provider.MODEL,
       baseUrl: provider.BASE_URL ?? (provider.TYPE === "openai" ? "https://api.openai.com/v1" : undefined),
       proxyUrl: provider.PROXY_URL,
     };

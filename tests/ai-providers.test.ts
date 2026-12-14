@@ -10,6 +10,7 @@ const provider = (index: number, type: AiProvider["type"] = "gemini"): AiProvide
   apiKey: `key-${index}`,
   model: `model-${index}`,
   alias: `Alias ${index}`,
+  temperature: 0.1,
 });
 
 function analysis(foodName = "Chicken rice") {
@@ -34,6 +35,7 @@ describe("AI provider configuration", () => {
       AI_PROVIDER_1_API_KEY: "sk-openai",
       AI_PROVIDER_1_MODEL: "gpt-6.1-terra",
       AI_PROVIDER_1_ALIAS: "GPT Terra",
+      AI_PROVIDER_1_TEMPERATURE: "0.4",
       AI_PROVIDER_2_TYPE: "gemini",
       AI_PROVIDER_2_API_KEY: "sk-gemini",
       AI_PROVIDER_2_MODEL: "gemini-3.5-flash-lite",
@@ -48,6 +50,7 @@ describe("AI provider configuration", () => {
         model: "gpt-6.1-terra",
         alias: "GPT Terra",
         proxyUrl: undefined,
+        temperature: 0.4,
       },
       {
         index: 2,
@@ -57,6 +60,7 @@ describe("AI provider configuration", () => {
         model: "gemini-3.5-flash-lite",
         alias: "gemini-3.5-flash-lite",
         proxyUrl: undefined,
+        temperature: 0.1,
       },
     ]);
   });
@@ -72,6 +76,7 @@ describe("AI provider configuration", () => {
     expect(openai.baseUrl).toBe("https://api.openai.com/v1");
     expect(openai.alias).toBe("gpt-6.1-terra");
     expect(openai.proxyUrl).toBe("http://127.0.0.1:8877");
+    expect(openai.temperature).toBe(0.1);
   });
 
   it("leaves AI disabled without a count or with an explicit zero", () => {
@@ -100,6 +105,20 @@ describe("AI provider configuration", () => {
       AI_PROVIDER_1_MODEL: "model",
       AI_PROVIDER_1_BASE_URL: "ftp://example.com",
     })).toThrow(/AI_PROVIDER_1_BASE_URL/);
+    expect(() => parseAiProviders({
+      AI_PROVIDER_COUNT: "1",
+      AI_PROVIDER_1_TYPE: "gemini",
+      AI_PROVIDER_1_API_KEY: "key",
+      AI_PROVIDER_1_MODEL: "model",
+      AI_PROVIDER_1_TEMPERATURE: "3",
+    })).toThrow(/AI_PROVIDER_1_TEMPERATURE/);
+    expect(() => parseAiProviders({
+      AI_PROVIDER_COUNT: "1",
+      AI_PROVIDER_1_TYPE: "gemini",
+      AI_PROVIDER_1_API_KEY: "key",
+      AI_PROVIDER_1_MODEL: "model",
+      AI_PROVIDER_1_TEMPERATURE: "hot",
+    })).toThrow(/AI_PROVIDER_1_TEMPERATURE/);
   });
 });
 

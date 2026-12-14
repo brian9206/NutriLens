@@ -71,16 +71,20 @@ AI_PROVIDER_1_BASE_URL=https://api.openai.com/v1
 AI_PROVIDER_1_API_KEY=sk-xxxx
 AI_PROVIDER_1_MODEL=gpt-6.1-terra
 AI_PROVIDER_1_ALIAS=GPT Terra
+AI_PROVIDER_1_TEMPERATURE=0.1
 
 AI_PROVIDER_2_TYPE=gemini
 AI_PROVIDER_2_API_KEY=sk-xxxx
 AI_PROVIDER_2_MODEL=gemini-3.5-flash-lite
 AI_PROVIDER_2_ALIAS=Gemini Flash Lite
+AI_PROVIDER_2_TEMPERATURE=0.1
 ```
 
 Every slot from `1` through `AI_PROVIDER_COUNT` requires `TYPE`, `API_KEY`, and `MODEL`.
 `ALIAS` is optional and is the name shown in the AI badge on scan details; when omitted it
-defaults to `MODEL`. `TYPE` is `openai` or `gemini`. `BASE_URL` is optional: OpenAI defaults to
+defaults to `MODEL`. `TYPE` is `openai` or `gemini`. `TEMPERATURE` is optional and must be
+between `0` and `2`; it is passed to the provider and defaults to `0.1`, which keeps the
+structured JSON output stable. `BASE_URL` is optional: OpenAI defaults to
 `https://api.openai.com/v1`, while Gemini uses its official endpoint. `PROXY_URL` is optional and
 routes only that provider through an HTTP(S) proxy, for example
 `AI_PROVIDER_1_PROXY_URL=http://127.0.0.1:8877`. Proxy credentials can be embedded as

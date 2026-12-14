@@ -32,7 +32,7 @@ async function analyzeWithGemini(provider: AiProvider, prompt: string, image: Pr
     // The prompt asks for up to 40 ingredients, 3 alternatives and 12 micronutrients on top of the
     // prose, so 1500 tokens truncated the JSON mid-object under load and JSON.parse threw. Leave
     // headroom: the model stops on its own (`finishReason: STOP`) well before this ceiling.
-    config: { temperature: 0.1, maxOutputTokens: 4096, responseMimeType: "application/json" },
+    config: { temperature: provider.temperature, maxOutputTokens: 4096, responseMimeType: "application/json" },
   });
   return parseAiNutritionResponse(response.text, response.candidates?.[0]?.finishReason === "MAX_TOKENS");
 }
@@ -53,6 +53,7 @@ async function analyzeWithOpenAI(provider: AiProvider, prompt: string, image: Pr
     model: provider.model,
     input: [{ role: "user", content }],
     max_output_tokens: 4096,
+    temperature: provider.temperature,
     store: false,
     text: { format: { type: "json_object" } },
   });

@@ -4,7 +4,7 @@ A dark-only, mobile-first nutrition PWA rebuilt from the analyzed Flutter protot
 
 ## What works
 
-- Verified Google sign-in; no guest mode or email workflows
+- Verified Google sign-in from the landing page — one Google button starts OAuth, there is no separate auth screen, guest mode, or email workflow
 - Six-stage onboarding with explicit reviewed calorie, macro, and hydration targets
 - Durable image, reviewed-label OCR, barcode, and text scans
 - Private media, structured AI validation, safe failure states, retry/cancel
@@ -129,7 +129,7 @@ Supported locales are `en` (default) and `zh-TW`. Locale is resolved in `src/pro
 5. **`en`** — final fallback.
 
 Only three public paths are locale-prefixed: `/`, `/privacy`, `/terms`. Every other URL keeps its
-current shape (`/home`, `/sign-in`, `/offline`, `/shared/[token]`), so existing PWA shortcuts and
+current shape (`/home`, `/offline`, `/shared/[token]`), so existing PWA shortcuts and
 distributed share links keep working; their copy is still fully localized from the cookie.
 
 ### Adding a string
@@ -191,7 +191,8 @@ key/placeholder parity between the two locales.
   `alternatives[]` copy in that locale. Barcode fallback copy, the weekly insight narrative, and
   push text are all built from the same dictionaries. `PROMPT_VERSION` is bumped whenever those
   rules change so stored scans stay attributable to the prompt that produced them.
-- Every screen is translated: marketing, sign-in, offline, 404/error, onboarding, home, scanner,
+- Every screen is translated: marketing (the landing page is also the sign-in screen), offline,
+  404/error, onboarding, home, scanner,
   diary (day, entry detail, history), insights, account, help, sessions, targets, and the shared-snapshot
   page. Only raw server-side validation text from Zod (e.g. a per-field "Required") remains in
   English; the surrounding message is translated.

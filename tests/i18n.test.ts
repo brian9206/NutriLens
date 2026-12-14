@@ -76,11 +76,11 @@ describe("locale prefix policy", () => {
     expect(isPublicLocalizedPath("/terms")).toBe(true);
     expect(isPublicLocalizedPath("/privacy/")).toBe(true);
 
-    // App routes, the auth gateway, the offline shell and existing share links must
-    // keep their current URLs.
+    // App routes, the offline shell and existing share links must keep their current
+    // URLs. The landing page is the sign-in screen, so it stays on `/` + locale prefix.
     expect(isPublicLocalizedPath("/home")).toBe(false);
     expect(isPublicLocalizedPath("/account")).toBe(false);
-    expect(isPublicLocalizedPath("/sign-in")).toBe(false);
+    expect(isPublicLocalizedPath("/onboarding")).toBe(false);
     expect(isPublicLocalizedPath("/offline")).toBe(false);
     expect(isPublicLocalizedPath("/shared/abc")).toBe(false);
   });

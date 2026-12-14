@@ -41,19 +41,21 @@ const zhTW = {
     skipToContent: "跳至主要內容",
   },
   marketing: {
-    signIn: "登入",
     badge: "隱私優先",
     heroTitle: "看清每一餐。",
     heroAccent: "有根據地做選擇。",
     heroCopy:
-      "掃描餐點、標籤或條碼。逐一檢視 AI 估算，把「掃描的」和「吃下的」分開記錄，累積一份說得通的飲食日記。",
+      "掃描餐點、標籤或條碼。掃描完成就直接寫進日記，營養資料一併保存，總計自然對得起來，不必再逐筆確認。",
     continueWithGoogle: "使用 Google 繼續",
+    notConfigured:
+      "尚未設定 Google OAuth。請在 .env 設定 AUTH_GOOGLE_ID 與 AUTH_GOOGLE_SECRET 後重新啟動。README 提供自動化設定步驟。",
+    agreePrefix: "繼續即表示你同意",
+    and: "並確認已閱讀",
+    privacyPolicy: "隱私權政策",
     capture: "擷取",
     captureCopy: "照片、標籤文字辨識、條碼或文字。",
-    review: "檢視",
-    reviewCopy: "未知的資料就維持未知。",
     log: "記錄",
-    logCopy: "只有確認過的餐點才會改變總計。",
+    logCopy: "掃描完成就寫入專屬的日記紀錄。",
     privacy: "隱私權",
     terms: "使用條款",
     disclaimer: "營養數值為估算，並非醫療建議。",
@@ -87,17 +89,6 @@ const zhTW = {
       "你必須使用自己的 Google 帳號，且只能存取自己擁有的紀錄。禁止自動化濫用、嘗試存取他人資料、惡意上傳與爬取內容。",
     body4:
       "你可以隨時匯出或刪除帳號。分享連結可撤銷且會到期。條款有重大變更後若繼續使用，即視為接受更新後的條款。",
-  },
-  auth: {
-    title: "歡迎回來。",
-    copy: "請使用已驗證的 Google 帳號登入。NutriLens 不會寄送帳號相關電子郵件，也不提供訪客帳號。",
-    continueWithGoogle: "使用 Google 繼續",
-    notConfigured:
-      "尚未設定 Google OAuth。請在 .env 設定 AUTH_GOOGLE_ID 與 AUTH_GOOGLE_SECRET 後重新啟動。README 提供自動化設定步驟。",
-    agreePrefix: "繼續即表示你同意",
-    terms: "使用條款",
-    and: "並確認已閱讀",
-    privacy: "隱私權政策",
   },
   offline: {
     title: "目前離線",

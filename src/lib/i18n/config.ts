@@ -27,7 +27,7 @@ export const LANGUAGE_NAMES: Record<Locale, string> = {
   "zh-TW": "Traditional Chinese (Taiwan, Traditional script)",
 };
 
-// Only these public paths are locale-prefixed. App routes, /sign-in, /offline and
+// Only these public paths are locale-prefixed. App routes, /offline and
 // /shared/[token] stay unprefixed and resolve their locale from cookie/Accept-Language
 // instead. Exact match — "/" must never act as a prefix match.
 export const PUBLIC_LOCALE_PATHS = ["/", "/privacy", "/terms"] as const;

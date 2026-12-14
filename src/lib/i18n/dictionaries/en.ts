@@ -41,19 +41,21 @@ const en = {
     skipToContent: "Skip to content",
   },
   marketing: {
-    signIn: "Sign in",
     badge: "Private by design",
     heroTitle: "See food clearly.",
     heroAccent: "Decide with context.",
     heroCopy:
-      "Scan meals, labels, or barcodes. Review every AI estimate, separate what you scanned from what you ate, and keep a diary that adds up.",
+      "Scan meals, labels, or barcodes. A finished scan is already in your diary, nutrition and all, so the totals add up without an approval step.",
     continueWithGoogle: "Continue with Google",
+    notConfigured:
+      "Google OAuth is not configured. Set AUTH_GOOGLE_ID and AUTH_GOOGLE_SECRET in .env, then restart. Automated setup is available in the README.",
+    agreePrefix: "By continuing, you agree to the",
+    and: "and acknowledge the",
+    privacyPolicy: "Privacy policy",
     capture: "Capture",
     captureCopy: "Photo, label OCR, barcode, or text.",
-    review: "Review",
-    reviewCopy: "Unknown data stays unknown.",
     log: "Log",
-    logCopy: "Only confirmed food changes totals.",
+    logCopy: "A finished scan writes its own diary entry.",
     privacy: "Privacy",
     terms: "Terms",
     disclaimer: "Nutrition estimates, not medical advice.",
@@ -87,18 +89,6 @@ const en = {
       "You must use your own Google account and may only access records you own. Automated abuse, attempts to access other users’ data, malicious uploads, and scraping are prohibited.",
     body4:
       "You may export or delete your account at any time. Shared links are revocable and expire. Continued use after material changes to these terms constitutes acceptance of the updated terms.",
-  },
-
-  auth: {
-    title: "Welcome back.",
-    copy: "Sign in with a verified Google account. NutriLens never sends account emails and does not offer guest accounts.",
-    continueWithGoogle: "Continue with Google",
-    notConfigured:
-      "Google OAuth is not configured. Set AUTH_GOOGLE_ID and AUTH_GOOGLE_SECRET in .env, then restart. Automated setup is available in the README.",
-    agreePrefix: "By continuing, you agree to the",
-    terms: "Terms",
-    and: "and acknowledge the",
-    privacy: "Privacy Policy",
   },
   offline: {
     title: "You’re offline",

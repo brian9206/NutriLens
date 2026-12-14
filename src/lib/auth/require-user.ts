@@ -19,7 +19,7 @@ export async function getCurrentUser() {
 
 export async function requireUser() {
   const user = await getCurrentUser();
-  if (!user || user.deletionPendingAt) redirect("/sign-in");
+  if (!user || user.deletionPendingAt) redirect("/");
   return user;
 }
 

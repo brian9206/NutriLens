@@ -16,7 +16,9 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       authorization: { params: { scope: "openid email profile", prompt: "select_account" } },
     }),
   ],
-  pages: { signIn: "/sign-in" },
+  // The landing page doubles as the sign-in screen, so Auth.js points here when it
+  // needs an auth URL. `src/proxy.ts` redirects `/` to the locale-prefixed variant.
+  pages: { signIn: "/" },
   callbacks: {
     async signIn({ account, profile }) {
       if (account?.provider === "google") return profile?.email_verified === true;

@@ -1,5 +1,16 @@
 import Link from "next/link";
-import { CalendarDays, ChevronLeft, ChevronRight, Droplets, Flame, Utensils } from "lucide-react";
+import {
+  CalendarDays,
+  ChevronLeft,
+  ChevronRight,
+  Droplets,
+  Flame,
+  Minus,
+  Scale,
+  TrendingDown,
+  TrendingUp,
+  Utensils,
+} from "lucide-react";
 import { requireUser } from "@/lib/auth/require-user";
 import { getWeekReport } from "@/lib/weekly/queries";
 import { differenceTone } from "@/lib/weekly/summary";
@@ -24,7 +35,11 @@ const toneClass = {
   unknown: "text-zinc-500",
 } as const;
 
-export default async function WeeklyInsightPage({ searchParams }: { searchParams: Promise<{ start?: string }> }) {
+export default async function WeeklyInsightPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ start?: string }>;
+}) {
   const user = await requireUser();
   const locale = toLocale(user.locale);
   const dict = await getDictionary(locale);
@@ -35,98 +50,227 @@ export default async function WeeklyInsightPage({ searchParams }: { searchParams
   const today = localDateFor(new Date(), user.timezone);
   const requested = (await searchParams).start;
   const parsed = requested ? dateSchema.safeParse(requested) : null;
-  const start = parsed?.success ? weekStartFor(parsed.data) : weekStartFor(today);
+  const start = parsed?.success
+    ? weekStartFor(parsed.data)
+    : weekStartFor(today);
   const report = await getWeekReport(user.id, start, locale, today);
   const tone = differenceTone(report.totals.difference);
-  const differenceLabel = { under: w.differenceUnder, over: w.differenceOver, even: w.differenceEven, unknown: w.differenceUnknown }[tone];
+  const differenceLabel = {
+    under: w.differenceUnder,
+    over: w.differenceOver,
+    even: w.differenceEven,
+    unknown: w.differenceUnknown,
+  }[tone];
   const range = formatWeekRange(start, locale);
-  const chartLabels = { calories: w.calories, target: w.targetLine, partial: w.partial, noTarget: w.noTargetForWeek };
+  const chartLabels = {
+    calories: w.calories,
+    target: w.targetLine,
+    partial: w.partial,
+    noTarget: w.noTargetForWeek,
+  };
 
-  return <>
-    <AppHeader name={user.name} image={user.image} />
-    <div className="page-shell">
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <h1 className="font-display text-3xl font-extrabold tracking-tight">{w.title}</h1>
-          <p className="mt-1 text-sm text-zinc-400">{w.copy}</p>
-        </div>
-        {!report.atCurrentWeek && (
-          <Link href="/insights/weekly" className="inline-flex min-h-11 shrink-0 items-center gap-1 text-xs text-zinc-400">
-            {w.backToWeek}
+  return (
+    <>
+      <AppHeader name={user.name} image={user.image} />
+      <div className="page-shell pt-0">
+        <div className="mt-5 flex items-center justify-between gap-2 rounded-2xl border border-zinc-800 bg-zinc-900 p-2">
+          <Link
+            href={`/insights/weekly?start=${report.previousWeek}`}
+            aria-label={w.previousWeek}
+            className="grid size-10 place-items-center rounded-lg text-zinc-400 hover:text-zinc-200"
+          >
+            <ChevronLeft className="size-4" />
           </Link>
-        )}
-      </div>
-
-      <div className="mt-5 flex items-center justify-between gap-2 rounded-2xl border border-zinc-800 bg-zinc-900 p-2">
-        <Link href={`/insights/weekly?start=${report.previousWeek}`} aria-label={w.previousWeek} className="grid size-10 place-items-center rounded-lg text-zinc-400 hover:text-zinc-200">
-          <ChevronLeft className="size-4" />
-        </Link>
-        <Link href="/insights/weekly/history" className="inline-flex min-h-10 items-center gap-2 rounded-lg px-3 text-sm font-bold tabular hover:text-amber-400">
-          <CalendarDays className="size-4 text-amber-400" />
-          <span>{range}</span>
-          {report.atCurrentWeek ? <Badge className="bg-amber-500/10 text-amber-300">{w.currentWeek}</Badge> : null}
-        </Link>
-        <Link href={`/insights/weekly?start=${report.nextWeek}`} aria-label={w.nextWeek} aria-disabled={report.atCurrentWeek} tabIndex={report.atCurrentWeek ? -1 : undefined} className={report.atCurrentWeek ? "pointer-events-none grid size-10 place-items-center rounded-lg text-zinc-700" : "grid size-10 place-items-center rounded-lg text-zinc-400 hover:text-zinc-200"}>
-          <ChevronRight className="size-4" />
-        </Link>
-      </div>
-
-      <Card className="mt-4">
-        <div className="flex items-center justify-between gap-3">
-          <h2 className="font-display text-base font-bold">{range}</h2>
-          <span className="inline-flex items-center gap-1.5 text-[10px] text-violet-300">
-            <span className="h-0.5 w-4 rounded bg-violet-400" aria-hidden />
-            {w.targetLine}
-          </span>
+          <Link
+            href="/insights/weekly/history"
+            className="inline-flex min-h-10 items-center gap-2 rounded-lg px-3 text-sm font-bold tabular hover:text-amber-400"
+          >
+            <CalendarDays className="size-4 text-amber-400" />
+            <span>{range}</span>
+            {report.atCurrentWeek ? (
+              <Badge className="bg-amber-500/10 text-amber-300">
+                {w.currentWeek}
+              </Badge>
+            ) : null}
+          </Link>
+          <Link
+            href={`/insights/weekly?start=${report.nextWeek}`}
+            aria-label={w.nextWeek}
+            aria-disabled={report.atCurrentWeek}
+            tabIndex={report.atCurrentWeek ? -1 : undefined}
+            className={
+              report.atCurrentWeek
+                ? "pointer-events-none grid size-10 place-items-center rounded-lg text-zinc-700"
+                : "grid size-10 place-items-center rounded-lg text-zinc-400 hover:text-zinc-200"
+            }
+          >
+            <ChevronRight className="size-4" />
+          </Link>
         </div>
-        <WeekChart days={report.days} locale={locale} className="mt-3" labels={chartLabels} />
-        {report.totals.partial && <p className="mt-2 text-[10px] text-amber-500/90">{w.partialNote}</p>}
-      </Card>
 
-
-      <div className="mt-4 grid grid-cols-2 gap-3">
-        <Card>
-          <Flame className="size-5 text-amber-400" />
-          <p className="mt-3 text-[10px] uppercase tracking-widest text-zinc-500">{w.totalCalories}</p>
-          <p className="font-display text-2xl font-extrabold tabular">
-            {formatNumber(report.totals.calories, 0, locale)}
-            <span className="text-sm font-medium text-zinc-500"> {dict.common.kcal}</span>
-          </p>
-          {report.totals.partial && <p className="mt-1 text-[10px] text-amber-500/90">{w.partialShort}</p>}
-        </Card>
-        <Card>
-          <p className="text-[10px] uppercase tracking-widest text-zinc-500">{w.calorieDifference}</p>
-          <p className={`mt-3 font-display text-2xl font-extrabold tabular ${toneClass[tone]}`}>
-            {report.totals.difference === null ? "—" : `${report.totals.difference > 0 ? "+" : ""}${formatNumber(Math.round(report.totals.difference), 0, locale)}`}
-            {report.totals.difference !== null && <span className="text-sm font-medium text-zinc-500"> {dict.common.kcal}</span>}
-          </p>
-          <p className={`mt-1 text-[11px] font-semibold ${toneClass[tone]}`}>
-            {report.totals.difference === null ? w.differenceUnknown : differenceLabel}
-          </p>
-          {report.totals.difference === null ? (
-            <p className="mt-1 text-[10px] text-zinc-600">{w.noLoggedDays}</p>
-          ) : (
-            <>
-              <p className="mt-1 text-[10px] text-zinc-600">
-                {t("weekly.comparedDays", { logged: report.totals.loggedDays, target: formatNumber(report.totals.target, 0, locale) })}
-              </p>
-              {report.totals.unknownDays > 0 && (
-                <p className="mt-1 text-[10px] text-amber-500/90">{t("weekly.unknownDaysNote", { count: report.totals.unknownDays })}</p>
-              )}
-            </>
+        <Card className="mt-4">
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="font-display text-base font-bold">{range}</h2>
+            <span className="inline-flex items-center gap-1.5 text-[10px] text-violet-300">
+              <span className="h-0.5 w-4 rounded bg-violet-400" aria-hidden />
+              {w.targetLine}
+            </span>
+          </div>
+          <WeekChart
+            days={report.days}
+            locale={locale}
+            className="mt-3"
+            labels={chartLabels}
+          />
+          {report.totals.partial && (
+            <p className="mt-2 text-[10px] text-amber-500/90">
+              {w.partialNote}
+            </p>
           )}
         </Card>
-      </div>
 
-      <div className="mt-6 grid grid-cols-2 gap-3">
-        <Card><Utensils className="size-5 text-emerald-400" /><p className="mt-3 text-[10px] uppercase tracking-widest text-zinc-500">{i.loggedDays}</p><p className="font-display text-3xl font-extrabold tabular">{report.metrics.loggedDays}<span className="text-sm text-zinc-500"> {i.ofSeven}</span></p></Card>
-        <Card><Flame className="size-5 text-amber-400" /><p className="mt-3 text-[10px] uppercase tracking-widest text-zinc-500">{i.averageOnLoggedDays}</p><p className="font-display text-3xl font-extrabold tabular">{formatNumber(report.metrics.averageCalories, 0, locale)}<span className="text-sm text-zinc-500"> {dict.common.kcal}</span></p></Card>
-        <Card><Droplets className="size-5 text-cyan-400" /><p className="mt-3 text-[10px] uppercase tracking-widest text-zinc-500">{i.waterLogged}</p><p className="font-display text-3xl font-extrabold tabular">{report.metrics.hydrationMl === null ? "—" : (report.metrics.hydrationMl / 1000).toFixed(2)}<span className="text-sm text-zinc-500"> {dict.common.liters}</span></p></Card>
-        <Card><Utensils className="size-5 text-violet-400" /><p className="mt-3 text-[10px] uppercase tracking-widest text-zinc-500">{i.proteinLogged}</p><p className="font-display text-3xl font-extrabold tabular">{formatNumber(report.metrics.totalProtein, 0, locale)}<span className="text-sm text-zinc-500"> {dict.common.grams}</span></p></Card>
+        <div className="mt-4 grid grid-cols-2 gap-3">
+          <Card>
+            <Flame className="size-5 text-amber-400" />
+            <p className="mt-3 text-[10px] uppercase tracking-widest text-zinc-500">
+              {w.totalCalories}
+            </p>
+            <p className="font-display text-2xl font-extrabold tabular">
+              {formatNumber(report.totals.calories, 0, locale)}
+              <span className="text-sm font-medium text-zinc-500">
+                {" "}
+                {dict.common.kcal}
+              </span>
+            </p>
+            {report.totals.partial && (
+              <p className="mt-1 text-[10px] text-amber-500/90">
+                {w.partialShort}
+              </p>
+            )}
+          </Card>
+          <Card>
+            {tone === "under" && <TrendingDown className={`size-5 ${toneClass[tone]}`} />}
+            {tone === "over" && <TrendingUp className={`size-5 ${toneClass[tone]}`} />}
+            {tone === "even" && <Minus className={`size-5 ${toneClass[tone]}`} />}
+            {tone === "unknown" && <Scale className={`size-5 ${toneClass[tone]}`} />}
+            <p className="mt-3 text-[10px] uppercase tracking-widest text-zinc-500">
+              {w.calorieDifference}
+            </p>
+            <p
+              className={`mt-3 font-display text-2xl font-extrabold tabular ${toneClass[tone]}`}
+            >
+              {report.totals.difference === null
+                ? "—"
+                : `${report.totals.difference > 0 ? "+" : ""}${formatNumber(Math.round(report.totals.difference), 0, locale)}`}
+              {report.totals.difference !== null && (
+                <span className="text-sm font-medium text-zinc-500">
+                  {" "}
+                  {dict.common.kcal}
+                </span>
+              )}
+            </p>
+            <p className={`mt-1 text-[11px] font-semibold ${toneClass[tone]}`}>
+              {report.totals.difference === null
+                ? w.differenceUnknown
+                : differenceLabel}
+            </p>
+            {report.totals.difference === null ? (
+              <p className="mt-1 text-[10px] text-zinc-600">{w.noLoggedDays}</p>
+            ) : (
+              <>
+                <p className="mt-1 text-[10px] text-zinc-600">
+                  {t("weekly.comparedDays", {
+                    logged: report.totals.loggedDays,
+                    target: formatNumber(report.totals.target, 0, locale),
+                  })}
+                </p>
+                {report.totals.unknownDays > 0 && (
+                  <p className="mt-1 text-[10px] text-amber-500/90">
+                    {t("weekly.unknownDaysNote", {
+                      count: report.totals.unknownDays,
+                    })}
+                  </p>
+                )}
+              </>
+            )}
+          </Card>
+        </div>
+
+        <div className="mt-3 grid grid-cols-2 gap-3">
+          <Card>
+            <Utensils className="size-5 text-emerald-400" />
+            <p className="mt-3 text-[10px] uppercase tracking-widest text-zinc-500">
+              {i.loggedDays}
+            </p>
+            <p className="font-display text-3xl font-extrabold tabular">
+              {report.metrics.loggedDays}
+              <span className="text-sm text-zinc-500"> {i.ofSeven}</span>
+            </p>
+          </Card>
+          <Card>
+            <Flame className="size-5 text-amber-400" />
+            <p className="mt-3 text-[10px] uppercase tracking-widest text-zinc-500">
+              {i.averageOnLoggedDays}
+            </p>
+            <p className="font-display text-3xl font-extrabold tabular">
+              {formatNumber(report.metrics.averageCalories, 0, locale)}
+              <span className="text-sm text-zinc-500"> {dict.common.kcal}</span>
+            </p>
+          </Card>
+          <Card>
+            <Droplets className="size-5 text-cyan-400" />
+            <p className="mt-3 text-[10px] uppercase tracking-widest text-zinc-500">
+              {i.waterLogged}
+            </p>
+            <p className="font-display text-3xl font-extrabold tabular">
+              {report.metrics.hydrationMl === null
+                ? "—"
+                : (report.metrics.hydrationMl / 1000).toFixed(2)}
+              <span className="text-sm text-zinc-500">
+                {" "}
+                {dict.common.liters}
+              </span>
+            </p>
+          </Card>
+          <Card>
+            <Utensils className="size-5 text-violet-400" />
+            <p className="mt-3 text-[10px] uppercase tracking-widest text-zinc-500">
+              {i.proteinLogged}
+            </p>
+            <p className="font-display text-3xl font-extrabold tabular">
+              {formatNumber(report.metrics.totalProtein, 0, locale)}
+              <span className="text-sm text-zinc-500">
+                {" "}
+                {dict.common.grams}
+              </span>
+            </p>
+          </Card>
+        </div>
+        <Card className="mt-4">
+          <h2 className="font-display text-lg font-bold">
+            {i.whatRecordsShow}
+          </h2>
+          <p className="mt-2 text-sm leading-6 text-zinc-400">
+            {report.narrative}
+          </p>
+          <p className="mt-4 text-[10px] text-zinc-600">{i.disclaimer}</p>
+        </Card>
+        {report.metrics.topFoods.length > 0 && (
+          <Card className="mt-4">
+            <h2 className="font-display text-lg font-bold">
+              {i.mostLoggedFoods}
+            </h2>
+            <ol className="mt-3 space-y-2">
+              {report.metrics.topFoods.map((food) => (
+                <li key={food.name} className="flex justify-between text-sm">
+                  <span className="text-zinc-300">{food.name}</span>
+                  <span className="text-zinc-500">{food.count}×</span>
+                </li>
+              ))}
+            </ol>
+          </Card>
+        )}
       </div>
-      <Card className="mt-4"><h2 className="font-display text-lg font-bold">{i.whatRecordsShow}</h2><p className="mt-2 text-sm leading-6 text-zinc-400">{report.narrative}</p><p className="mt-4 text-[10px] text-zinc-600">{i.disclaimer}</p></Card>
-      {report.metrics.topFoods.length > 0 && <Card className="mt-4"><h2 className="font-display text-lg font-bold">{i.mostLoggedFoods}</h2><ol className="mt-3 space-y-2">{report.metrics.topFoods.map((food) => <li key={food.name} className="flex justify-between text-sm"><span className="text-zinc-300">{food.name}</span><span className="text-zinc-500">{food.count}×</span></li>)}</ol></Card>}
-    </div>
-  </>;
+    </>
+  );
 }
-

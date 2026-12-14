@@ -12,13 +12,17 @@ export type DailyCalories = {
 };
 
 export type WeekTotals = {
+  /** All known calories for the week, including days with no records (0). */
   calories: number;
-  /** Sum of the non-null daily targets, so a missing target never counts as 0. */
+  /** Target summed over the days that can actually be compared. */
   target: number | null;
-  /** calories - target. Negative is under target, positive is over target. */
+  /** Intake minus target across comparable days only. Negative is under target. */
   difference: number | null;
   partial: boolean;
-  hasTarget: boolean;
+  /** Days with at least one entry; days without records are not comparable. */
+  loggedDays: number;
+  /** Days with no entries at all, excluded from the difference. */
+  unknownDays: number;
 };
 
 export type DifferenceTone = "under" | "over" | "even" | "unknown";
@@ -30,16 +34,25 @@ export function differenceTone(difference: number | null): DifferenceTone {
   return difference < 0 ? "under" : "over";
 }
 
+/**
+ * Weekly totals. Only days that have a record *and* a target are comparable: a
+ * day the user never logged must not be reported as a full day of deficit, and
+ * a day without a target has nothing to compare against.
+ */
 export function sumWeek(days: DailyCalories[]): WeekTotals {
   const calories = days.reduce((total, day) => total + day.calories, 0);
-  const targets = days.map((day) => day.target).filter((value): value is number => value !== null);
-  const target = targets.length ? targets.reduce((total, value) => total + value, 0) : null;
+  const comparable = days.filter((day) => day.loggedEntries > 0 && day.target !== null);
+  const target = comparable.length
+    ? comparable.reduce((total, day) => total + (day.target as number), 0)
+    : null;
+  const comparedCalories = comparable.reduce((total, day) => total + day.calories, 0);
   return {
     calories,
     target,
-    difference: target === null ? null : calories - target,
+    difference: target === null ? null : comparedCalories - target,
     partial: days.some((day) => day.partial),
-    hasTarget: targets.length === days.length,
+    loggedDays: days.filter((day) => day.loggedEntries > 0).length,
+    unknownDays: days.filter((day) => day.loggedEntries === 0).length,
   };
 }
 

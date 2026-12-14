@@ -100,10 +100,21 @@ export default async function WeeklyInsightPage({ searchParams }: { searchParams
             {report.totals.difference === null ? "—" : `${report.totals.difference > 0 ? "+" : ""}${formatNumber(Math.round(report.totals.difference), 0, locale)}`}
             {report.totals.difference !== null && <span className="text-sm font-medium text-zinc-500"> {dict.common.kcal}</span>}
           </p>
-          <p className={`mt-1 text-[11px] font-semibold ${toneClass[tone]}`}>{differenceLabel}</p>
-          {report.totals.difference === null
-            ? <p className="mt-1 text-[10px] text-zinc-600">{w.noTargetForWeek}</p>
-            : <p className="mt-1 text-[10px] text-zinc-600">{w.weeklyTarget} {formatNumber(report.totals.target, 0, locale)} {dict.common.kcal}</p>}
+          <p className={`mt-1 text-[11px] font-semibold ${toneClass[tone]}`}>
+            {report.totals.difference === null ? w.differenceUnknown : differenceLabel}
+          </p>
+          {report.totals.difference === null ? (
+            <p className="mt-1 text-[10px] text-zinc-600">{w.noLoggedDays}</p>
+          ) : (
+            <>
+              <p className="mt-1 text-[10px] text-zinc-600">
+                {t("weekly.comparedDays", { logged: report.totals.loggedDays, target: formatNumber(report.totals.target, 0, locale) })}
+              </p>
+              {report.totals.unknownDays > 0 && (
+                <p className="mt-1 text-[10px] text-amber-500/90">{t("weekly.unknownDaysNote", { count: report.totals.unknownDays })}</p>
+              )}
+            </>
+          )}
         </Card>
       </div>
 

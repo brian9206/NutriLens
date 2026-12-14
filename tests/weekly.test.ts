@@ -72,22 +72,43 @@ describe("week totals and difference", () => {
     new Map([["2026-12-14", 2000], ["2026-12-15", 2000]]),
   );
 
-  it("sums intake and per-day targets", () => {
+  it("compares logged intake against only the logged days' targets", () => {
     const totals = sumWeek(days);
     expect(totals.calories).toBe(4000);
     expect(totals.target).toBe(4000);
     expect(totals.difference).toBe(0);
-    expect(totals.hasTarget).toBe(false);
+    expect(totals.loggedDays).toBe(2);
+    expect(totals.unknownDays).toBe(5);
   });
 
-  it("uses intake minus target so under-target is negative", () => {
-    const under = sumWeek(buildDailyCalories(
+  it("does not charge an unrecorded day as deficit", () => {
+    // One logged day at 1500 against a 2000 target. The other six days have no
+    // records, so they must not be counted as 6 x 2000 kcal of deficit.
+    const totals = sumWeek(buildDailyCalories(
       "2026-12-14",
       [{ localDate: day("2026-12-14"), calories: 1500, proteinGrams: 70, foodName: "A" }],
-      new Map([["2026-12-14", 2000], ["2026-12-15", 2000]]),
+      new Map(weekDates("2026-12-14").map((date) => [date, 2000])),
     ));
-    expect(under.difference).toBe(-2500);
-    expect(differenceTone(under.difference)).toBe("under");
+    expect(totals.target).toBe(2000);
+    expect(totals.difference).toBe(-500);
+    expect(totals.unknownDays).toBe(6);
+    expect(differenceTone(totals.difference)).toBe("under");
+  });
+
+  it("is unknown when nothing was logged", () => {
+    const totals = sumWeek(buildDailyCalories(
+      "2026-12-14",
+      [],
+      new Map(weekDates("2026-12-14").map((date) => [date, 2000])),
+    ));
+    expect(totals).toMatchObject({ calories: 0, target: null, difference: null, loggedDays: 0, unknownDays: 7 });
+    expect(differenceTone(totals.difference)).toBe("unknown");
+  });
+
+  it("keeps the week total for all known calories, including empty days as zero", () => {
+    const totals = sumWeek(days);
+    // 4000 known across the two logged days; the five empty days contribute 0.
+    expect(totals.calories).toBe(4000);
   });
 
   it("colours under green, over red, and even grey", () => {

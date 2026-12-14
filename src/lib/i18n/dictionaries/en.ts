@@ -240,6 +240,9 @@ const en = {
     ofTargetShort: "{calories} / {target} kcal",
     noTargetShort: "{calories} kcal · no target",
     weekLabel: "Week of {date}",
+    noLoggedDays: "No logged days yet, so there is nothing to compare.",
+    comparedDays: "{logged} logged days compared against {target} kcal.",
+    unknownDaysNote: "{count} days without records are excluded.",
   },
   scanner: {
     title: "Scan food",

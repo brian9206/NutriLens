@@ -239,6 +239,9 @@ const zhTW = {
     ofTargetShort: "{calories} / {target} 大卡",
     noTargetShort: "{calories} 大卡 · 無目標",
     weekLabel: "{date} 起算的一週",
+    noLoggedDays: "這一週還沒有紀錄，無法比較。",
+    comparedDays: "以 {logged} 天有紀錄的日子對比 {target} 大卡。",
+    unknownDaysNote: "有 {count} 天沒有紀錄，已排除在比較之外。",
   },
   scanner: {
     title: "掃描食物",

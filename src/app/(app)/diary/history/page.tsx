@@ -41,21 +41,21 @@ export default async function DiaryHistoryPage({ searchParams }: { searchParams:
       <div className="min-w-0"><h1 className="font-display text-3xl font-extrabold tracking-tight">{d.historyTitle}</h1><p className="mt-1 text-sm text-zinc-400">{d.historyCopy}</p></div>
       <Link href="/diary" className="inline-flex min-h-11 items-center gap-1 text-xs text-zinc-400"><ArrowLeft className="size-4" />{d.diaryBack}</Link>
     </div>
-    <form className="mt-5 space-y-2" action="/diary/history">
+    <form className="mt-5 grid gap-2 md:grid-cols-[minmax(0,1fr)_auto] md:items-start" action="/diary/history">
       <div className="relative"><Search className="absolute left-3 top-3.5 size-4 text-zinc-500" /><Input name="q" defaultValue={params.q} placeholder={d.historySearch} className="pl-9" /></div>
       <div className="flex gap-2">
-        <select name="meal" defaultValue={meal ?? ""} aria-label={d.meal} className="h-11 flex-1 rounded-xl border border-zinc-800 bg-zinc-900 px-3 text-xs text-zinc-300">
+        <select name="meal" defaultValue={meal ?? ""} aria-label={d.meal} className="h-11 min-w-0 flex-1 rounded-xl border border-zinc-800 bg-zinc-900 px-3 text-xs text-zinc-300 md:w-40 md:flex-none">
           <option value="">{d.allMeals}</option>
           {MEAL_VALUES.map((value) => <option key={value} value={value}>{mealLabel(value, t)}</option>)}
         </select>
-        <select name="bookmarked" defaultValue={bookmarked ? "true" : ""} aria-label={d.historyBookmarked} className="h-11 flex-1 rounded-xl border border-zinc-800 bg-zinc-900 px-3 text-xs text-zinc-300">
+        <select name="bookmarked" defaultValue={bookmarked ? "true" : ""} aria-label={d.historyBookmarked} className="h-11 min-w-0 flex-1 rounded-xl border border-zinc-800 bg-zinc-900 px-3 text-xs text-zinc-300 md:w-36 md:flex-none">
           <option value="">{d.allEntries}</option><option value="true">{d.historyBookmarked}</option>
         </select>
-        <Button type="submit" variant="secondary">{d.filter}</Button>
+        <Button type="submit" variant="secondary" className="shrink-0">{d.filter}</Button>
       </div>
     </form>
     <AttentionCards scans={history.attention} timezone={user.timezone} />
-    <div className="mt-5 space-y-2">{history.entries.map((entry) => <EntryCard key={entry.id} entry={entry} timezone={user.timezone} locale={locale} />)}</div>
+    <div className="mt-5 grid gap-2 xl:grid-cols-2">{history.entries.map((entry) => <EntryCard key={entry.id} entry={entry} timezone={user.timezone} locale={locale} />)}</div>
     {!history.entries.length && <div className="mt-5"><EmptyState title={d.historyEmptyTitle} description={params.q ? d.historyEmptySearch : d.emptyCopy} action={<Button asChild><Link href="/scanner">{dict.home.scanFood}</Link></Button>} /></div>}
     <div className="mt-5 flex justify-between">
       {params.cursor && <Button asChild variant="outline"><Link href="/diary/history">{d.historyFirstPage}</Link></Button>}

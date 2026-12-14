@@ -41,6 +41,7 @@ export function AttentionCards({ scans, timezone }: { scans: AttentionScanDto[];
   if (!scans.length) return null;
   return <section className="mt-5 space-y-2">
     <h2 className="font-display text-lg font-bold">{t("diary.attentionTitle")}</h2>
+    <div className="grid gap-2 xl:grid-cols-2">
     {scans.map((scan) => {
       const failed = scan.status === "FAILED";
       return <div key={scan.id} className={`rounded-2xl border p-3 ${failed ? "border-red-500/20 bg-red-500/10" : "border-cyan-500/20 bg-cyan-500/10"}`}>
@@ -65,6 +66,7 @@ export function AttentionCards({ scans, timezone }: { scans: AttentionScanDto[];
         </div>
       </div>;
     })}
+    </div>
     {error && <p role="alert" className="rounded-xl bg-red-500/10 p-3 text-xs text-red-300">{error}</p>}
   </section>;
 }

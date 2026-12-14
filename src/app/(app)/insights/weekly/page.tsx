@@ -73,7 +73,7 @@ export default async function WeeklyInsightPage({
   return (
     <>
       <AppHeader name={user.name} image={user.image} />
-      <div className="page-shell pt-0">
+      <div className="page-shell pt-0 lg:pt-8">
         <div className="mt-5 flex items-center justify-between gap-2 rounded-2xl border border-zinc-800 bg-zinc-900 p-2">
           <Link
             href={`/insights/weekly?start=${report.previousWeek}`}
@@ -120,7 +120,7 @@ export default async function WeeklyInsightPage({
           <WeekChart
             days={report.days}
             locale={locale}
-            className="mt-3"
+            className="mt-3 mx-auto max-w-2xl"
             labels={chartLabels}
           />
           {report.totals.partial && (
@@ -130,7 +130,7 @@ export default async function WeeklyInsightPage({
           )}
         </Card>
 
-        <div className="mt-4 grid grid-cols-2 gap-3">
+        <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
           <Card>
             <Flame className="size-5 text-amber-400" />
             <p className="mt-3 text-[10px] uppercase tracking-widest text-zinc-500">
@@ -195,9 +195,7 @@ export default async function WeeklyInsightPage({
               </>
             )}
           </Card>
-        </div>
 
-        <div className="mt-3 grid grid-cols-2 gap-3">
           <Card>
             <Utensils className="size-5 text-emerald-400" />
             <p className="mt-3 text-[10px] uppercase tracking-widest text-zinc-500">
@@ -249,7 +247,8 @@ export default async function WeeklyInsightPage({
             </p>
           </Card>
         </div>
-        <Card className="mt-4">
+        <div className="mt-4 grid gap-4 md:grid-cols-2 md:items-start">
+        <Card className={report.metrics.topFoods.length > 0 ? "mt-0" : "mt-0 md:col-span-2"}>
           <h2 className="font-display text-lg font-bold">
             {i.whatRecordsShow}
           </h2>
@@ -259,7 +258,7 @@ export default async function WeeklyInsightPage({
           <p className="mt-4 text-[10px] text-zinc-600">{i.disclaimer}</p>
         </Card>
         {report.metrics.topFoods.length > 0 && (
-          <Card className="mt-4">
+          <Card className="mt-0">
             <h2 className="font-display text-lg font-bold">
               {i.mostLoggedFoods}
             </h2>
@@ -273,6 +272,7 @@ export default async function WeeklyInsightPage({
             </ol>
           </Card>
         )}
+        </div>
       </div>
     </>
   );

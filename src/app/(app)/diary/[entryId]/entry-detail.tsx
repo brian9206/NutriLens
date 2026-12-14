@@ -46,8 +46,8 @@ export async function EntryDetail({
     [dict.scanDetail.sodiumMg, entry.sodiumMg, "bg-zinc-500", dict.common.milligrams],
   ];
   return (
-    <div className="page-shell pt-0">
-      <div className="relative -mx-5 mb-5 h-56 overflow-hidden bg-gradient-to-br from-amber-500/20 to-zinc-900">
+    <div className="page-shell pt-0 lg:pt-8">
+      <div className="relative -mx-5 mb-5 h-56 overflow-hidden bg-gradient-to-br from-amber-500/20 to-zinc-900 sm:-mx-6 md:mx-0 md:h-72 md:rounded-2xl lg:h-80 xl:h-96">
         {entry.mediaId ? (
           <img
             src={`/api/media/${entry.mediaId}`}
@@ -80,7 +80,7 @@ export async function EntryDetail({
 
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <h1 className="font-display text-3xl font-extrabold tracking-tight">
+          <h1 className="font-display text-3xl font-extrabold tracking-tight md:text-4xl">
             {entry.foodName}
           </h1>
           {food?.brand && (
@@ -111,34 +111,38 @@ export async function EntryDetail({
         )}
       </div>
 
-      <section className="mt-4 rounded-2xl border border-zinc-800 bg-zinc-900 p-5">
-        <p className="text-[10px] font-bold uppercase tracking-widest text-zinc-500">
-          {t("diary.caloriesHeader", { serving: amount })}
-        </p>
-        <p className="mt-1 font-display text-5xl font-extrabold tabular">
-          {formatNumber(entry.calories, 0, locale)}{" "}
-          <span className="text-sm font-medium text-zinc-400">
-            {dict.common.kcal}
-          </span>
-        </p>
-        <div className="mt-5 grid grid-cols-3 gap-2">
-          {macros.map(([label, value, color, unit]) => (
-            <div
-              key={label}
-              className="rounded-xl bg-zinc-800 p-2.5 text-center"
-            >
-              <p className="font-display text-lg font-bold tabular">
-                {formatNumber(value, 1, locale)}{" "}
-                <span className="text-xs font-medium text-zinc-400">
-                  {unit}
-                </span>
-              </p>
-              <p className="text-[9px] uppercase tracking-wide text-zinc-500">
-                {label}
-              </p>
-              <div className={`mt-1 h-0.5 rounded ${color}`} />
-            </div>
-          ))}
+      <section className="mt-4 rounded-2xl border border-zinc-800 bg-zinc-900 p-5 md:p-6">
+        <div className="md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] md:items-start md:gap-6">
+          <div>
+            <p className="text-[10px] font-bold uppercase tracking-widest text-zinc-500">
+              {t("diary.caloriesHeader", { serving: amount })}
+            </p>
+            <p className="mt-1 font-display text-5xl font-extrabold tabular">
+              {formatNumber(entry.calories, 0, locale)}{" "}
+              <span className="text-sm font-medium text-zinc-400">
+                {dict.common.kcal}
+              </span>
+            </p>
+          </div>
+          <div className="mt-5 grid grid-cols-3 gap-2 sm:grid-cols-6 md:mt-0 md:grid-cols-3">
+            {macros.map(([label, value, color, unit]) => (
+              <div
+                key={label}
+                className="rounded-xl bg-zinc-800 p-2.5 text-center"
+              >
+                <p className="font-display text-lg font-bold tabular">
+                  {formatNumber(value, 1, locale)}{" "}
+                  <span className="text-xs font-medium text-zinc-400">
+                    {unit}
+                  </span>
+                </p>
+                <p className="text-[9px] uppercase tracking-wide text-zinc-500">
+                  {label}
+                </p>
+                <div className={`mt-1 h-0.5 rounded ${color}`} />
+              </div>
+            ))}
+          </div>
         </div>
         {food?.rating && (
           <p className="mt-3 flex gap-2 text-[10px] leading-4 text-zinc-500">
@@ -264,7 +268,7 @@ async function ScanAnalysis({
           <h3 className="font-display text-base font-bold">
             {d.vitaminsTitle}
           </h3>
-          <div className="mt-2 grid grid-cols-2 gap-2">
+          <div className="mt-2 grid grid-cols-2 gap-2 md:grid-cols-3">
             {food.micronutrients.map((micro) => (
               <div key={micro.name} className="rounded-xl bg-zinc-800 p-3">
                 <p className="text-xs text-zinc-400">{micro.name}</p>
@@ -321,7 +325,7 @@ async function ScanAnalysis({
           <summary className="cursor-pointer font-display text-base font-bold">
             {d.compareAlternatives}
           </summary>
-          <div className="mt-3 space-y-3">
+          <div className="mt-3 grid gap-3 md:grid-cols-2">
             {scan.narrative.alternatives.map((alt) => (
               <div key={alt.name} className="rounded-xl bg-zinc-800 p-3">
                 <p className="text-sm font-bold text-amber-300">{alt.name}</p>

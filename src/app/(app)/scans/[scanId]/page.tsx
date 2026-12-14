@@ -31,7 +31,7 @@ export default async function ScanPage({ params }: { params: Promise<{ scanId: s
   // A completed scan always writes an entry, so this only happens once that food was deleted from
   // the diary. There is nothing left to show, so fall back to the day the scan belongs to.
   if (scan.status === "COMPLETED") redirect(`/diary?date=${localDateFor(scan.scannedAt, user.timezone)}`);
-  return <div className="page-shell pt-0">
+  return <div className="page-shell pt-0 lg:pt-8">
     <ScanProgress
       scanId={scan.id}
       initialStatus={scan.status}

@@ -82,7 +82,7 @@ export function ScanProgress({ scanId, initialStatus, source, mediaId, scannedAt
   const title = processing ? t("diary.analyzing") : failed ? t("diary.failedTitle") : statusLabel(status, t);
   const copy = processing ? t("diary.analyzingCopy") : t("diary.failedCopy");
   return <>
-    <div className="relative -mx-5 mb-5 h-56 overflow-hidden bg-gradient-to-br from-amber-500/20 to-zinc-900">
+    <div className="relative -mx-5 mb-5 h-56 overflow-hidden bg-gradient-to-br from-amber-500/20 to-zinc-900 sm:-mx-6 md:mx-0 md:h-72 md:rounded-2xl lg:h-80">
       {mediaId
         ? <img src={`/api/media/${mediaId}`} alt="" className="size-full object-cover" />
         : <div className="grid size-full place-items-center text-zinc-600"><ImageIcon className="size-10" /></div>}
@@ -96,8 +96,8 @@ export function ScanProgress({ scanId, initialStatus, source, mediaId, scannedAt
     <h1 className="flex items-center gap-2 font-display text-3xl font-extrabold tracking-tight">
       {processing ? <Loader2 className="size-6 shrink-0 animate-spin text-amber-400" /> : failed ? <AlertTriangle className="size-6 shrink-0 text-red-400" /> : null}{title}
     </h1>
-    <p className="mt-2 text-sm leading-6 text-zinc-400">{copy}</p>
-    <div className={`mt-4 flex flex-wrap gap-2 rounded-2xl border p-3 ${failed ? "border-red-500/20 bg-red-500/10" : "border-zinc-800 bg-zinc-900"}`}>
+    <p className="mt-2 max-w-2xl text-sm leading-6 text-zinc-400">{copy}</p>
+    <div className={`mt-4 flex max-w-2xl flex-wrap gap-2 rounded-2xl border p-3 ${failed ? "border-red-500/20 bg-red-500/10" : "border-zinc-800 bg-zinc-900"}`}>
       {processing
         ? <Button size="sm" variant="outline" disabled={Boolean(busy)} onClick={() => act("cancel")}>{busy === "cancel" && <Loader2 className="size-3 animate-spin" />}{t("actions.cancelAnalysis")}</Button>
         : retryable

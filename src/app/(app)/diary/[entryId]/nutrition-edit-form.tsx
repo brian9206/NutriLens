@@ -103,12 +103,12 @@ export function NutritionEditForm({ entry }: { entry: DiaryEntryDto }) {
   return <form onSubmit={submit} className="mt-3 w-full rounded-2xl border border-amber-500/20 bg-amber-500/5 p-4">
     <h2 className="font-display text-lg font-bold text-amber-100">{t("nutrition.title")}</h2>
     <p className="mb-3 text-xs leading-5 text-amber-300/80">{t("nutrition.copy")}</p>
-    <div className="grid grid-cols-2 gap-3">
-      <div className="col-span-2"><Label>{t("nutrition.foodName")}</Label><Input value={form.foodName} onChange={(e) => setForm({ ...form, foodName: e.target.value })} required maxLength={160} /></div>
-      <div className="col-span-2"><Label>{t("nutrition.servingDescription")}</Label><Input value={form.servingDescription} onChange={(e) => setForm({ ...form, servingDescription: e.target.value })} required maxLength={120} /></div>
+    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+      <div className="col-span-2 sm:col-span-3"><Label>{t("nutrition.foodName")}</Label><Input value={form.foodName} onChange={(e) => setForm({ ...form, foodName: e.target.value })} required maxLength={160} /></div>
+      <div className="col-span-2 sm:col-span-3"><Label>{t("nutrition.servingDescription")}</Label><Input value={form.servingDescription} onChange={(e) => setForm({ ...form, servingDescription: e.target.value })} required maxLength={120} /></div>
       <div><Label>{t("nutrition.meal")}</Label><select value={form.meal} onChange={(e) => setForm({ ...form, meal: e.target.value })} className="h-11 w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3 text-sm">{MEAL_VALUES.map((meal) => <option key={meal} value={meal}>{mealLabel(meal, t)}</option>)}</select></div>
       <div><Label>{t("nutrition.consumedAt")}</Label><Input type="datetime-local" value={form.consumedAt} onChange={(e) => setForm({ ...form, consumedAt: e.target.value })} required /></div>
-      <div className="col-span-2"><Label>{gramBased ? t("nutrition.grams") : t("nutrition.servings")}</Label><Input type="number" min="0.01" step={gramBased ? "1" : "0.01"} value={form.amount} onChange={(e) => changeAmount(e.target.value)} required /><p className="mt-1 text-[11px] text-zinc-500">{t("nutrition.amountHint")}</p></div>
+      <div className="col-span-2 sm:col-span-3"><Label>{gramBased ? t("nutrition.grams") : t("nutrition.servings")}</Label><Input type="number" min="0.01" step={gramBased ? "1" : "0.01"} value={form.amount} onChange={(e) => changeAmount(e.target.value)} required /><p className="mt-1 text-[11px] text-zinc-500">{t("nutrition.amountHint")}</p></div>
       <NutrientInput label={t("nutrition.calories")} value={form.nutrients.calories} onChange={setNutrient("calories")} step="1" />
       <NutrientInput label={t("nutrition.protein")} value={form.nutrients.proteinGrams} onChange={setNutrient("proteinGrams")} step="0.1" />
       <NutrientInput label={t("nutrition.carbs")} value={form.nutrients.carbsGrams} onChange={setNutrient("carbsGrams")} step="0.1" />

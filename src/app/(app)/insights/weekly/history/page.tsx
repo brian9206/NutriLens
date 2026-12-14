@@ -42,7 +42,7 @@ export default async function WeekHistoryPage({ searchParams }: { searchParams: 
         </Link>
       </div>
 
-      <div className="mt-5 space-y-2">
+      <div className="mt-5 grid gap-2 xl:grid-cols-2">
         {history.weeks.map((week, index) => {
           const current = page === 0 && index === 0;
           const tone = differenceTone(week.totals.difference);
@@ -63,7 +63,7 @@ export default async function WeekHistoryPage({ searchParams }: { searchParams: 
                       })}
                 </p>
               </div>
-              <WeekChart days={week.days} locale={locale} variant="compact" labels={chartLabels} className="w-24 shrink-0" />
+              <WeekChart days={week.days} locale={locale} variant="compact" labels={chartLabels} className="w-24 shrink-0 xl:w-32" />
               <ChevronRight className="size-4 shrink-0 text-zinc-600" />
             </Link>
           );

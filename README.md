@@ -34,6 +34,28 @@ A dark-only, mobile-first nutrition PWA rebuilt from the analyzed Flutter protot
 
 Never use an API key embedded in `references/app`; revoke it. Secrets belong only in server environment configuration.
 
+## Invitation-only registration
+
+Public sign-up can be closed without affecting existing accounts:
+
+```dotenv
+ALLOW_PUBLIC_REGISTRATION=false
+INVITATION_CODE=replace-with-a-shared-secret
+```
+
+When `ALLOW_PUBLIC_REGISTRATION` is anything other than `false` (including unset), new
+Google identities are created on first sign-in as before. When it is `false`, the `signIn`
+callback first allows any existing account or user row, then redirects a brand-new Google
+identity to `/invitation?email=…` **before** the Prisma adapter can insert a user row.
+Entering the correct `INVITATION_CODE` sets a ten-minute, email-bound `HttpOnly` grant
+(`nutrilens.invitation`, signed with `AUTH_SECRET`) and restarts Google sign-in; only then
+does account creation proceed.
+
+The code is compared in constant time and the gate fails closed: with
+`ALLOW_PUBLIC_REGISTRATION=false` and no `INVITATION_CODE`, no new account can be created.
+Restart the server after changing either variable. There is no rate limiting on code
+attempts, so treat the code as a shared secret and rotate it if it leaks.
+
 ## AI providers
 
 Each scan builds a randomized provider order, tries the first provider, and fails over to the

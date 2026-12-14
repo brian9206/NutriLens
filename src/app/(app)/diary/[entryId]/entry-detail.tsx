@@ -37,13 +37,13 @@ export async function EntryDetail({
       : entry.consumedGrams !== null
         ? `${formatNumber(entry.consumedGrams, 0, locale)} ${dict.common.grams}`
         : entry.servingDescription;
-  const macros: [string, number | null, string][] = [
-    [dict.scanDetail.protein, entry.proteinGrams, "bg-emerald-500"],
-    [dict.scanDetail.carbs, entry.carbsGrams, "bg-cyan-500"],
-    [dict.scanDetail.fats, entry.fatsGrams, "bg-amber-500"],
-    [dict.scanDetail.fiber, entry.fiberGrams, "bg-violet-500"],
-    [dict.scanDetail.sugar, entry.sugarGrams, "bg-rose-500"],
-    [dict.scanDetail.sodiumMg, entry.sodiumMg, "bg-zinc-500"],
+  const macros: [string, number | null, string, string][] = [
+    [dict.scanDetail.protein, entry.proteinGrams, "bg-emerald-500", dict.common.grams],
+    [dict.scanDetail.carbs, entry.carbsGrams, "bg-cyan-500", dict.common.grams],
+    [dict.scanDetail.fats, entry.fatsGrams, "bg-amber-500", dict.common.grams],
+    [dict.scanDetail.fiber, entry.fiberGrams, "bg-violet-500", dict.common.grams],
+    [dict.scanDetail.sugar, entry.sugarGrams, "bg-rose-500", dict.common.grams],
+    [dict.scanDetail.sodiumMg, entry.sodiumMg, "bg-zinc-500", dict.common.milligrams],
   ];
   return (
     <div className="page-shell pt-0">
@@ -122,13 +122,16 @@ export async function EntryDetail({
           </span>
         </p>
         <div className="mt-5 grid grid-cols-3 gap-2">
-          {macros.map(([label, value, color]) => (
+          {macros.map(([label, value, color, unit]) => (
             <div
               key={label}
               className="rounded-xl bg-zinc-800 p-2.5 text-center"
             >
               <p className="font-display text-lg font-bold tabular">
-                {formatNumber(value, 1, locale)}
+                {formatNumber(value, 1, locale)}{" "}
+                <span className="text-xs font-medium text-zinc-400">
+                  {unit}
+                </span>
               </p>
               <p className="text-[9px] uppercase tracking-wide text-zinc-500">
                 {label}

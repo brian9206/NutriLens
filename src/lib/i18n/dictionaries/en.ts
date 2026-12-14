@@ -22,6 +22,7 @@ const en = {
     unavailable: "Unavailable",
     kcal: "kcal",
     grams: "g",
+    milligrams: "mg",
     liters: "L",
     ml: "ml",
     perServing: "per serving",

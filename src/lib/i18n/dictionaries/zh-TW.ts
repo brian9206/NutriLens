@@ -22,6 +22,7 @@ const zhTW = {
     unavailable: "無法取得",
     kcal: "大卡",
     grams: "克",
+    milligrams: "毫克",
     liters: "公升",
     ml: "毫升",
     perServing: "每份",

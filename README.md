@@ -6,7 +6,7 @@ A dark-only, mobile-first nutrition PWA rebuilt from the analyzed Flutter protot
 
 - Verified Google sign-in from the landing page — one Google button starts OAuth, there is no separate auth screen, guest mode, or email workflow
 - Six-stage onboarding with explicit reviewed calorie, macro, and hydration targets
-- Durable image, reviewed-label OCR, barcode, and text scans
+- Durable image, editable-label OCR, barcode, and text scans
 - Private media, structured AI validation, safe failure states, retry/cancel
 - **Scanning is logging**: every completed scan writes its own diary entry in the same transaction as its nutrition version, so there is no approval or "add to diary" step
 - A submitted scan lands on its progress screen and moves straight into the food's detail page once the analysis writes the entry — the diary list is never a detour

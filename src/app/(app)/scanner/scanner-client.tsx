@@ -73,7 +73,7 @@ export function ScannerClient() {
       else if (mode === "BARCODE") scanId = await createScan({ source: "BARCODE", barcode }, t);
       else {
         if (!file) throw new Error(t("scanner.choosePhotoFirst"));
-        if (mode === "LABEL_OCR" && !ocr) throw new Error(t("scanner.reviewLabelFirst"));
+        if (mode === "LABEL_OCR" && !ocr) throw new Error(t("scanner.labelTextFirst"));
         const mediaId = await uploadImage(file, t);
         scanId = await createScan({ source: mode, mediaId, ocrText: mode === "LABEL_OCR" ? ocr : undefined, ocrConfidence: ocrConfidence ?? undefined }, t);
       }

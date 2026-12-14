@@ -39,7 +39,7 @@ export function ImageInput(p: Props) {
       {p.mode === "LABEL_OCR" && p.file && <div className="mt-4 rounded-2xl border border-zinc-800 bg-zinc-900 p-4 md:mt-0">
         <div className="flex items-center justify-between gap-3"><div><p className="text-sm font-bold">{t("scanner.labelOcr")}</p><p className="text-xs text-zinc-500">{t("scanner.editMistakes")}</p></div><Button size="sm" variant="secondary" disabled={Boolean(p.busy)} onClick={p.onOcr}>{p.busy === "ocr" ? <Loader2 className="size-3 animate-spin" /> : <ScanText className="size-3" />}{t("scanner.read")}</Button></div>
         {p.ocrProgress !== null && <p className="mt-3 text-xs text-cyan-300">{t("scanner.readingLabel", { percent: Math.round(p.ocrProgress * 100) })}</p>}
-        {p.ocr && <><Label className="mt-4">{t("scanner.reviewedLabel", { percent: Math.round(p.ocrConfidence ?? 0) })}</Label><Textarea value={p.ocr} onChange={(e) => p.setOcr(e.target.value)} rows={7} /></>}
+        {p.ocr && <><Label className="mt-4">{t("scanner.labelText", { percent: Math.round(p.ocrConfidence ?? 0) })}</Label><Textarea value={p.ocr} onChange={(e) => p.setOcr(e.target.value)} rows={7} /></>}
       </div>}
     </div>
   </div>;

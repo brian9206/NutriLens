@@ -68,7 +68,7 @@ const zhTW = {
       "你的 Google 身分、個人檔案、營養目標、掃描營養版本、食物與飲水日記紀錄、書籤、推播訂閱與隱私選項會儲存在應用程式資料庫中。食物影像只有你的帳號能存取。",
     aiTitle: "AI 處理",
     aiBody:
-      "送出掃描時，必要的影像或文字、你的目標、營養目標值、飲食偏好與過敏原清單可能會傳送給所設定的 Gemini API 以估算營養。AI 輸出僅為估算，必須經過檢視。NutriLens 不會儲存模型的原始回應。",
+      "送出掃描時，必要的影像或文字、你的目標、營養目標值、飲食偏好與過敏原清單可能會傳送給所設定的 Gemini API 以估算營養。AI 輸出僅為估算，可能不完整或有誤。NutriLens 不會儲存模型的原始回應。",
     allergenTitle: "過敏原判斷的限制",
     allergenBody:
       "過敏原比對是規則式的，但取決於能取得的成分文字。「未發現已知衝突」不代表食品一定安全。請務必確認包裝，醫療相關決定請諮詢合格的專業人員。",
@@ -84,7 +84,7 @@ const zhTW = {
     body1:
       "NutriLens 提供營養估算，僅供一般參考。它並非醫療器材，不進行疾病診斷或治療，也不能取代合格臨床人員的建議。",
     body2:
-      "AI 評等與營養數值可能不完整或有誤。記錄前請務必檢視結果。成分與過敏原資料可能不完整；判斷某項食品對過敏是否安全時，絕不能只依賴 NutriLens。",
+      "AI 評等與營養數值可能不完整或有誤。使用結果前請務必確認內容。成分與過敏原資料可能不完整；判斷某項食品對過敏是否安全時，絕不能只依賴 NutriLens。",
     body3:
       "你必須使用自己的 Google 帳號，且只能存取自己擁有的紀錄。禁止自動化濫用、嘗試存取他人資料、惡意上傳與爬取內容。",
     body4:
@@ -131,7 +131,7 @@ const zhTW = {
     help: "說明與支援",
     helpCopy: "常見問題、資料控制、資料來源",
     foodDiary: "飲食日記",
-    foodDiaryCopy: "檢視已確認的攝取紀錄",
+    foodDiaryCopy: "你記錄過的每一筆",
     savedFoods: "已儲存的食物",
     savedFoodsCopy: "已加入書籤的掃描",
     exportData: "匯出我的資料",
@@ -184,7 +184,7 @@ const zhTW = {
     barcodeSummary:
       "產品資料來自 Open Food Facts，這是社群共同維護的資料庫。紀錄可能不完整或過時，請務必確認包裝標示。",
     barcodeInsight:
-      "此產品紀錄不構成任何醫療結論。記錄前請確認營養基準與各項數值。",
+      "此產品紀錄不構成任何醫療結論。請確認營養基準與各項數值是否與包裝相符。",
     labelSummary:
       "這些營養數值直接取自你照片上印刷的標籤，並非 AI 估算。如有任何疑問，請再次確認包裝標示。",
     labelInsight:
@@ -250,7 +250,7 @@ const zhTW = {
   },
   scanner: {
     title: "掃描食物",
-    copy: "請選擇一種實際的輸入方式。AI 結果必須先檢視才能記錄。",
+    copy: "請選擇一種實際的輸入方式。掃描完成後會直接寫入日記，之後可隨時編輯。",
     scanInput: "掃描輸入",
     tabMeal: "餐點",
     tabLabel: "標籤",
@@ -265,7 +265,7 @@ const zhTW = {
     ocrFailed: "文字辨識失敗。",
     lookupFailed: "查詢產品失敗。",
     choosePhotoFirst: "請先選擇照片。",
-    reviewLabelFirst: "請先辨識並檢視標籤文字。",
+    labelTextFirst: "請先辨識標籤文字。",
     couldNotSubmit: "無法送出。",
     lookingUp: "查詢產品中…",
     openFoodFactsNote: "Open Food Facts · 請確認包裝資料",
@@ -279,7 +279,7 @@ const zhTW = {
     editMistakes: "分析前可先修正錯誤。",
     read: "辨識",
     readingLabel: "辨識標籤中… {percent}%",
-    reviewedLabel: "已檢視的標籤文字 · 辨識信心度 {percent}%",
+    labelText: "標籤文字 · 辨識信心度 {percent}%",
     liveCamera: "相機條碼即時畫面",
     stopCamera: "停止相機",
     startCamera: "啟動相機",
@@ -456,7 +456,7 @@ const zhTW = {
     welcomeTitle: "歡迎使用",
     welcomeAccent: "NutriLens。",
     welcomeCopy:
-      "掃描餐點與標籤，檢視 AI 實際找到的內容，建立一份值得信賴的日記。",
+      "掃描餐點與標籤，看看 AI 實際找到的內容，建立一份值得信賴的日記。",
     nameLabel: "我們該怎麼稱呼你？",
     namePlaceholder: "名字",
     focusTitle: "你的重點",
@@ -521,8 +521,8 @@ const zhTW = {
   help: {
     title: "說明與支援",
     back: "帳號",
-    q1: "為什麼無法記錄這筆掃描？",
-    a1: "需要驗證的 AI 與條碼掃描必須先檢視。請開啟該掃描、確認或修正營養數值，再將它加入日記。",
+    q1: "記錯數值怎麼辦？",
+    a1: "每次掃描都會直接寫入日記，不需要審核或另外加入。從日記開啟該筆紀錄即可修改任何欄位，總計會立即更新。",
     q2: "為什麼總計顯示為部分資料？",
     a2: "至少有一筆已記錄的食物缺少熱量或三大營養素數值。NutriLens 只呈現已知的合計，絕不會把無法取得的資料當成零。",
     q3: "食物評等是怎麼算出來的？",

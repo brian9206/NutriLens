@@ -68,7 +68,7 @@ const en = {
       "Your Google identity, profile, nutrition targets, scan nutrition versions, food and water diary entries, bookmarks, push subscriptions, and privacy choices are stored in the app database. Food images are private to your account.",
     aiTitle: "AI processing",
     aiBody:
-      "When you submit a scan, the necessary image or text, your goal, targets, dietary preference, and allergen list may be sent to the configured Gemini API to estimate nutrition. AI output is an estimate and must be reviewed. NutriLens does not store raw model responses.",
+      "When you submit a scan, the necessary image or text, your goal, targets, dietary preference, and allergen list may be sent to the configured Gemini API to estimate nutrition. AI output is an estimate that may be incomplete or wrong. NutriLens does not store raw model responses.",
     allergenTitle: "Allergen limits",
     allergenBody:
       "Allergen matching is deterministic but depends on available ingredient text. “No known conflict” does not prove a food is safe. Always verify packaging and consult a qualified professional for medical decisions.",
@@ -84,7 +84,7 @@ const en = {
     body1:
       "NutriLens provides nutrition estimates for general informational purposes. It is not a medical device, does not diagnose or treat disease, and does not replace advice from a qualified clinician.",
     body2:
-      "AI ratings and nutrient values can be incomplete or wrong. Always review a result before logging it. Ingredient and allergen data may be incomplete; never rely solely on NutriLens to decide whether a food is safe for an allergy.",
+      "AI ratings and nutrient values can be incomplete or wrong. Check each result before relying on it. Ingredient and allergen data may be incomplete; never rely solely on NutriLens to decide whether a food is safe for an allergy.",
     body3:
       "You must use your own Google account and may only access records you own. Automated abuse, attempts to access other users’ data, malicious uploads, and scraping are prohibited.",
     body4:
@@ -133,7 +133,7 @@ const en = {
     help: "Help & support",
     helpCopy: "FAQ, data controls, attribution",
     foodDiary: "Food diary",
-    foodDiaryCopy: "Review confirmed consumption",
+    foodDiaryCopy: "Everything you logged",
     savedFoods: "Saved foods",
     savedFoodsCopy: "Bookmarked scans",
     exportData: "Export my data",
@@ -183,7 +183,7 @@ const en = {
     barcodeSummary:
       "Product facts from Open Food Facts, a community-maintained database. Verify the package because records can be incomplete or outdated.",
     barcodeInsight:
-      "No medical conclusion is drawn from this product record. Review serving basis and nutrients before logging.",
+      "No medical conclusion is drawn from this product record. Check the serving basis and nutrients against the package.",
     labelSummary:
       "These nutrient values were read from the printed label on your photo, not estimated by AI. Check the package if anything looks wrong.",
     labelInsight:
@@ -254,7 +254,7 @@ const en = {
   },
   scanner: {
     title: "Scan food",
-    copy: "Choose a real input. AI results require review before they can be logged.",
+    copy: "Choose a real input. A finished scan becomes a diary entry you can edit.",
     scanInput: "Scan input",
     tabMeal: "Meal",
     tabLabel: "Label",
@@ -269,7 +269,7 @@ const en = {
     ocrFailed: "OCR failed.",
     lookupFailed: "Product lookup failed.",
     choosePhotoFirst: "Choose a photo first.",
-    reviewLabelFirst: "Read and review the label text first.",
+    labelTextFirst: "Read the label text first.",
     couldNotSubmit: "Could not submit.",
     lookingUp: "Looking up product…",
     openFoodFactsNote: "Open Food Facts · verify package data",
@@ -283,7 +283,7 @@ const en = {
     editMistakes: "Edit mistakes before analysis.",
     read: "Read",
     readingLabel: "Reading label… {percent}%",
-    reviewedLabel: "Reviewed label text · OCR confidence {percent}%",
+    labelText: "Label text · OCR confidence {percent}%",
     liveCamera: "Live camera barcode view",
     stopCamera: "Stop camera",
     startCamera: "Start camera",
@@ -393,7 +393,7 @@ const en = {
   },
   diary: {
     title: "Food diary",
-    copy: "Review what you actually ate.",
+    copy: "Scanned meals and manual entries, all in one place.",
     addFood: "Add food",
     previous: "← Prev",
     next: "Next →",
@@ -467,7 +467,7 @@ const en = {
     welcomeTitle: "Welcome to",
     welcomeAccent: "NutriLens.",
     welcomeCopy:
-      "Scan meals and labels, review what the AI actually found, and build a trustworthy diary.",
+      "Scan meals and labels, see what the AI actually found, and build a trustworthy diary.",
     nameLabel: "What should we call you?",
     namePlaceholder: "First name",
     focusTitle: "Your focus",
@@ -535,8 +535,8 @@ const en = {
   help: {
     title: "Help & support",
     back: "Account",
-    q1: "Why can’t I log this scan?",
-    a1: "AI and barcode scans that need verification must be reviewed first. Open the scan, confirm or correct nutrients, then add it to the diary.",
+    q1: "How do I fix a wrong value?",
+    a1: "Every scan writes its own diary entry, so there is nothing to approve or add by hand. Open the entry from the diary and edit any field; your totals update immediately.",
     q2: "Why do totals say partial?",
     a2: "At least one logged food has an unavailable calorie or macronutrient value. NutriLens shows known sums and never treats unavailable data as zero.",
     q3: "How is the food grade calculated?",

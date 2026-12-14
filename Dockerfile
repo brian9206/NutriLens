@@ -29,9 +29,13 @@ FROM node:${NODE_VERSION} AS builder
 # schema; Next.js does not carry a builder-stage ENV into the runtime image.
 ARG DATABASE_URL="postgresql://placeholder:placeholder@localhost:5432/placeholder?schema=public"
 # `.git` is not in the build context, so the version stamp (`next.config.ts`) falls back to the
-# build time alone unless CI passes the commit: `--build-arg GIT_COMMIT=$(git rev-parse --short HEAD)`.
+# build time alone unless the commit arrives as a build arg: `DOKPLOY_COMMIT_HASH` (Dokploy passes
+# it automatically) or `GIT_COMMIT` (`--build-arg GIT_COMMIT=$(git rev-parse --short HEAD)`).
+# `DOKPLOY_COMMIT_HASH` wins when both are set.
+ARG DOKPLOY_COMMIT_HASH=""
 ARG GIT_COMMIT=""
 ENV DATABASE_URL=${DATABASE_URL} \
+    DOKPLOY_COMMIT_HASH=${DOKPLOY_COMMIT_HASH} \
     GIT_COMMIT=${GIT_COMMIT} \
     NEXT_TELEMETRY_DISABLED=1
 RUN apt-get update \

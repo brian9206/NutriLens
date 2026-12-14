@@ -10,9 +10,10 @@ function buildVersion() {
   const pad = (value: number) => String(value).padStart(2, "0");
   // `YYYY.MMDD.HHmm` in the build machine's local time.
   const stamp = `${now.getFullYear()}.${pad(now.getMonth() + 1)}${pad(now.getDate())}.${pad(now.getHours())}${pad(now.getMinutes())}`;
-  // `.git` is excluded from the Docker build context, so CI supplies the commit instead:
-  // `docker build --build-arg GIT_COMMIT=$(git rev-parse --short HEAD)`.
-  let sha = process.env.GIT_COMMIT?.trim().slice(0, 7);
+  // `.git` is excluded from the Docker build context, so the commit arrives from the builder
+  // instead: Dokploy passes `DOKPLOY_COMMIT_HASH` as a build arg, other CI can pass `GIT_COMMIT`
+  // (`--build-arg GIT_COMMIT=$(git rev-parse --short HEAD)`). Dokploy wins when both are set.
+  let sha = (process.env.DOKPLOY_COMMIT_HASH?.trim() || process.env.GIT_COMMIT?.trim())?.slice(0, 7);
   if (!sha) {
     try {
       sha = execFileSync("git", ["rev-parse", "--short", "HEAD"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim() || undefined;

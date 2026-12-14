@@ -79,14 +79,14 @@ export async function EntryDetail({ entry, scan, timezone, locale }: { entry: Di
 
 
 /**
- * What the scan reported, kept read-only and collapsed: it is the provenance of the entry above,
+ * What the scan reported, kept read-only and expanded by default: it is the provenance of the entry above,
  * not a second set of numbers competing with it.
  */
 async function ScanAnalysis({ scan, food, locale }: { scan: ScanDto; food: NonNullable<ScanDto["current"]>; locale: Locale }) {
   const dict = await getDictionary(locale);
   const t = createTranslator(locale, dict);
   const d = dict.scanDetail;
-  return <details className="mt-5 rounded-2xl border border-zinc-800 bg-zinc-900 p-4">
+  return <details open className="mt-5 rounded-2xl border border-zinc-800 bg-zinc-900 p-4">
     <summary className="cursor-pointer font-display text-lg font-bold">{dict.diary.analysisTitle}</summary>
     {scan.narrative && <section className="mt-3 rounded-xl border border-amber-500/20 bg-amber-500/5 p-4"><p className="text-sm italic leading-6 text-zinc-300">“{scan.narrative.summary}”</p><div className="mt-3 flex flex-wrap gap-1">{scan.narrative.tags.map((tag) => <Badge key={tag}>{tag}</Badge>)}</div></section>}
 

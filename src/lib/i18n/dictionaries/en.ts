@@ -210,8 +210,6 @@ const en = {
     narrativeWithoutAvg: "You logged food on {days} of 7 days. Hydration entries totaled {liters} L. This summary describes your records only and is not a health assessment.",
   },
   weekly: {
-    title: "Weekly report",
-    copy: "Calories against your daily target, Monday to Sunday.",
     openHistory: "All weeks",
     historyTitle: "Week history",
     historyCopy: "Pick a week to see its chart and totals.",

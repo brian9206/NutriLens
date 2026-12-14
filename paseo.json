@@ -2,7 +2,7 @@
   "scripts": {
     "dev": {
       "type": "service",
-      "command": "npn run dev"
+      "command": "npm run dev -- --port=3001"
     }
   }
 }

@@ -209,8 +209,6 @@ const zhTW = {
     narrativeWithoutAvg: "你在 7 天中有 {days} 天記錄了飲食。飲水紀錄合計 {liters} 公升。此摘要僅描述你的紀錄，並非健康評估。",
   },
   weekly: {
-    title: "週記",
-    copy: "週一到週日，每日熱量與熱量目標的對照。",
     openHistory: "所有週次",
     historyTitle: "週次紀錄",
     historyCopy: "選擇一週，查看該週的圖表與合計。",

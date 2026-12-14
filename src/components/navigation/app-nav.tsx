@@ -43,21 +43,19 @@ export function AppNav() {
       <div className="relative mx-auto w-full max-w-md">
         <div className="safe-bottom flex items-stretch justify-around border-t border-zinc-800/80 bg-zinc-950/85 px-2 pt-2 backdrop-blur-md">
           {leftItems.map(renderLink)}
-          <div className="flex min-h-12 w-16 shrink-0 flex-col items-center justify-center">
-            <span className={cn("text-[11px] font-bold", scanActive ? "text-amber-400" : "text-zinc-500")}>{t("nav.scanner")}</span>
-          </div>
+          <div className="w-20 shrink-0" aria-hidden />
           {rightItems.map(renderLink)}
         </div>
         <Link
           href={scanHref}
-          aria-label={t("nav.scanner")}
           aria-current={scanActive ? "page" : undefined}
           className={cn(
-            "absolute left-1/2 top-0 z-10 grid size-16 -translate-x-1/2 -translate-y-[65%] place-items-center rounded-full border-4 border-zinc-950 bg-amber-500 text-zinc-950 shadow-lg shadow-amber-500/30 transition active:scale-95",
-            scanActive && "ring-4 ring-amber-500/25",
+            "absolute left-1/2 top-0 z-10 flex size-16 -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center gap-0.5 rounded-full border-4 border-zinc-950 bg-amber-500 text-zinc-950 shadow-[0_10px_24px_-8px_rgba(245,158,11,0.55)] transition hover:bg-amber-400 active:scale-95",
+            scanActive && "bg-amber-400 ring-4 ring-amber-500/30",
           )}
         >
-          <ScanLine className="size-7" aria-hidden />
+          <ScanLine className="size-6" aria-hidden />
+          <span className="text-[10px] font-bold leading-none">{t("nav.scanner")}</span>
         </Link>
       </div>
     </nav>

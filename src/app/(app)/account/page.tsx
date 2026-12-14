@@ -14,6 +14,7 @@ import { localDateFor } from "@/lib/utils";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { toLocale, localizedHref } from "@/lib/i18n/config";
 import { createTranslator } from "@/lib/i18n/t";
+import { appVersion } from "@/lib/version";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Account" };
@@ -52,7 +53,7 @@ export default async function AccountPage() {
       <a href="/api/account/export" className="flex min-h-14 items-center gap-3 border-b border-zinc-800 px-4"><Download className="size-4 text-zinc-400" /><span className="flex-1"><span className="block text-sm font-semibold">{acc.exportData}</span><span className="block text-[11px] text-zinc-500">{acc.exportDataCopy}</span></span><ChevronRight className="size-4 text-zinc-600" /></a>
     </nav>
     <SignOutButton />
-    <p className="mt-5 text-center text-[10px] text-zinc-600">NutriLens v1.0.0 · {locale === "zh-TW" ? "繁體中文" : "English"} · <Link href={localizedHref("/privacy", locale)} className="underline">{dict.marketing.privacy}</Link> · <Link href={localizedHref("/terms", locale)} className="underline">{dict.marketing.terms}</Link></p>
+    <p className="mt-5 text-center text-[10px] text-zinc-600">NutriLens v{appVersion} · {locale === "zh-TW" ? "繁體中文" : "English"} · <Link href={localizedHref("/privacy", locale)} className="underline">{dict.marketing.privacy}</Link> · <Link href={localizedHref("/terms", locale)} className="underline">{dict.marketing.terms}</Link></p>
   </div></>;
 }
 

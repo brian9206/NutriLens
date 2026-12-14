@@ -28,7 +28,11 @@ FROM node:${NODE_VERSION} AS builder
 # collecting route data, but never connects to a database. This placeholder satisfies the
 # schema; Next.js does not carry a builder-stage ENV into the runtime image.
 ARG DATABASE_URL="postgresql://placeholder:placeholder@localhost:5432/placeholder?schema=public"
+# `.git` is not in the build context, so the version stamp (`next.config.ts`) falls back to the
+# build time alone unless CI passes the commit: `--build-arg GIT_COMMIT=$(git rev-parse --short HEAD)`.
+ARG GIT_COMMIT=""
 ENV DATABASE_URL=${DATABASE_URL} \
+    GIT_COMMIT=${GIT_COMMIT} \
     NEXT_TELEMETRY_DISABLED=1
 RUN apt-get update \
  && apt-get install --no-install-recommends -y openssl \

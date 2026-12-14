@@ -60,6 +60,13 @@ const zhTW = {
     terms: "使用條款",
     disclaimer: "營養數值為估算，並非醫療建議。",
   },
+  invitation: {
+    title: "新用戶註冊需要邀請碼",
+    body: "請輸入邀請碼以便完成註冊，邀請碼可向你的系統管理員索取。",
+    codeLabel: "邀請碼",
+    submit: "使用 Google 繼續",
+    invalid: "邀請碼不正確，請再試一次。",
+  },
   privacy: {
     title: "隱私權政策",
     policyVersion: "政策版本 2026-12-09",

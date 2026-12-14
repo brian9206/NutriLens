@@ -60,6 +60,13 @@ const en = {
     terms: "Terms",
     disclaimer: "Nutrition estimates, not medical advice.",
   },
+  invitation: {
+    title: "New registrations need an invitation code",
+    body: "Enter your invitation code to finish registering. Ask your system administrator for a code.",
+    codeLabel: "Invitation code",
+    submit: "Continue with Google",
+    invalid: "That invitation code is incorrect. Try again.",
+  },
   privacy: {
     title: "Privacy policy",
     policyVersion: "Policy version 2026-12-09",

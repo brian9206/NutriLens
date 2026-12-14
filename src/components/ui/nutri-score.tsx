@@ -72,7 +72,7 @@ export function NutriScore({
                   d={chevron(index)}
                   fill="none"
                   stroke="#FFFFFF"
-                  strokeWidth={1.5}
+                  strokeWidth={2}
                   strokeLinejoin="round"
                 />
               )}
@@ -81,7 +81,7 @@ export function NutriScore({
                 y={HEIGHT / 2}
                 textAnchor="middle"
                 dominantBaseline="central"
-                fontSize={isActive ? 12 : 8}
+                fontSize={isActive ? 16 : 8}
                 fontWeight={800}
                 fill={band.ink}
               >

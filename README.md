@@ -160,8 +160,13 @@ key/placeholder parity between the two locales.
   `ScanNutritionVersion`, keyed by the deterministic mutation id `scan:<scanId>` (upserted with an
   empty `update`, so a retry can never overwrite an entry the user has edited). The amount defaults
   are one serving, or the package serving weight for a per-100 g panel
-  (`src/lib/diary/auto-log.ts`, unit tested). `FAILED`/`CANCELLED` scans therefore have no entry and
-  are surfaced as "needs attention" cards on the diary day view instead of as food.
+  (`src/lib/diary/auto-log.ts`, unit tested). The meal is inherited from the entry logged in the
+  previous hour (`mealForScan`), so the second dish of one sitting stays in breakfast instead of
+  jumping to lunch when the clock crosses a bucket boundary mid-meal; with no entry inside that
+  window, or after a retry of the scan itself, it falls back to the clock bucket from `mealForDate`.
+  The window is purely time-based and intentionally crosses local midnight. `FAILED`/`CANCELLED`
+  scans therefore have no entry and are surfaced as "needs attention" cards on the diary day view
+  instead of as food.
 - **Editing nutrition edits the entry, not the scan.** `PATCH /api/food-log/[entryId]` applies
   `applyEntryEdit` (`src/lib/diary/edit.ts`, shared with the form so both cannot drift): an amount
   change rescales the snapshot, an explicitly supplied nutrient wins verbatim, and a blank value

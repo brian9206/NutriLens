@@ -54,6 +54,50 @@ describe("scan auto-logging", () => {
     expect(new Date(losAngeles.localDate).toISOString()).toBe("2026-12-09T00:00:00.000Z");
   });
 
+  it("keeps a scan in the previous meal when that entry is under an hour old", () => {
+    const data = buildAutoLogData({
+      ...base, version: version(),
+      previous: { meal: "BREAKFAST", consumedAt: new Date("2026-12-10T04:10:00.000Z") },
+    });
+    // 04:10 UTC is 12:10 in Taipei: the clock says lunch, but the same sitting is still breakfast.
+    expect(data.meal).toBe("BREAKFAST");
+  });
+
+  it("falls back to the clock bucket once the previous entry is over an hour old", () => {
+    const data = buildAutoLogData({
+      ...base, version: version(),
+      previous: { meal: "BREAKFAST", consumedAt: new Date("2026-12-10T03:29:00.000Z") },
+    });
+    // 61 minutes apart.
+    expect(data.meal).toBe("LUNCH");
+  });
+
+  it("treats exactly one hour as the same meal", () => {
+    const data = buildAutoLogData({
+      ...base, version: version(),
+      previous: { meal: "BREAKFAST", consumedAt: new Date("2026-12-10T03:30:00.000Z") },
+    });
+    expect(data.meal).toBe("BREAKFAST");
+  });
+
+  it("ignores a previous entry that was logged after the scan", () => {
+    const data = buildAutoLogData({
+      ...base, version: version(),
+      previous: { meal: "DINNER", consumedAt: new Date("2026-12-10T04:40:00.000Z") },
+    });
+    expect(data.meal).toBe("LUNCH");
+  });
+
+  it("carries the meal across local midnight", () => {
+    // 15:50 UTC is 23:50 in Taipei (dinner); 16:20 UTC is 00:20 the next local day.
+    const data = buildAutoLogData({
+      ...base, scannedAt: new Date("2026-12-10T16:20:00.000Z"), version: version(),
+      previous: { meal: "DINNER", consumedAt: new Date("2026-12-10T15:50:00.000Z") },
+    });
+    expect(data.meal).toBe("DINNER");
+    expect(new Date(data.localDate).toISOString()).toBe("2026-12-11T00:00:00.000Z");
+  });
+
   it("uses a deterministic mutation id so a retried scan cannot duplicate the entry", () => {
     expect(diaryMutationIdForScan("scan1")).toBe("scan:scan1");
     expect(buildAutoLogData({ ...base, version: version() }).clientMutationId).toBe(buildAutoLogData({ ...base, version: version() }).clientMutationId);

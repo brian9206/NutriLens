@@ -116,8 +116,21 @@ export async function processScan(scanId: string, attempt: number) {
       });
       // Scanning is logging: this scan's diary entry is written in the same transaction as its
       // nutrition version, so a completed scan can never exist without an entry (and vice versa).
+      // The entries committed so far also decide the meal: a dish scanned within the hour of the
+      // previous entry joins that meal instead of being re-bucketed from the clock.
+      const previous = await tx.foodLogEntry.findFirst({
+        where: {
+          userId: current.userId,
+          deletedAt: null,
+          consumedAt: { lte: current.scannedAt },
+          // A retry may already have written this scan's own entry; it must not be its own predecessor.
+          clientMutationId: { not: diaryMutationIdForScan(scanId) },
+        },
+        orderBy: { consumedAt: "desc" },
+        select: { meal: true, consumedAt: true },
+      });
       const diaryEntry = buildAutoLogData({
-        scanId, userId: current.userId, scannedAt: current.scannedAt, timezone: scan.user.timezone,
+        scanId, userId: current.userId, scannedAt: current.scannedAt, timezone: scan.user.timezone, previous,
         version: {
           id: version.id, foodName: version.foodName, servingDescription: version.servingDescription,
           servingGrams: num(version.servingGrams), basis: version.basis,

@@ -1,5 +1,6 @@
 import type { Prisma } from "@prisma/client";
 import { scaleNutrients } from "@/lib/nutrition/calculations";
+import type { Meal } from "@/lib/diary/edit";
 import { localDateFor, mealForDate } from "@/lib/utils";
 
 /**
@@ -33,12 +34,23 @@ export type ScanNutritionSnapshot = {
   sodiumMg: number | null;
 };
 
+/** The entry logged immediately before a scan, if any. */
+export type PreviousLog = { meal: Meal; consumedAt: Date } | null;
+
+/**
+ * How long a meal keeps claiming later scans. Several dishes of one sitting are scanned
+ * back to back, so the second plate must not jump from breakfast to lunch when the clock
+ * crosses a bucket boundary mid-meal.
+ */
+export const MEAL_CARRY_OVER_MS = 60 * 60 * 1000;
+
 export type AutoLogInput = {
   scanId: string;
   userId: string;
   scannedAt: Date;
   timezone: string;
   version: ScanNutritionSnapshot;
+  previous?: PreviousLog;
 };
 
 /**
@@ -51,7 +63,20 @@ export function autoLogAmount(version: Pick<ScanNutritionSnapshot, "basis" | "se
     : { servingQuantity: 1, consumedGrams: null };
 }
 
-export function buildAutoLogData({ scanId, userId, scannedAt, timezone, version }: AutoLogInput): Prisma.FoodLogEntryUncheckedCreateInput {
+/**
+ * The meal a scan is logged under: the previous entry's meal when that entry is at most an hour
+ * old, otherwise the clock bucket. Purely gap-based, so a late dinner at 23:50 does carry a
+ * 00:20 scan into `DINNER` rather than starting the new day with a different meal.
+ */
+export function mealForScan(scannedAt: Date, timezone: string, previous?: PreviousLog) {
+  if (previous) {
+    const gap = scannedAt.getTime() - previous.consumedAt.getTime();
+    if (gap >= 0 && gap <= MEAL_CARRY_OVER_MS) return previous.meal;
+  }
+  return mealForDate(scannedAt, timezone);
+}
+
+export function buildAutoLogData({ scanId, userId, scannedAt, timezone, version, previous }: AutoLogInput): Prisma.FoodLogEntryUncheckedCreateInput {
   const { servingQuantity, consumedGrams } = autoLogAmount(version);
   const scaled = scaleNutrients(version, version.basis, servingQuantity ?? undefined, consumedGrams ?? undefined);
   const localDate = localDateFor(scannedAt, timezone);
@@ -64,7 +89,7 @@ export function buildAutoLogData({ scanId, userId, scannedAt, timezone, version 
     consumedAt: scannedAt,
     localDate: new Date(`${localDate}T00:00:00.000Z`),
     timezone,
-    meal: mealForDate(scannedAt, timezone),
+    meal: mealForScan(scannedAt, timezone, previous),
     servingQuantity,
     consumedGrams,
     foodName: version.foodName,

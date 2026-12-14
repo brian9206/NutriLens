@@ -170,8 +170,9 @@ key/placeholder parity between the two locales.
 - **Editing nutrition edits the entry, not the scan.** `PATCH /api/food-log/[entryId]` applies
   `applyEntryEdit` (`src/lib/diary/edit.ts`, shared with the form so both cannot drift): an amount
   change rescales the snapshot, an explicitly supplied nutrient wins verbatim, and a blank value
-  means unavailable — never zero. Scan versions stay immutable, which keeps share links and the
-  provenance of every number intact. `/scans` redirects to the diary history for old links, and
+  means unavailable — never zero. Scan versions stay immutable, which keeps the provenance of every
+  number intact, while a share link follows the entry it pinned (see below), so the owner's edits are
+  what a visitor reads. `/scans` redirects to the diary history for old links, and
   `/scans/[scanId]` is the post-scan screen: it shows the analysis running while the scan has no
   entry yet, then redirects into `/diary/[entryId]` as soon as the analysis writes one (it stays a
   plain redirect for a scan that already has an entry).
@@ -205,14 +206,18 @@ key/placeholder parity between the two locales.
 - Missing nutrients are stored/displayed as unavailable, never coerced to zero.
 - Allergen matching uses ingredient text deterministically; insufficient data is explicitly unknown.
 - Scans are private and owner-scoped. Media access requires the owner session.
-- **Share links render the entry page, not a stripped-down card.** `/shared/[token]` shows the same
-  view as `/diary/[entryId]` (`src/components/diary/entry-detail-view.tsx`) for the scan version the
-  link pinned, so a later retry cannot change what an already distributed link shows. The view takes
-  the edit form, the entry actions, the back arrow and the allergen matching as props, and the share
-  page passes none of them: allergen conflicts and the per-alternative matches are removed in
+- **Share links render the pinned diary entry, not a stripped-down card.** `SharedLink` stores the
+  `entryId` it was minted from (`POST /api/scans/[scanId]/share`), so `/shared/[token]` reads the
+  diary entry — food name, serving, nutrients, meal and time as the owner edited and logged them —
+  and renders it with the same view as `/diary/[entryId]` (`src/components/diary/entry-detail-view.tsx`).
+  The entry's own `timezone` formats the shown time, so the meal badge and the clock agree. The
+  pinned scan version (`SharedLink.version`) still supplies the photo and the read-only analysis, so
+  a later retry cannot change what an already distributed link shows; links minted before entry
+  pinning fall back to the newest entry of their scan. Deleting the entry ends the link. The view
+  takes the edit form, the entry actions, the back arrow and the allergen matching as props, and the
+  share page passes none of them: allergen conflicts and the per-alternative matches are removed in
   `withoutOwnerAllergens` (`src/lib/scans/shared.ts`) and the "Allergen conflict" review notes are
-  filtered out, so a visitor never learns which allergens the owner avoids. The entry itself is
-  rebuilt from the pinned version with the analysis' own amount/scaling helpers, bucketed in UTC.
+  filtered out, so a visitor never learns which allergens the owner avoids.
 - **The shared photo is authorized by the token, not a session.** `GET /api/shared/[token]/media`
   checks that the link is still live and that the picture belongs to the scan it pinned, because
   `/api/media/[mediaId]` requires the owner session.

@@ -28,7 +28,7 @@ export function EntryActions({ entry }: { entry: DiaryEntryDto }) {
   async function share() {
     if (!entry.scanId) return;
     setBusy("share"); setMessage("");
-    const response = await fetch(`/api/scans/${entry.scanId}/share`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ expiresInHours: 168 }) });
+    const response = await fetch(`/api/scans/${entry.scanId}/share`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ expiresInHours: 168, entryId: entry.id }) });
     const body = await response.json();
     if (!response.ok) { setMessage(body.error?.message || t("actions.shareFailed")); setBusy(""); return; }
     const url = `${location.origin}${body.data.url}`;

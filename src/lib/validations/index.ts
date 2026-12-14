@@ -135,4 +135,6 @@ export const preferencesSchema = z.object({
 
 export const shareCreateSchema = z.object({
   expiresInHours: z.coerce.number().int().min(1).max(720).default(168),
+  // The diary entry the link should show; the scan supplies the photo and the analysis.
+  entryId: z.string().min(1).optional(),
 });

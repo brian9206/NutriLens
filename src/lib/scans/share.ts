@@ -2,8 +2,9 @@ import "server-only";
 import crypto from "node:crypto";
 import { cache } from "react";
 import { prisma } from "@/lib/db";
+import { diaryLogInclude, serializeLog } from "@/lib/diary/queries";
 import { getScanForUser, serializeScan } from "@/lib/scans/queries";
-import { buildSharedEntry, withoutOwnerAllergens } from "@/lib/scans/shared";
+import { withoutOwnerAllergens } from "@/lib/scans/shared";
 
 /**
  * Everything one share link resolves to, looked up once per request.
@@ -24,39 +25,37 @@ export const loadShare = cache(async (token: string) => {
     select: { name: true, image: true },
   });
   if (!sharer) return null;
-  // The link pins a version, so a later retry of the scan cannot change what it shows.
-  const scan = await getScanForUser(share.scanId, share.userId, share.version);
-  const version = scan?.versions[0];
-  if (!scan || !version) return null;
+  // The diary entry owns the numbers, the meal and the time — edits included. The pinned scan
+  // version only supplies the photo and the read-only analysis, so a later retry of the scan cannot
+  // change what an already distributed link shows. Links minted before entry pinning resolve the
+  // newest entry of their scan instead.
+  const [entry, scan] = await Promise.all([
+    prisma.foodLogEntry.findFirst({
+      where: {
+        userId: share.userId,
+        deletedAt: null,
+        ...(share.entryId ? { id: share.entryId } : { scanId: share.scanId }),
+      },
+      include: diaryLogInclude,
+      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+    }),
+    getScanForUser(share.scanId, share.userId, share.version),
+  ]);
+  // A deleted diary entry ends the link: the owner's record is gone, so there is nothing to share.
+  if (!entry) return null;
   // No allergen keys: the visitor must never learn which allergens the owner avoids.
-  const serialized = serializeScan(scan);
-  if (!serialized) return null;
-  const entry = buildSharedEntry({
-    scanId: scan.id,
-    scannedAt: scan.scannedAt,
-    source: scan.source,
-    scanStatus: scan.status,
-    mediaId: scan.mediaId,
-    version: {
-      foodName: version.foodName,
-      servingDescription: version.servingDescription,
-      servingGrams: version.servingGrams === null ? null : Number(version.servingGrams),
-      basis: version.basis,
-      calories: version.calories === null ? null : Number(version.calories),
-      proteinGrams: version.proteinGrams === null ? null : Number(version.proteinGrams),
-      carbsGrams: version.carbsGrams === null ? null : Number(version.carbsGrams),
-      fatsGrams: version.fatsGrams === null ? null : Number(version.fatsGrams),
-      fiberGrams: version.fiberGrams === null ? null : Number(version.fiberGrams),
-      sugarGrams: version.sugarGrams === null ? null : Number(version.sugarGrams),
-      sodiumMg: version.sodiumMg === null ? null : Number(version.sodiumMg),
-    },
-  });
+  const serialized = scan ? serializeScan(scan) : null;
   return {
-    entry,
-    scan: withoutOwnerAllergens(serialized),
+    entry: serializeLog(entry),
+    /**
+     * The entry's own timezone, so the meal badge and the shown time agree with what the owner
+     * logged (the entry was bucketed into that zone when it was written).
+     */
+    timezone: entry.timezone,
+    scan: serialized ? withoutOwnerAllergens(serialized) : null,
     sharer,
-    hasPhoto: Boolean(scan.mediaId),
+    hasPhoto: Boolean(scan?.mediaId),
     /** The AI summary, used as the link-preview description. */
-    summary: serialized.narrative?.summary ?? null,
+    summary: serialized?.narrative?.summary ?? null,
   };
 });

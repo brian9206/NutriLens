@@ -360,6 +360,7 @@ model FoodLogEntry {
   user               User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
   scan               Scan?                 @relation(fields: [scanId], references: [id], onDelete: SetNull)
   nutritionVersion   ScanNutritionVersion? @relation(fields: [nutritionVersionId], references: [id], onDelete: SetNull)
+  shares             SharedLink[]
 
   @@unique([userId, clientMutationId])
   @@index([userId, localDate, consumedAt])
@@ -407,6 +408,10 @@ model SharedLink {
   id        String    @id @default(cuid())
   userId    String
   scanId    String
+  // The diary entry the link shows. The entry is the record — its edits, meal and timezone are what
+  // a visitor should read — while the pinned scan version only supplies the photo and the
+  // read-only analysis. Nullable for links minted before entry pinning existed.
+  entryId   String?
   version   Int
   tokenHash String    @unique
   expiresAt DateTime
@@ -414,8 +419,10 @@ model SharedLink {
   createdAt DateTime  @default(now())
   user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   scan      Scan      @relation(fields: [scanId], references: [id], onDelete: Cascade)
+  entry     FoodLogEntry? @relation(fields: [entryId], references: [id], onDelete: Cascade)
 
   @@index([userId, scanId])
+  @@index([entryId])
 }
 
 model PushSubscription {

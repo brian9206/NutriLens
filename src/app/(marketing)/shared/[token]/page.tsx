@@ -62,7 +62,7 @@ export default async function SharedScanPage({ params }: { params: Promise<{ tok
     <EntryDetailView
       entry={data.entry}
       scan={data.scan}
-      timezone="UTC"
+      timezone={data.timezone}
       locale={locale}
       mediaSrc={data.hasPhoto ? `/api/shared/${encodeURIComponent(token)}/media` : null}
       showAllergens={false}

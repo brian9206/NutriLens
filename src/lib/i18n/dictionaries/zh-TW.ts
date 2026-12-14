@@ -614,9 +614,8 @@ const zhTW = {
   },
   shared: {
     badge: "分享的營養快照",
-    per: "每 {serving}",
     disclaimer:
-      "掃描於 {date}。營養與 AI 解讀僅為估算，可能不完整。此連結不含個人檔案或日記資料。",
+      "掃描於 {date}。此連結顯示單一食物的營養、照片與 AI 解讀，內容為估算且可能不完整。連結不含個人檔案或其他日記資料。",
   },
   accountActions: {
     tracking: "追蹤",

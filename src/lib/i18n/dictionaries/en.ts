@@ -629,9 +629,8 @@ const en = {
   },
   shared: {
     badge: "Shared nutrition snapshot",
-    per: "Per {serving}",
     disclaimer:
-      "Scanned {date}. Nutrition and AI interpretation are estimates and may be incomplete. This link contains no profile or diary data.",
+      "Scanned {date}. This link shows one food's nutrition, photo, and AI analysis — estimates that may be incomplete. It contains no profile or other diary data.",
   },
   accountActions: {
     tracking: "Tracking",

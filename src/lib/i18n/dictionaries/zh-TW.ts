@@ -341,7 +341,7 @@ const zhTW = {
     fats: "脂肪",
     fiber: "膳食纖維",
     sugar: "糖",
-    sodiumMg: "鈉（毫克）",
+    sodiumMg: "鈉",
     vitaminsTitle: "維生素與礦物質",
     percentDv: "{percent}% 每日參考值",
     ingredientsTitle: "成分與添加物",

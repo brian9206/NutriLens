@@ -349,7 +349,7 @@ const en = {
     fats: "Fats",
     fiber: "Fiber",
     sugar: "Sugar",
-    sodiumMg: "Sodium mg",
+    sodiumMg: "Sodium",
     vitaminsTitle: "Vitamins & minerals",
     percentDv: "{percent}% DV",
     ingredientsTitle: "Ingredients & additives",

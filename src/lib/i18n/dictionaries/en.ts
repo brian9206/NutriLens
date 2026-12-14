@@ -7,7 +7,8 @@
 const en = {
   meta: {
     title: "NutriLens — Understand what you eat",
-    description: "Private food scanning, nutrition estimates, and a diary backed by real records.",
+    description:
+      "Private food scanning, nutrition estimates, and a diary backed by real records.",
   },
   common: {
     save: "Save",
@@ -89,8 +90,7 @@ const en = {
 
   auth: {
     title: "Welcome back.",
-    copy:
-      "Sign in with a verified Google account. NutriLens never sends account emails and does not offer guest accounts.",
+    copy: "Sign in with a verified Google account. NutriLens never sends account emails and does not offer guest accounts.",
     continueWithGoogle: "Continue with Google",
     notConfigured:
       "Google OAuth is not configured. Set AUTH_GOOGLE_ID and AUTH_GOOGLE_SECRET in .env, then restart. Automated setup is available in the README.",
@@ -101,15 +101,16 @@ const en = {
   },
   offline: {
     title: "You’re offline",
-    copy:
-      "NutriLens needs connectivity for scanning and every change. Previously cached records remain read-only if local caching was enabled.",
+    copy: "NutriLens needs connectivity for scanning and every change. Previously cached records remain read-only if local caching was enabled.",
     tryAgain: "Try again",
     snapshotLabel: "Read-only cached dashboard",
-    snapshotStale: "Stale snapshot. No changes can be queued or synced while offline.",
+    snapshotStale:
+      "Stale snapshot. No changes can be queued or synced while offline.",
   },
   errors: {
     notFoundTitle: "Not found",
-    notFoundCopy: "This page or record does not exist, expired, or belongs to another account.",
+    notFoundCopy:
+      "This page or record does not exist, expired, or belongs to another account.",
     goHome: "Go home",
     globalTitle: "Something went wrong",
     globalCopy: "Your saved records were not changed.",
@@ -134,7 +135,10 @@ const en = {
     newTargetVersion: "New target version",
     privacySessions: "Privacy & sessions",
     privacySessionsCopy: "Active sessions",
-    activeSessions: { one: "{count} active session", other: "{count} active sessions" },
+    activeSessions: {
+      one: "{count} active session",
+      other: "{count} active sessions",
+    },
     help: "Help & support",
     helpCopy: "FAQ, data controls, attribution",
     foodDiary: "Food diary",
@@ -185,14 +189,20 @@ const en = {
     failedToAddFood: "Could not add this food.",
   },
   ai: {
-    barcodeSummary: "Product facts from Open Food Facts, a community-maintained database. Verify the package because records can be incomplete or outdated.",
-    barcodeInsight: "No medical conclusion is drawn from this product record. Review serving basis and nutrients before logging.",
-    labelSummary: "These nutrient values were read from the printed label on your photo, not estimated by AI. Check the package if anything looks wrong.",
-    labelInsight: "No AI estimate was used for this scan. Values come from the printed panel, and numbers that were not legible are shown as unavailable instead of zero.",
+    barcodeSummary:
+      "Product facts from Open Food Facts, a community-maintained database. Verify the package because records can be incomplete or outdated.",
+    barcodeInsight:
+      "No medical conclusion is drawn from this product record. Review serving basis and nutrients before logging.",
+    labelSummary:
+      "These nutrient values were read from the printed label on your photo, not estimated by AI. Check the package if anything looks wrong.",
+    labelInsight:
+      "No AI estimate was used for this scan. Values come from the printed panel, and numbers that were not legible are shown as unavailable instead of zero.",
     labelTag: "From label",
     processingScan: "Processing scan",
-    missingNutrients: "Macronutrients or calories are unavailable for this entry. Fill them in if the package lists them.",
-    unverifiedServing: "The serving was estimated from a photo. Check the amount you actually ate.",
+    missingNutrients:
+      "Macronutrients or calories are unavailable for this entry. Fill them in if the package lists them.",
+    unverifiedServing:
+      "The serving was estimated from a photo. Check the amount you actually ate.",
   },
   insights: {
     title: "Weekly insight",
@@ -203,13 +213,19 @@ const en = {
     waterLogged: "Water logged",
     proteinLogged: "Protein logged",
     whatRecordsShow: "What the records show",
-    disclaimer: "This descriptive summary is not a diagnosis or clinical assessment.",
+    disclaimer:
+      "This descriptive summary is not a diagnosis or clinical assessment.",
     mostLoggedFoods: "Most logged foods",
-    narrativeEmpty: "Log at least one meal this week to unlock a record-based summary.",
-    narrativeWithAvg: "You logged food on {days} of 7 days, averaging {calories} kcal on logged days. Hydration entries totaled {liters} L. This summary describes your records only and is not a health assessment.",
-    narrativeWithoutAvg: "You logged food on {days} of 7 days. Hydration entries totaled {liters} L. This summary describes your records only and is not a health assessment.",
-    narrativeWithAvgNoWater: "You logged food on {days} of 7 days, averaging {calories} kcal on logged days. This summary describes your records only and is not a health assessment.",
-    narrativeWithoutAvgNoWater: "You logged food on {days} of 7 days. This summary describes your records only and is not a health assessment.",
+    narrativeEmpty:
+      "Log at least one meal this week to unlock a record-based summary.",
+    narrativeWithAvg:
+      "You logged food on {days} of 7 days, averaging {calories} kcal on logged days. Hydration entries totaled {liters} L. This summary describes your records only and is not a health assessment.",
+    narrativeWithoutAvg:
+      "You logged food on {days} of 7 days. Hydration entries totaled {liters} L. This summary describes your records only and is not a health assessment.",
+    narrativeWithAvgNoWater:
+      "You logged food on {days} of 7 days, averaging {calories} kcal on logged days. This summary describes your records only and is not a health assessment.",
+    narrativeWithoutAvgNoWater:
+      "You logged food on {days} of 7 days. This summary describes your records only and is not a health assessment.",
   },
   weekly: {
     openHistory: "All weeks",
@@ -225,11 +241,13 @@ const en = {
     differenceOver: "Above target",
     differenceEven: "On target",
     differenceUnknown: "No target set",
-    differenceHint: "Intake minus target. Negative is below target, positive is above.",
+    differenceHint:
+      "Intake minus target. Negative is below target, positive is above.",
     calories: "Calories",
     targetLine: "Daily calorie target",
     partial: "Unknown calorie values on some days",
-    partialNote: "A day with an unknown calorie value keeps that value out of its total instead of counting it as zero.",
+    partialNote:
+      "A day with an unknown calorie value keeps that value out of its total instead of counting it as zero.",
     partialShort: "some entries missing calories",
     noTargetForWeek: "Add a calorie target to compare this week.",
     weeklyTarget: "Target for the week",
@@ -278,7 +296,8 @@ const en = {
     liveCamera: "Live camera barcode view",
     stopCamera: "Stop camera",
     startCamera: "Start camera",
-    cameraFailed: "Camera access failed. Enter the barcode manually or allow camera permission.",
+    cameraFailed:
+      "Camera access failed. Enter the barcode manually or allow camera permission.",
     barcodePlaceholder: "Enter 8–14 digit barcode",
     barcodeLabel: "Barcode",
     lookup: "Lookup",
@@ -316,10 +335,13 @@ const en = {
     confidence: "{percent}% confidence",
     per100g: "per 100 g",
     perServing: "per serving",
-    ratingDisclaimer: "The AI-generated grade is an estimate, not official Nutri-Score or medical guidance.",
+    ratingDisclaimer:
+      "The AI-generated grade is an estimate, not official Nutri-Score or medical guidance.",
     allergenConflictTitle: "Allergen conflict",
-    allergenConflictBody: "{list} matched in the ingredient text. Verify the package.",
-    allergenUnknown: "Ingredient data is unavailable, so allergen safety is unknown.",
+    allergenConflictBody:
+      "{list} matched in the ingredient text. Verify the package.",
+    allergenUnknown:
+      "Ingredient data is unavailable, so allergen safety is unknown.",
     caloriesHeader: "Calories · {serving}",
     protein: "Protein",
     carbs: "Carbs",
@@ -332,12 +354,15 @@ const en = {
     ingredientsTitle: "Ingredients & additives",
     ingredientsHint: "Tap for plain-language and additive information.",
     plainNameMissing: "No plain-language name supplied.",
-    additiveWarning: "Additive {eNumber}: no verified classification is bundled, so treat its risk as unknown rather than safe.",
+    additiveWarning:
+      "Additive {eNumber}: no verified classification is bundled, so treat its risk as unknown rather than safe.",
     compareAlternatives: "Compare alternatives",
     allergenConflictPrefix: "Allergen conflict: {list}",
-    ingredientSafetyOk: "Ingredient safety: no known selected-allergen conflict or unknown data",
+    ingredientSafetyOk:
+      "Ingredient safety: no known selected-allergen conflict or unknown data",
     aiInsightTitle: "AI nutrition insight",
-    aiInsightDisclaimer: "Generated interpretation · not reviewed by a clinician.",
+    aiInsightDisclaimer:
+      "Generated interpretation · not reviewed by a clinician.",
   },
   actions: {
     cancelAnalysis: "Cancel analysis",
@@ -347,7 +372,8 @@ const en = {
     share: "Share",
     deleteScan: "Delete scan",
     deleteConfirm: "Delete this scan? Existing diary snapshots will remain.",
-    shareCopied: "7-day share link copied. It contains no profile or diary data.",
+    shareCopied:
+      "7-day share link copied. It contains no profile or diary data.",
     shareFailed: "Could not create a share link.",
     couldNotDelete: "Could not delete this scan.",
     cannotRetry: "This scan cannot be retried.",
@@ -376,7 +402,7 @@ const en = {
   },
   diary: {
     title: "Food diary",
-    copy: "Every scan becomes an entry. Nothing needs approval.",
+    copy: "Review what you actually ate.",
     addFood: "Add food",
     previous: "← Prev",
     next: "Next →",
@@ -393,7 +419,8 @@ const en = {
     couldNotUpdate: "Could not update entry.",
     servingCount: { one: "{count} serving", other: "{count} servings" },
     manualTitle: "Manual entry",
-    manualCopy: "Enter label facts per serving. Use zero only for a real zero; leave unavailable nutrients blank.",
+    manualCopy:
+      "Enter label facts per serving. Use zero only for a real zero; leave unavailable nutrients blank.",
     diaryBack: "Diary",
     foodName: "Food name",
     servingDescription: "Serving description",
@@ -415,7 +442,8 @@ const en = {
     analysisTitle: "Scan analysis",
     verifyTitle: "Please verify",
     caloriesHeader: "Calories · {serving}",
-    editCountsNote: "These numbers count toward your day. Editing them does not rewrite the scan record.",
+    editCountsNote:
+      "These numbers count toward your day. Editing them does not rewrite the scan record.",
     autoLoggedNote: "Scans are added to your diary automatically.",
     logAgain: "Log again",
     deleteEntryHint: "Use the trash icon to delete the scan and its photo.",
@@ -447,7 +475,8 @@ const en = {
     defaultName: "Health Explorer",
     welcomeTitle: "Welcome to",
     welcomeAccent: "NutriLens.",
-    welcomeCopy: "Scan meals and labels, review what the AI actually found, and build a trustworthy diary.",
+    welcomeCopy:
+      "Scan meals and labels, review what the AI actually found, and build a trustworthy diary.",
     nameLabel: "What should we call you?",
     namePlaceholder: "First name",
     focusTitle: "Your focus",
@@ -456,9 +485,11 @@ const en = {
     dietCopy: "Used to personalize scan context. You can change this later.",
     allergensTitle: "Allergens to avoid",
     allergensOptional: "(optional)",
-    allergensCopy: "Matching uses ingredient text, not the AI. Missing ingredients produce an unknown state.",
+    allergensCopy:
+      "Matching uses ingredient text, not the AI. Missing ingredients produce an unknown state.",
     bodyTitle: "Your body",
-    bodyCopy: "The calorie estimate uses a generic Mifflin-style equation and is not medical advice.",
+    bodyCopy:
+      "The calorie estimate uses a generic Mifflin-style equation and is not medical advice.",
     activityTitle: "Activity level",
     activityCopy: "Choose the closest description for a typical week.",
     age: "Age",
@@ -493,12 +524,16 @@ const en = {
     activityVeryActive: "Athlete",
     activityVeryActiveCopy: "Hard exercise or physical job",
     reviewTitle: "Review targets",
-    reviewCopy: "Targets are suggested from your profile; adjust any value you want to follow.",
+    reviewCopy:
+      "Targets are suggested from your profile; adjust any value you want to follow.",
     dailyCalories: "Daily calories",
     dailyWater: "Daily water",
-    cacheLabel: "Cache previously viewed records on this device for read-only offline access. Browser storage is not inherently encrypted.",
-    consent: "By saving, you consent to sending selected food images/text and relevant profile context to the AI provider. Estimates are not official Nutri-Score or clinical guidance.",
-    replayWarning: "Replaying onboarding updates your profile but does not delete existing scans or diary records.",
+    cacheLabel:
+      "Cache previously viewed records on this device for read-only offline access. Browser storage is not inherently encrypted.",
+    consent:
+      "By saving, you consent to sending selected food images/text and relevant profile context to the AI provider. Estimates are not official Nutri-Score or clinical guidance.",
+    replayWarning:
+      "Replaying onboarding updates your profile but does not delete existing scans or diary records.",
     skip: "Skip",
     continue: "Continue",
     saveAndContinue: "Save and continue",
@@ -524,7 +559,8 @@ const en = {
     q7: "How do I remove data?",
     a7: "Delete individual scans or diary entries, revoke share links, clear cached data, or delete the entire account from Account.",
     attributionTitle: "Data attribution",
-    attributionBody: "Barcode product data is supplied by Open Food Facts contributors and may be incomplete or outdated. Barcode imagery and product facts remain subject to the Open Food Facts database license.",
+    attributionBody:
+      "Barcode product data is supplied by Open Food Facts contributors and may be incomplete or outdated. Barcode imagery and product facts remain subject to the Open Food Facts database license.",
     privacy: "Privacy policy",
     terms: "Terms",
   },
@@ -532,12 +568,18 @@ const en = {
     title: "Privacy & sessions",
     back: "Account",
     activeTitle: "Active sessions",
-    activeCopy: { one: "{count} authenticated browser. Sessions are stored as secure HttpOnly cookies.", other: "{count} authenticated browsers. Sessions are stored as secure HttpOnly cookies." },
+    activeCopy: {
+      one: "{count} authenticated browser. Sessions are stored as secure HttpOnly cookies.",
+      other:
+        "{count} authenticated browsers. Sessions are stored as secure HttpOnly cookies.",
+    },
     aiConsentTitle: "AI and image consent",
-    aiConsentBody: "New scans require account authentication and consent to AI processing. You can stop using scanning at any time. Existing records remain until you delete them from the archive or delete your account.",
+    aiConsentBody:
+      "New scans require account authentication and consent to AI processing. You can stop using scanning at any time. Existing records remain until you delete them from the archive or delete your account.",
     policyVersion: "Policy version 2026-12-09.",
     retentionTitle: "Retention",
-    retentionBody: "Records remain until you delete them. Share links expire after the selected duration and can be revoked. Exports download directly and are not retained by NutriLens.",
+    retentionBody:
+      "Records remain until you delete them. Share links expire after the selected duration and can be revoked. Exports download directly and are not retained by NutriLens.",
     revokeOthers: "Sign out other sessions",
     revoked: "Other sessions revoked. This session remains active.",
     revokeFailed: "Could not revoke sessions.",
@@ -559,7 +601,8 @@ const en = {
     enable: "Enable browser push",
     sendTest: "Send test",
     notConfigured: "Push is not configured for this deployment.",
-    noServiceWorker: "Push needs the app's service worker, which is disabled in development.",
+    noServiceWorker:
+      "Push needs the app's service worker, which is disabled in development.",
     permissionDenied: "Browser notification permission was not granted.",
     subscriptionFailed: "Could not save the push subscription.",
     enabled: "Browser push is enabled.",
@@ -572,23 +615,28 @@ const en = {
   shared: {
     badge: "Shared nutrition snapshot",
     per: "Per {serving}",
-    disclaimer: "Scanned {date}. Nutrition and AI interpretation are estimates and may be incomplete. This link contains no profile or diary data.",
+    disclaimer:
+      "Scanned {date}. Nutrition and AI interpretation are estimates and may be incomplete. This link contains no profile or diary data.",
   },
   accountActions: {
     tracking: "Tracking",
     waterTracking: "Water tracking",
-    waterTrackingCopy: "Show water targets, hydration totals, and water entries. Turning this off hides them; saved water entries are kept.",
+    waterTrackingCopy:
+      "Show water targets, hydration totals, and water entries. Turning this off hides them; saved water entries are kept.",
     localData: "Local data",
-    cacheLabel: "Allow optional read-only offline record cache. All writes still require connectivity.",
+    cacheLabel:
+      "Allow optional read-only offline record cache. All writes still require connectivity.",
     clearCache: "Clear cached data",
     cacheCleared: "Private offline cache cleared.",
     notifications: "Notifications",
     hydrationReminders: "Hydration reminders",
     weeklySummary: "Weekly summary",
-    notificationsNote: "Saved preference is separate from browser push permission.",
+    notificationsNote:
+      "Saved preference is separate from browser push permission.",
     saving: "Saving…",
     deleteTitle: "Delete account",
-    deleteCopy: "This permanently removes your profile, scans, images, diary, bookmarks, and shares. Type DELETE to enable deletion.",
+    deleteCopy:
+      "This permanently removes your profile, scans, images, diary, bookmarks, and shares. Type DELETE to enable deletion.",
     deletePlaceholder: "Type DELETE",
     deletionConfirmation: "Deletion confirmation",
     deleteButton: "Delete my account",

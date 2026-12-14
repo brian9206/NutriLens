@@ -7,7 +7,8 @@ import type { Dictionary } from "./en";
 const zhTW = {
   meta: {
     title: "NutriLens — 看懂你吃的每一餐",
-    description: "隱私優先的食物掃描、營養估算，以及以真實紀錄為基礎的飲食日記。",
+    description:
+      "隱私優先的食物掃描、營養估算，以及以真實紀錄為基礎的飲食日記。",
   },
   common: {
     save: "儲存",
@@ -88,8 +89,7 @@ const zhTW = {
   },
   auth: {
     title: "歡迎回來。",
-    copy:
-      "請使用已驗證的 Google 帳號登入。NutriLens 不會寄送帳號相關電子郵件，也不提供訪客帳號。",
+    copy: "請使用已驗證的 Google 帳號登入。NutriLens 不會寄送帳號相關電子郵件，也不提供訪客帳號。",
     continueWithGoogle: "使用 Google 繼續",
     notConfigured:
       "尚未設定 Google OAuth。請在 .env 設定 AUTH_GOOGLE_ID 與 AUTH_GOOGLE_SECRET 後重新啟動。README 提供自動化設定步驟。",
@@ -100,8 +100,7 @@ const zhTW = {
   },
   offline: {
     title: "目前離線",
-    copy:
-      "NutriLens 的掃描與所有變更都需要連線。若曾啟用本機快取，先前快取的紀錄仍可唯讀查看。",
+    copy: "NutriLens 的掃描與所有變更都需要連線。若曾啟用本機快取，先前快取的紀錄仍可唯讀查看。",
     tryAgain: "再試一次",
     snapshotLabel: "唯讀的快取儀表板",
     snapshotStale: "快照已過期。離線時無法排入或同步任何變更。",
@@ -133,7 +132,10 @@ const zhTW = {
     newTargetVersion: "新增目標版本",
     privacySessions: "隱私與工作階段",
     privacySessionsCopy: "使用中的工作階段",
-    activeSessions: { one: "{count} 個使用中的工作階段", other: "{count} 個使用中的工作階段" },
+    activeSessions: {
+      one: "{count} 個使用中的工作階段",
+      other: "{count} 個使用中的工作階段",
+    },
     help: "說明與支援",
     helpCopy: "常見問題、資料控制、資料來源",
     foodDiary: "飲食日記",
@@ -160,7 +162,10 @@ const zhTW = {
     foodDiary: "飲食日記",
     todaySoFar: "今天到目前",
     openDiary: "開啟日記",
-    loggedCount: { one: "已記錄 {count} 項食物", other: "已記錄 {count} 項食物" },
+    loggedCount: {
+      one: "已記錄 {count} 項食物",
+      other: "已記錄 {count} 項食物",
+    },
     weeklyInsight: "每週洞察",
     weeklyInsightTitle: "用真實紀錄看這一週。",
     aiDisclaimer: "AI 估算僅供參考，並非醫療建議。",
@@ -184,13 +189,18 @@ const zhTW = {
     failedToAddFood: "無法新增這項食物。",
   },
   ai: {
-    barcodeSummary: "產品資料來自 Open Food Facts，這是社群共同維護的資料庫。紀錄可能不完整或過時，請務必確認包裝標示。",
-    barcodeInsight: "此產品紀錄不構成任何醫療結論。記錄前請確認營養基準與各項數值。",
-    labelSummary: "這些營養數值直接取自你照片上印刷的標籤，並非 AI 估算。如有任何疑問，請再次確認包裝標示。",
-    labelInsight: "此掃描未使用 AI 估算。數值來自包裝上印刷的營養標示，無法辨識的項目會顯示為無法取得，而不是 0。",
+    barcodeSummary:
+      "產品資料來自 Open Food Facts，這是社群共同維護的資料庫。紀錄可能不完整或過時，請務必確認包裝標示。",
+    barcodeInsight:
+      "此產品紀錄不構成任何醫療結論。記錄前請確認營養基準與各項數值。",
+    labelSummary:
+      "這些營養數值直接取自你照片上印刷的標籤，並非 AI 估算。如有任何疑問，請再次確認包裝標示。",
+    labelInsight:
+      "此掃描未使用 AI 估算。數值來自包裝上印刷的營養標示，無法辨識的項目會顯示為無法取得，而不是 0。",
     labelTag: "取自標籤",
     processingScan: "掃描處理中",
-    missingNutrients: "此紀錄缺少熱量或主要營養素。若包裝上有標示，請自行補上。",
+    missingNutrients:
+      "此紀錄缺少熱量或主要營養素。若包裝上有標示，請自行補上。",
     unverifiedServing: "份量是根據照片估算的，請確認你實際吃了多少。",
   },
   insights: {
@@ -205,10 +215,14 @@ const zhTW = {
     disclaimer: "此摘要僅描述你的紀錄，並非診斷或臨床評估。",
     mostLoggedFoods: "最常記錄的食物",
     narrativeEmpty: "本週至少記錄一餐，即可取得根據紀錄產生的摘要。",
-    narrativeWithAvg: "你在 7 天中有 {days} 天記錄了飲食，有紀錄日的平均為 {calories} 大卡。飲水紀錄合計 {liters} 公升。此摘要僅描述你的紀錄，並非健康評估。",
-    narrativeWithoutAvg: "你在 7 天中有 {days} 天記錄了飲食。飲水紀錄合計 {liters} 公升。此摘要僅描述你的紀錄，並非健康評估。",
-    narrativeWithAvgNoWater: "你在 7 天中有 {days} 天記錄了飲食，有紀錄日的平均為 {calories} 大卡。此摘要僅描述你的紀錄，並非健康評估。",
-    narrativeWithoutAvgNoWater: "你在 7 天中有 {days} 天記錄了飲食。此摘要僅描述你的紀錄，並非健康評估。",
+    narrativeWithAvg:
+      "你在 7 天中有 {days} 天記錄了飲食，有紀錄日的平均為 {calories} 大卡。飲水紀錄合計 {liters} 公升。此摘要僅描述你的紀錄，並非健康評估。",
+    narrativeWithoutAvg:
+      "你在 7 天中有 {days} 天記錄了飲食。飲水紀錄合計 {liters} 公升。此摘要僅描述你的紀錄，並非健康評估。",
+    narrativeWithAvgNoWater:
+      "你在 7 天中有 {days} 天記錄了飲食，有紀錄日的平均為 {calories} 大卡。此摘要僅描述你的紀錄，並非健康評估。",
+    narrativeWithoutAvgNoWater:
+      "你在 7 天中有 {days} 天記錄了飲食。此摘要僅描述你的紀錄，並非健康評估。",
   },
   weekly: {
     openHistory: "所有週次",
@@ -315,7 +329,8 @@ const zhTW = {
     confidence: "信心度 {percent}%",
     per100g: "每 100 克",
     perServing: "每份",
-    ratingDisclaimer: "AI 產生的評等僅為估算，並非官方 Nutri-Score 或醫療指引。",
+    ratingDisclaimer:
+      "AI 產生的評等僅為估算，並非官方 Nutri-Score 或醫療指引。",
     allergenConflictTitle: "過敏原衝突",
     allergenConflictBody: "成分文字中比對到 {list}，請務必確認包裝。",
     allergenUnknown: "無法取得成分資料，因此過敏原安全性未知。",
@@ -331,7 +346,8 @@ const zhTW = {
     ingredientsTitle: "成分與添加物",
     ingredientsHint: "點開可查看白話說明與添加物資訊。",
     plainNameMissing: "未提供白話名稱。",
-    additiveWarning: "添加物 {eNumber}：本應用程式未內建經查證的分類，請將其風險視為未知，而非安全。",
+    additiveWarning:
+      "添加物 {eNumber}：本應用程式未內建經查證的分類，請將其風險視為未知，而非安全。",
     compareAlternatives: "比較替代選項",
     allergenConflictPrefix: "過敏原衝突：{list}",
     ingredientSafetyOk: "成分安全性：未發現與所選過敏原的已知衝突，或資料未知",
@@ -375,7 +391,7 @@ const zhTW = {
   },
   diary: {
     title: "飲食日記",
-    copy: "每次掃描都會成為一筆紀錄，不需要再手動確認。",
+    copy: "掃描的餐點與手動新增的紀錄都在這裡。",
     addFood: "新增食物",
     previous: "← 前一天",
     next: "後一天 →",
@@ -392,7 +408,8 @@ const zhTW = {
     couldNotUpdate: "無法更新這筆紀錄。",
     servingCount: { one: "{count} 份", other: "{count} 份" },
     manualTitle: "手動新增",
-    manualCopy: "請輸入每份的標示數值。只有真正的零才填 0；無法取得的營養素請留空。",
+    manualCopy:
+      "請輸入每份的標示數值。只有真正的零才填 0；無法取得的營養素請留空。",
     diaryBack: "日記",
     foodName: "食物名稱",
     servingDescription: "份量說明",
@@ -446,7 +463,8 @@ const zhTW = {
     defaultName: "健康探索者",
     welcomeTitle: "歡迎使用",
     welcomeAccent: "NutriLens。",
-    welcomeCopy: "掃描餐點與標籤，檢視 AI 實際找到的內容，建立一份值得信賴的日記。",
+    welcomeCopy:
+      "掃描餐點與標籤，檢視 AI 實際找到的內容，建立一份值得信賴的日記。",
     nameLabel: "我們該怎麼稱呼你？",
     namePlaceholder: "名字",
     focusTitle: "你的重點",
@@ -495,9 +513,12 @@ const zhTW = {
     reviewCopy: "系統已根據你的個人資料建議目標，你可以依需求調整任何數值。",
     dailyCalories: "每日熱量",
     dailyWater: "每日飲水",
-    cacheLabel: "在這台裝置快取曾瀏覽過的紀錄，供離線唯讀使用。瀏覽器儲存空間本身並未加密。",
-    consent: "儲存即表示你同意將所選的食物影像／文字與相關個人檔案背景資訊傳送給 AI 供應商。估算結果並非官方 Nutri-Score 或臨床指引。",
-    replayWarning: "重新進行設定會更新你的個人檔案，但不會刪除既有的掃描或日記紀錄。",
+    cacheLabel:
+      "在這台裝置快取曾瀏覽過的紀錄，供離線唯讀使用。瀏覽器儲存空間本身並未加密。",
+    consent:
+      "儲存即表示你同意將所選的食物影像／文字與相關個人檔案背景資訊傳送給 AI 供應商。估算結果並非官方 Nutri-Score 或臨床指引。",
+    replayWarning:
+      "重新進行設定會更新你的個人檔案，但不會刪除既有的掃描或日記紀錄。",
     skip: "略過",
     continue: "繼續",
     saveAndContinue: "儲存並繼續",
@@ -523,7 +544,8 @@ const zhTW = {
     q7: "要如何移除資料？",
     a7: "可以刪除個別掃描或日記紀錄、撤銷分享連結、清除快取資料，或在帳號頁面刪除整個帳號。",
     attributionTitle: "資料來源",
-    attributionBody: "條碼產品資料由 Open Food Facts 的貢獻者提供，可能不完整或過時。條碼影像與產品資料仍受 Open Food Facts 資料庫授權條款約束。",
+    attributionBody:
+      "條碼產品資料由 Open Food Facts 的貢獻者提供，可能不完整或過時。條碼影像與產品資料仍受 Open Food Facts 資料庫授權條款約束。",
     privacy: "隱私權政策",
     terms: "使用條款",
   },
@@ -531,12 +553,18 @@ const zhTW = {
     title: "隱私與工作階段",
     back: "帳號",
     activeTitle: "使用中的工作階段",
-    activeCopy: { one: "{count} 個已驗證的瀏覽器。工作階段以安全的 HttpOnly Cookie 儲存。", other: "{count} 個已驗證的瀏覽器。工作階段以安全的 HttpOnly Cookie 儲存。" },
+    activeCopy: {
+      one: "{count} 個已驗證的瀏覽器。工作階段以安全的 HttpOnly Cookie 儲存。",
+      other:
+        "{count} 個已驗證的瀏覽器。工作階段以安全的 HttpOnly Cookie 儲存。",
+    },
     aiConsentTitle: "AI 與影像同意",
-    aiConsentBody: "新的掃描需要帳號驗證，並同意進行 AI 處理。你可以隨時停止使用掃描功能。既有紀錄會保留，直到你從掃描紀錄中刪除，或刪除帳號。",
+    aiConsentBody:
+      "新的掃描需要帳號驗證，並同意進行 AI 處理。你可以隨時停止使用掃描功能。既有紀錄會保留，直到你從掃描紀錄中刪除，或刪除帳號。",
     policyVersion: "政策版本 2026-12-09。",
     retentionTitle: "保留期限",
-    retentionBody: "紀錄會保留到你刪除為止。分享連結會在指定期間後到期，且可以撤銷。匯出檔案直接下載，NutriLens 不會保留。",
+    retentionBody:
+      "紀錄會保留到你刪除為止。分享連結會在指定期間後到期，且可以撤銷。匯出檔案直接下載，NutriLens 不會保留。",
     revokeOthers: "登出其他工作階段",
     revoked: "已撤銷其他工作階段，目前這個工作階段仍在使用。",
     revokeFailed: "無法撤銷工作階段。",
@@ -571,12 +599,14 @@ const zhTW = {
   shared: {
     badge: "分享的營養快照",
     per: "每 {serving}",
-    disclaimer: "掃描於 {date}。營養與 AI 解讀僅為估算，可能不完整。此連結不含個人檔案或日記資料。",
+    disclaimer:
+      "掃描於 {date}。營養與 AI 解讀僅為估算，可能不完整。此連結不含個人檔案或日記資料。",
   },
   accountActions: {
     tracking: "追蹤",
     waterTracking: "飲水追蹤",
-    waterTrackingCopy: "顯示飲水目標、飲水統計與飲水紀錄。關閉後會隱藏這些內容，已儲存的飲水紀錄仍會保留。",
+    waterTrackingCopy:
+      "顯示飲水目標、飲水統計與飲水紀錄。關閉後會隱藏這些內容，已儲存的飲水紀錄仍會保留。",
     localData: "本機資料",
     cacheLabel: "允許選用的唯讀離線紀錄快取。所有寫入仍需要連線。",
     clearCache: "清除快取資料",
@@ -587,7 +617,8 @@ const zhTW = {
     notificationsNote: "儲存的偏好設定與瀏覽器推播權限是分開的。",
     saving: "儲存中…",
     deleteTitle: "刪除帳號",
-    deleteCopy: "這會永久移除你的個人檔案、掃描、影像、日記、書籤與分享連結。請輸入 DELETE 以啟用刪除。",
+    deleteCopy:
+      "這會永久移除你的個人檔案、掃描、影像、日記、書籤與分享連結。請輸入 DELETE 以啟用刪除。",
     deletePlaceholder: "輸入 DELETE",
     deletionConfirmation: "刪除確認",
     deleteButton: "刪除我的帳號",

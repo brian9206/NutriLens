@@ -25,26 +25,57 @@ const X = (index: number) => index * CELL;
 function chevron(index: number) {
   const x = X(index);
   const right = x + CELL;
-  const points = [`M ${x} 0`, `L ${right} 0`, `L ${right + NOTCH} ${HEIGHT / 2}`, `L ${right} ${HEIGHT}`, `L ${x} ${HEIGHT}`];
+  const points = [
+    `M ${x} 0`,
+    `L ${right} 0`,
+    `L ${right + NOTCH} ${HEIGHT / 2}`,
+    `L ${right} ${HEIGHT}`,
+    `L ${x} ${HEIGHT}`,
+  ];
   if (index > 0) points.push(`L ${x + NOTCH} ${HEIGHT / 2}`);
   return `${points.join(" ")} Z`;
 }
 
-export function NutriScore({ rating, className }: { rating: string; className?: string }) {
+export function NutriScore({
+  rating,
+  className,
+}: {
+  rating: string;
+  className?: string;
+}) {
   const grade = rating.trim().toUpperCase().charAt(0);
   if (!BANDS.some((band) => band.letter === grade)) return null;
   return (
-    <div className={cn("inline-flex shrink-0 items-center rounded-xl bg-zinc-950/75 p-1.5 backdrop-blur", className)}>
+    <div
+      className={cn(
+        "inline-flex shrink-0 items-center backdrop-blur",
+        className,
+      )}
+    >
       {/* One announcement instead of a ribbon of stray letters. */}
       <span className="sr-only">{rating}</span>
-      <svg aria-hidden viewBox={`-1 -1 ${BANDS.length * CELL + NOTCH + 2} ${HEIGHT + 2}`} className="h-7 w-auto">
-        {BANDS.map((band, index) => <path key={band.letter} d={chevron(index)} fill={band.color} />)}
+      <svg
+        aria-hidden
+        viewBox={`-1 -1 ${BANDS.length * CELL + NOTCH + 2} ${HEIGHT + 2}`}
+        className="h-7 w-auto"
+      >
+        {BANDS.map((band, index) => (
+          <path key={band.letter} d={chevron(index)} fill={band.color} />
+        ))}
         {BANDS.map((band, index) => {
           const isActive = band.letter === grade;
           return (
             <g key={band.letter}>
               {/* Outlines ride above every fill so the next chevron cannot clip them. */}
-              {isActive && <path d={chevron(index)} fill="none" stroke="#FFFFFF" strokeWidth={1.5} strokeLinejoin="round" />}
+              {isActive && (
+                <path
+                  d={chevron(index)}
+                  fill="none"
+                  stroke="#FFFFFF"
+                  strokeWidth={1.5}
+                  strokeLinejoin="round"
+                />
+              )}
               <text
                 x={X(index) + (CELL + NOTCH) / 2}
                 y={HEIGHT / 2}
@@ -63,4 +94,3 @@ export function NutriScore({ rating, className }: { rating: string; className?: 
     </div>
   );
 }
-

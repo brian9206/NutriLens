@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { useRouter } from "next/navigation";
-import { Camera, FileText, Loader2, ScanBarcode, ScanText } from "lucide-react";
+import { Camera, FileText, Loader2, ScanBarcode, ScanText, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/input";
 import { Label } from "@/components/ui/misc";
@@ -13,6 +13,13 @@ import { BarcodeScanner } from "./barcode-scanner";
 import { ImageInput } from "./image-input";
 
 type Mode = "IMAGE" | "LABEL_OCR" | "TEXT" | "BARCODE";
+
+const modeInfo = {
+  IMAGE: { title: "scanner.modeMealTitle", hint: "scanner.modeMealHint", action: "scanner.analyzeMeal" },
+  LABEL_OCR: { title: "scanner.modeLabelTitle", hint: "scanner.modeLabelHint", action: "scanner.analyzeLabel" },
+  BARCODE: { title: "scanner.modeBarcodeTitle", hint: "scanner.modeBarcodeHint", action: "scanner.analyzeProduct" },
+  TEXT: { title: "scanner.modeTextTitle", hint: "scanner.modeTextHint", action: "scanner.analyzeText" },
+} as const;
 
 export function ScannerClient() {
   const router = useRouter();
@@ -34,13 +41,45 @@ export function ScannerClient() {
   const [productName, setProductName] = useState("");
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
+  const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const lookupRef = useRef<AbortController | null>(null);
 
   useEffect(() => () => { if (preview) URL.revokeObjectURL(preview); }, [preview]);
+  useEffect(() => () => { lookupRef.current?.abort(); }, []);
+
+  function changeMode(next: Mode) {
+    if (next === mode) return;
+    lookupRef.current?.abort();
+    lookupRef.current = null;
+    setMode(next);
+    setError("");
+    if (busy === "barcode") setBusy("");
+    if (next === "BARCODE") {
+      setBarcode("");
+      setProductName("");
+    }
+  }
+
+  function onTabKeyDown(event: KeyboardEvent<HTMLButtonElement>, index: number) {
+    const keys = ["ArrowLeft", "ArrowRight", "Home", "End"];
+    if (!keys.includes(event.key)) return;
+    event.preventDefault();
+    const next = event.key === "Home" ? 0 : event.key === "End" ? tabs.length - 1 : (index + (event.key === "ArrowRight" ? 1 : -1) + tabs.length) % tabs.length;
+    changeMode(tabs[next].id);
+    tabRefs.current[next]?.focus();
+  }
+
   function selectFile(next: File | null) {
-    setError(""); setOcr(""); setOcrConfidence(null);
+    setError("");
     if (!next) return;
     if (next.size > 10 * 1024 * 1024) { setError(t("scanner.imageTooLarge")); return; }
-    setFile(next); if (preview) URL.revokeObjectURL(preview); setPreview(URL.createObjectURL(next));
+    setOcr(""); setOcrConfidence(null);
+    setFile(next);
+    setPreview(URL.createObjectURL(next));
+  }
+
+  function clearFile() {
+    setFile(null); setPreview(""); setOcr(""); setOcrConfidence(null); setError("");
   }
   async function recognize() {
     if (!file) return;
@@ -53,14 +92,31 @@ export function ScannerClient() {
     finally { setBusy(""); setOcrProgress(null); }
   }
   async function lookupBarcode(code: string) {
-    setBusy("barcode"); setError(""); setBarcode(code);
+    lookupRef.current?.abort();
+    const controller = new AbortController();
+    lookupRef.current = controller;
+    setBusy("barcode"); setError(""); setBarcode(code); setProductName("");
     try {
-      const response = await fetch(`/api/products/barcode/${code}`);
+      const response = await fetch(`/api/products/barcode/${code}`, { signal: controller.signal });
       const body = await response.json();
+      if (controller.signal.aborted) return;
       if (!response.ok) throw new Error(body.error?.message || t("scanner.lookupFailed"));
       setProductName(`${body.data.foodName}${body.data.brand ? ` · ${body.data.brand}` : ""}`);
-    } catch (e) { setProductName(""); setError(e instanceof Error ? e.message : t("scanner.lookupFailed")); }
-    finally { setBusy(""); }
+    } catch (e) {
+      if (controller.signal.aborted) return;
+      setProductName(""); setError(e instanceof Error ? e.message : t("scanner.lookupFailed"));
+    } finally {
+      if (lookupRef.current === controller) {
+        lookupRef.current = null;
+        setBusy("");
+      }
+    }
+  }
+
+  function resetBarcode() {
+    lookupRef.current?.abort();
+    lookupRef.current = null;
+    setBarcode(""); setProductName(""); setError(""); setBusy("");
   }
   async function submit() {
     setBusy("submit"); setError("");
@@ -81,14 +137,49 @@ export function ScannerClient() {
     } catch (e) { setError(e instanceof Error ? e.message : t("scanner.couldNotSubmit")); }
     finally { setBusy(""); }
   }
-  const canSubmit = mode === "TEXT" ? text.trim().length >= 2 : mode === "BARCODE" ? Boolean(barcode) : Boolean(file) && (mode !== "LABEL_OCR" || Boolean(ocr));
+  const canSubmit = mode === "TEXT" ? text.trim().length >= 2 : mode === "BARCODE" ? Boolean(barcode && productName) : Boolean(file) && (mode !== "LABEL_OCR" || Boolean(ocr));
+  const info = modeInfo[mode];
+  const busyLabel = mode === "IMAGE" || mode === "LABEL_OCR" ? t("scanner.uploadingPhoto") : t("scanner.startingAnalysis");
 
   return <div className="mt-6 lg:max-w-4xl">
-    <div role="tablist" aria-label={t("scanner.scanInput")} className="grid grid-cols-4 gap-1 rounded-2xl bg-zinc-900 p-1">{tabs.map(({ id, label, icon: Icon }) => <button key={id} role="tab" aria-selected={mode === id} onClick={() => { setMode(id); setError(""); }} className={cn("flex min-h-12 flex-col items-center justify-center gap-1 rounded-xl text-[10px] font-bold sm:text-xs", mode === id ? "bg-zinc-800 text-amber-300" : "text-zinc-500")}><Icon className="size-4" />{label}</button>)}</div>
-    {(mode === "IMAGE" || mode === "LABEL_OCR") && <ImageInput {...{ mode, file, preview, ocr, ocrConfidence, ocrProgress, busy, setOcr }} onSelect={selectFile} onClear={() => { setFile(null); setPreview(""); setOcr(""); }} onOcr={recognize} />}
-    {mode === "BARCODE" && <div className="mt-4"><BarcodeScanner onDetected={lookupBarcode} />{busy === "barcode" && <p className="mt-3 flex items-center gap-2 text-sm text-cyan-300"><Loader2 className="size-4 animate-spin" />{t("scanner.lookingUp")}</p>}{productName && <div className="mt-3 rounded-xl bg-amber-500/10 p-3"><p className="text-sm font-bold text-amber-200">{productName}</p><p className="mt-1 text-xs text-amber-500">{t("scanner.openFoodFactsNote")}</p></div>}</div>}
-    {mode === "TEXT" && <div className="mt-4"><Label htmlFor="food-text">{t("scanner.describeLabel")}</Label><Textarea id="food-text" value={text} onChange={(e) => setText(e.target.value)} maxLength={2000} rows={6} placeholder={t("scanner.describePlaceholder")} /><p className="mt-1 text-right text-[10px] text-zinc-500">{text.length}/2000</p></div>}
+    <div role="tablist" aria-label={t("scanner.scanInput")} className="grid grid-cols-4 gap-1 rounded-2xl bg-zinc-900 p-1">
+      {tabs.map(({ id, label, icon: Icon }, index) => <button
+        key={id}
+        ref={(node) => { tabRefs.current[index] = node; }}
+        type="button"
+        role="tab"
+        id={`scanner-tab-${id.toLowerCase()}`}
+        aria-controls="scanner-panel"
+        aria-selected={mode === id}
+        tabIndex={mode === id ? 0 : -1}
+        onKeyDown={(event) => onTabKeyDown(event, index)}
+        onClick={() => changeMode(id)}
+        className={cn("flex min-h-12 min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 text-[11px] font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/60 sm:text-xs", mode === id ? "bg-zinc-800 text-amber-300" : "text-zinc-400 hover:text-zinc-200")}
+      ><Icon className="size-4" aria-hidden />{label}</button>)}
+    </div>
+
+    <section id="scanner-panel" role="tabpanel" aria-labelledby={`scanner-tab-${mode.toLowerCase()}`} aria-busy={Boolean(busy)} tabIndex={0} className="mt-3 rounded-2xl border border-zinc-800 bg-zinc-900 p-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/50 sm:p-5">
+      <h2 className="font-display text-lg font-bold">{t(info.title)}</h2>
+      <p className="mt-1 text-sm leading-6 text-zinc-400">{t(info.hint)}</p>
+
+      <div className="mt-4">
+        {(mode === "IMAGE" || mode === "LABEL_OCR") && <ImageInput {...{ mode, file, preview, ocr, ocrConfidence, ocrProgress, busy, setOcr }} onSelect={selectFile} onClear={clearFile} onOcr={recognize} />}
+
+        {mode === "BARCODE" && <BarcodeScanner onDetected={lookupBarcode} busy={Boolean(busy)} productName={productName} onScanAnother={resetBarcode} />}
+
+        {mode === "TEXT" && <div>
+          <Label htmlFor="food-text">{t("scanner.describeLabel")}</Label>
+          <Textarea id="food-text" value={text} onChange={(e) => setText(e.target.value)} maxLength={2000} rows={6} placeholder={t("scanner.describePlaceholder")} disabled={busy === "submit"} />
+          <p className="mt-1 text-right text-[10px] text-zinc-500">{text.length}/2000</p>
+        </div>}
+      </div>
+    </section>
+
     {error && <p role="alert" className="mt-3 rounded-xl bg-red-500/10 p-3 text-sm text-red-300">{error}</p>}
-    <Button className="mt-5 w-full sm:w-auto sm:min-w-56" size="lg" disabled={!canSubmit || Boolean(busy)} onClick={submit}>{busy === "submit" ? <Loader2 className="size-4 animate-spin" /> : <Camera className="size-4" />}{busy === "submit" ? t("scanner.uploading") : t("scanner.analyzeFood")}</Button>
+
+    <Button className="mt-5 w-full" size="lg" disabled={!canSubmit || Boolean(busy)} aria-busy={busy === "submit"} onClick={submit}>
+      {busy === "submit" ? <Loader2 className="size-4 animate-spin" /> : <Sparkles className="size-4" />}
+      {busy === "submit" ? busyLabel : t(info.action)}
+    </Button>
   </div>;
 }

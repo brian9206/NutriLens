@@ -67,7 +67,7 @@ export default async function LandingPage({ params }: { params: Promise<{ lang: 
             { icon: Camera, title: marketing.capture, copy: marketing.captureCopy },
             { icon: UtensilsCrossed, title: marketing.log, copy: marketing.logCopy },
           ].map(({ icon: Icon, title, copy }) => (
-            <div key={title} className="rounded-2xl border border-zinc-800 bg-zinc-900 p-5 lg:p-6">
+            <div key={title} className="rounded-2xl border border-zinc-800 bg-zinc-900 p-4 lg:p-6">
               <Icon className="mb-3 size-5 text-amber-400" />
               <p className="font-semibold text-zinc-100">{title}</p>
               <p className="mt-1 text-xs leading-5 text-zinc-400">{copy}</p>

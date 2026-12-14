@@ -58,8 +58,11 @@ export type AutoLogInput = {
  * own serving weight for a per-100 g panel. The user can change both in the diary afterwards.
  */
 export function autoLogAmount(version: Pick<ScanNutritionSnapshot, "basis" | "servingGrams">) {
+  // A model may report 0 for an unknown serving weight. That would log a 0 g entry whose amount
+  // can never anchor a later rescale, so treat any non-positive weight like a missing one.
+  const grams = version.servingGrams !== null && version.servingGrams > 0 ? version.servingGrams : 100;
   return version.basis === "PER_100G"
-    ? { servingQuantity: null, consumedGrams: version.servingGrams ?? 100 }
+    ? { servingQuantity: null, consumedGrams: grams }
     : { servingQuantity: 1, consumedGrams: null };
 }
 

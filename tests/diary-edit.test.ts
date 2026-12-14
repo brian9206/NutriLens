@@ -25,6 +25,17 @@ describe("diary entry edits", () => {
     expect(next.consumedGrams).toBe(500);
   });
 
+  it("multiplies a per-100 g snapshot by exactly three", () => {
+    const next = applyEntryEdit(snapshot({ servingQuantity: null, consumedGrams: 100, calories: 39, proteinGrams: 0.5 }), { consumedGrams: 300 });
+    expect(next.calories).toBe(117);
+    expect(next.proteinGrams).toBe(1.5);
+  });
+
+  it("treats a zero stored amount as unknown instead of a ratio", () => {
+    // The edit form keeps its own last valid amount for this reason: 0 cannot anchor a ratio.
+    expect(amountRatio(snapshot({ servingQuantity: null, consumedGrams: 0 }), { consumedGrams: 300 })).toBe(1);
+  });
+
   it("uses explicitly supplied nutrients verbatim, after the client resolved the amount", () => {
     const next = applyEntryEdit(snapshot(), { servingQuantity: 2, calories: 320, proteinGrams: 22 });
     expect(next.calories).toBe(320);

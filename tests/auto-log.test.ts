@@ -35,6 +35,12 @@ describe("scan auto-logging", () => {
     expect(data.calories).toBe(100);
   });
 
+  it("treats a zero serving weight as unknown", () => {
+    const data = buildAutoLogData({ ...base, version: version({ basis: "PER_100G", servingGrams: 0, calories: 100 }) });
+    expect(data.consumedGrams).toBe(100);
+    expect(data.calories).toBe(100);
+  });
+
   it("never turns an unreadable nutrient into zero", () => {
     const data = buildAutoLogData({ ...base, version: version({ fiberGrams: null, sugarGrams: null, sodiumMg: null }) });
     expect(data.fiberGrams).toBeNull();
@@ -106,5 +112,6 @@ describe("scan auto-logging", () => {
   it("describes the amount it assumes", () => {
     expect(autoLogAmount({ basis: "PER_SERVING", servingGrams: 200 })).toEqual({ servingQuantity: 1, consumedGrams: null });
     expect(autoLogAmount({ basis: "PER_100G", servingGrams: null })).toEqual({ servingQuantity: null, consumedGrams: 100 });
+    expect(autoLogAmount({ basis: "PER_100G", servingGrams: 0 })).toEqual({ servingQuantity: null, consumedGrams: 100 });
   });
 });

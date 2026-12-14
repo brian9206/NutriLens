@@ -27,7 +27,7 @@ export function PwaRegistration() {
   useEffect(() => {
     if (!("serviceWorker" in navigator)) return;
 
-    // `next dev` never stamps `sw.js` (no `prebuild`) and serves build output from memory,
+    // `next dev` never stamps `sw.js` (`npm run build` does) and serves build output from memory,
     // while the worker answers `/_next/static/` cache-first: registering there would let a
     // previous build's chunks outlive the code being edited. Dev opts out entirely, and
     // unregisters whatever a production run on the same origin left behind.

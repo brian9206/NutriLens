@@ -44,7 +44,9 @@ RUN apt-get update \
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
-# Runs `prisma generate && next build`; the latter emits `.next/standalone` (`output` in next.config.ts).
+# Runs `prisma generate`, then `scripts/build.mjs`: it stamps the build version into `public/sw.js`
+# and hands the same version to `next build`, which emits `.next/standalone` (`output` in
+# next.config.ts).
 RUN npm run build
 
 FROM node:${NODE_VERSION} AS runner

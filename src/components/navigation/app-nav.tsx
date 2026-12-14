@@ -47,11 +47,11 @@ export function AppNav() {
             href={scanHref}
             aria-current={scanActive ? "page" : undefined}
             className={cn(
-              "absolute left-1/2 top-1/2 z-10 flex size-16 -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center gap-0.5 rounded-full border-4 border-zinc-950 bg-amber-500 text-zinc-950 shadow-[0_10px_24px_-8px_rgba(245,158,11,0.55)] transition hover:bg-amber-400 active:scale-95",
+              "absolute left-1/2 top-1/2 z-10 flex size-20 -translate-x-1/2 -translate-y-[55%] flex-col items-center justify-center gap-0.5 rounded-full border-4 border-zinc-950 bg-amber-500 text-zinc-950 shadow-[0_12px_28px_-8px_rgba(245,158,11,0.6)] transition hover:bg-amber-400 active:scale-95",
               scanActive && "bg-amber-400 ring-4 ring-amber-500/30",
             )}
           >
-            <ScanLine className="size-6" aria-hidden />
+            <ScanLine className="size-7" aria-hidden />
             <span className="text-[10px] font-bold leading-none">{t("nav.scanner")}</span>
           </Link>
         </div>

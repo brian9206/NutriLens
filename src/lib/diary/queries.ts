@@ -137,7 +137,7 @@ export async function getHistory(userId: string, options: { q?: string; meal?: s
   return { entries: visible.map(serializeLog), hasMore, nextCursor: hasMore ? visible.at(-1)!.id : null, attention };
 }
 
-export async function getWeeklyInsight(userId: string, start: string, locale: Locale) {
+export async function getWeeklyInsight(userId: string, start: string, locale: Locale, waterTracking = true) {
   const dates = weekDates(start);
   const range = dates.map((date) => new Date(`${date}T00:00:00.000Z`));
   const [logs, water] = await Promise.all([
@@ -150,8 +150,12 @@ export async function getWeeklyInsight(userId: string, start: string, locale: Lo
   const waterMl = water.reduce((total, row) => total + row.amountMl, 0);
   const narrative = !metrics.loggedDays
     ? dict.insights.narrativeEmpty
-    : metrics.averageCalories !== null
-      ? t("insights.narrativeWithAvg", { days: metrics.loggedDays, calories: Math.round(metrics.averageCalories), liters: (waterMl / 1000).toFixed(2) })
-      : t("insights.narrativeWithoutAvg", { days: metrics.loggedDays, liters: (waterMl / 1000).toFixed(2) });
+    : waterTracking
+      ? metrics.averageCalories !== null
+        ? t("insights.narrativeWithAvg", { days: metrics.loggedDays, calories: Math.round(metrics.averageCalories), liters: (waterMl / 1000).toFixed(2) })
+        : t("insights.narrativeWithoutAvg", { days: metrics.loggedDays, liters: (waterMl / 1000).toFixed(2) })
+      : metrics.averageCalories !== null
+        ? t("insights.narrativeWithAvgNoWater", { days: metrics.loggedDays, calories: Math.round(metrics.averageCalories) })
+        : t("insights.narrativeWithoutAvgNoWater", { days: metrics.loggedDays });
   return { start, metrics, narrative };
 }

@@ -42,7 +42,7 @@ async function loadRows(userId: string, dates: string[]) {
 }
 
 /** Everything the weekly page shows for one Monday-start week. */
-export async function getWeekReport(userId: string, start: string, locale: Locale, today: string) {
+export async function getWeekReport(userId: string, start: string, locale: Locale, today: string, waterTracking = true) {
   const dates = weekDates(start);
   const [targets, { logs, water }] = await Promise.all([targetsByDate(userId, dates), loadRows(userId, dates)]);
   const days = buildDailyCalories(start, logs, targets);
@@ -51,18 +51,23 @@ export async function getWeekReport(userId: string, start: string, locale: Local
 
   const dict = await getDictionary(locale);
   const t = createTranslator(locale, dict);
+  const liters = (water.reduce((total, row) => total + row.amountMl, 0) / 1000).toFixed(2);
   const narrative = !metrics.loggedDays
     ? dict.insights.narrativeEmpty
-    : metrics.averageCalories !== null
-      ? t("insights.narrativeWithAvg", {
-          days: metrics.loggedDays,
-          calories: Math.round(metrics.averageCalories),
-          liters: (water.reduce((total, row) => total + row.amountMl, 0) / 1000).toFixed(2),
-        })
-      : t("insights.narrativeWithoutAvg", {
-          days: metrics.loggedDays,
-          liters: (water.reduce((total, row) => total + row.amountMl, 0) / 1000).toFixed(2),
-        });
+    : waterTracking
+      ? metrics.averageCalories !== null
+        ? t("insights.narrativeWithAvg", {
+            days: metrics.loggedDays,
+            calories: Math.round(metrics.averageCalories),
+            liters,
+          })
+        : t("insights.narrativeWithoutAvg", { days: metrics.loggedDays, liters })
+      : metrics.averageCalories !== null
+        ? t("insights.narrativeWithAvgNoWater", {
+            days: metrics.loggedDays,
+            calories: Math.round(metrics.averageCalories),
+          })
+        : t("insights.narrativeWithoutAvgNoWater", { days: metrics.loggedDays });
 
   return {
     start,

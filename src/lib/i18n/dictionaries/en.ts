@@ -208,6 +208,8 @@ const en = {
     narrativeEmpty: "Log at least one meal this week to unlock a record-based summary.",
     narrativeWithAvg: "You logged food on {days} of 7 days, averaging {calories} kcal on logged days. Hydration entries totaled {liters} L. This summary describes your records only and is not a health assessment.",
     narrativeWithoutAvg: "You logged food on {days} of 7 days. Hydration entries totaled {liters} L. This summary describes your records only and is not a health assessment.",
+    narrativeWithAvgNoWater: "You logged food on {days} of 7 days, averaging {calories} kcal on logged days. This summary describes your records only and is not a health assessment.",
+    narrativeWithoutAvgNoWater: "You logged food on {days} of 7 days. This summary describes your records only and is not a health assessment.",
   },
   weekly: {
     openHistory: "All weeks",
@@ -573,6 +575,9 @@ const en = {
     disclaimer: "Scanned {date}. Nutrition and AI interpretation are estimates and may be incomplete. This link contains no profile or diary data.",
   },
   accountActions: {
+    tracking: "Tracking",
+    waterTracking: "Water tracking",
+    waterTrackingCopy: "Show water targets, hydration totals, and water entries. Turning this off hides them; saved water entries are kept.",
     localData: "Local data",
     cacheLabel: "Allow optional read-only offline record cache. All writes still require connectivity.",
     clearCache: "Clear cached data",

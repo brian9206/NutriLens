@@ -207,6 +207,8 @@ const zhTW = {
     narrativeEmpty: "本週至少記錄一餐，即可取得根據紀錄產生的摘要。",
     narrativeWithAvg: "你在 7 天中有 {days} 天記錄了飲食，有紀錄日的平均為 {calories} 大卡。飲水紀錄合計 {liters} 公升。此摘要僅描述你的紀錄，並非健康評估。",
     narrativeWithoutAvg: "你在 7 天中有 {days} 天記錄了飲食。飲水紀錄合計 {liters} 公升。此摘要僅描述你的紀錄，並非健康評估。",
+    narrativeWithAvgNoWater: "你在 7 天中有 {days} 天記錄了飲食，有紀錄日的平均為 {calories} 大卡。此摘要僅描述你的紀錄，並非健康評估。",
+    narrativeWithoutAvgNoWater: "你在 7 天中有 {days} 天記錄了飲食。此摘要僅描述你的紀錄，並非健康評估。",
   },
   weekly: {
     openHistory: "所有週次",
@@ -572,6 +574,9 @@ const zhTW = {
     disclaimer: "掃描於 {date}。營養與 AI 解讀僅為估算，可能不完整。此連結不含個人檔案或日記資料。",
   },
   accountActions: {
+    tracking: "追蹤",
+    waterTracking: "飲水追蹤",
+    waterTrackingCopy: "顯示飲水目標、飲水統計與飲水紀錄。關閉後會隱藏這些內容，已儲存的飲水紀錄仍會保留。",
     localData: "本機資料",
     cacheLabel: "允許選用的唯讀離線紀錄快取。所有寫入仍需要連線。",
     clearCache: "清除快取資料",

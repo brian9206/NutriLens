@@ -22,8 +22,9 @@ export default async function HomePage() {
   const t = createTranslator(locale, dict);
   const home = dict.home;
   const today = localDateFor(new Date(), user.timezone);
+  const showWater = user.preferences?.waterTracking ?? true;
   const dashboard = await getDashboard(user.id, user.timezone, locale, today);
-  const insight = await getWeeklyInsight(user.id, weekStartFor(today), locale);
+  const insight = await getWeeklyInsight(user.id, weekStartFor(today), locale, showWater);
   const hour = Number(new Intl.DateTimeFormat("en-US", { hour: "numeric", hour12: false, timeZone: user.timezone }).format(new Date()));
   const greeting = hour < 12 ? home.goodMorning : hour < 17 ? home.goodAfternoon : home.goodEvening;
   const target = dashboard.target;
@@ -32,9 +33,9 @@ export default async function HomePage() {
   return <>
     <AppHeader name={user.name} image={user.image} />
     <div className="page-shell">
-      <OfflineSnapshotWriter enabled={Boolean(user.preferences?.offlineCache)} data={{ date: dashboard.date, calories: dashboard.totals.calories, target: target?.calories ?? null, hydrationMl: dashboard.hydrationMl, savedAt: "" }} />
+      <OfflineSnapshotWriter enabled={Boolean(user.preferences?.offlineCache)} data={{ date: dashboard.date, calories: dashboard.totals.calories, target: target?.calories ?? null, hydrationMl: dashboard.hydrationMl, waterTracking: showWater, savedAt: "" }} />
       <section className="animate-fade-up"><p className="font-display text-3xl font-extrabold leading-tight tracking-tight">{greeting},<br /><span className="italic text-amber-400">{user.name?.split(" ")[0] ?? home.greetingFallback}.</span></p><p className="mt-2 text-sm text-zinc-400">{percent === null ? home.logFoodToStart : t("home.percentOfTarget", { percent: Math.round(percent) })}</p></section>
-      <IntakeCard totals={dashboard.totals} target={target} hydrationMl={dashboard.hydrationMl} date={dashboard.date} incomplete={dashboard.incomplete} locale={locale} />
+      <IntakeCard totals={dashboard.totals} target={target} hydrationMl={dashboard.hydrationMl} date={dashboard.date} incomplete={dashboard.incomplete} showWater={showWater} locale={locale} />
       <MacroCard totals={dashboard.totals} target={target} locale={locale} />
       <div className="mt-5 grid grid-cols-2 gap-3">
         <Button asChild size="lg" className="h-auto min-h-16 justify-start py-3"><Link href="/scanner"><Camera className="size-5" /><span className="text-left">{home.scanFood}</span></Link></Button>

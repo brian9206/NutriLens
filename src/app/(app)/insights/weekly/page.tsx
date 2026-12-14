@@ -48,12 +48,13 @@ export default async function WeeklyInsightPage({
   const i = dict.insights;
 
   const today = localDateFor(new Date(), user.timezone);
+  const showWater = user.preferences?.waterTracking ?? true;
   const requested = (await searchParams).start;
   const parsed = requested ? dateSchema.safeParse(requested) : null;
   const start = parsed?.success
     ? weekStartFor(parsed.data)
     : weekStartFor(today);
-  const report = await getWeekReport(user.id, start, locale, today);
+  const report = await getWeekReport(user.id, start, locale, today, showWater);
   const tone = differenceTone(report.totals.difference);
   const differenceLabel = {
     under: w.differenceUnder,
@@ -217,21 +218,23 @@ export default async function WeeklyInsightPage({
               <span className="text-sm text-zinc-500"> {dict.common.kcal}</span>
             </p>
           </Card>
-          <Card>
-            <Droplets className="size-5 text-cyan-400" />
-            <p className="mt-3 text-[10px] uppercase tracking-widest text-zinc-500">
-              {i.waterLogged}
-            </p>
-            <p className="font-display text-3xl font-extrabold tabular">
-              {report.metrics.hydrationMl === null
-                ? "—"
-                : (report.metrics.hydrationMl / 1000).toFixed(2)}
-              <span className="text-sm text-zinc-500">
-                {" "}
-                {dict.common.liters}
-              </span>
-            </p>
-          </Card>
+          {showWater && (
+            <Card>
+              <Droplets className="size-5 text-cyan-400" />
+              <p className="mt-3 text-[10px] uppercase tracking-widest text-zinc-500">
+                {i.waterLogged}
+              </p>
+              <p className="font-display text-3xl font-extrabold tabular">
+                {report.metrics.hydrationMl === null
+                  ? "—"
+                  : (report.metrics.hydrationMl / 1000).toFixed(2)}
+                <span className="text-sm text-zinc-500">
+                  {" "}
+                  {dict.common.liters}
+                </span>
+              </p>
+            </Card>
+          )}
           <Card>
             <Utensils className="size-5 text-violet-400" />
             <p className="mt-3 text-[10px] uppercase tracking-widest text-zinc-500">

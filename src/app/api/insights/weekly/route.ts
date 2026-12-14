@@ -16,6 +16,6 @@ export async function GET(request: Request) {
       date.setUTCDate(date.getUTCDate() - ((day + 6) % 7));
       start = date.toISOString().slice(0, 10);
     }
-    return json({ data: await getWeeklyInsight(user.id, start, toLocale(user.locale)) });
+    return json({ data: await getWeeklyInsight(user.id, start, toLocale(user.locale), user.preferences?.waterTracking ?? true) });
   } catch (error) { return apiError(error); }
 }

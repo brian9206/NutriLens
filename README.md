@@ -193,7 +193,7 @@ key/placeholder parity between the two locales.
   rules change so stored scans stay attributable to the prompt that produced them.
 - Every screen is translated: marketing (the landing page is also the sign-in screen), offline,
   404/error, onboarding, home, scanner,
-  diary (day, entry detail, history), insights, account, help, sessions, targets, and the shared-snapshot
+  diary (day, entry detail, history), insights, account, help, sessions, targets, and the shared entry
   page. Only raw server-side validation text from Zod (e.g. a per-field "Required") remains in
   English; the surrounding message is translated.
 - Non-Latin font fallbacks are appended in `tailwind.config.ts` rather than loaded as a webfont,
@@ -205,7 +205,19 @@ key/placeholder parity between the two locales.
 - Missing nutrients are stored/displayed as unavailable, never coerced to zero.
 - Allergen matching uses ingredient text deterministically; insufficient data is explicitly unknown.
 - Scans are private and owner-scoped. Media access requires the owner session.
-- Share links expose a single nutrition snapshot without profile, diary, or chat data.
+- **Share links render the entry page, not a stripped-down card.** `/shared/[token]` shows the same
+  view as `/diary/[entryId]` (`src/components/diary/entry-detail-view.tsx`) for the scan version the
+  link pinned, so a later retry cannot change what an already distributed link shows. The view takes
+  the edit form, the entry actions, the back arrow and the allergen matching as props, and the share
+  page passes none of them: allergen conflicts and the per-alternative matches are removed in
+  `withoutOwnerAllergens` (`src/lib/scans/shared.ts`) and the "Allergen conflict" review notes are
+  filtered out, so a visitor never learns which allergens the owner avoids. The entry itself is
+  rebuilt from the pinned version with the analysis' own amount/scaling helpers, bucketed in UTC.
+- **The shared photo is authorized by the token, not a session.** `GET /api/shared/[token]/media`
+  checks that the link is still live and that the picture belongs to the scan it pinned, because
+  `/api/media/[mediaId]` requires the owner session.
+- Share links expose one food's snapshot — nutrition, photo, and AI analysis — without profile,
+  diary, or chat data.
 - Offline support is read-only. `public/sw.js` precaches the offline page (plus the hashed build
   chunks it needs) and never caches documents or authenticated API responses, so nothing
   user-specific survives a sign-out.

@@ -197,7 +197,6 @@ const en = {
   insights: {
     title: "Weekly insight",
     backHome: "Home",
-    weekStarting: "Week starting {date}. Derived only from records you confirmed.",
     loggedDays: "Logged days",
     ofSeven: "/ 7",
     averageOnLoggedDays: "Average on logged days",

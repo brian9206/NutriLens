@@ -196,7 +196,6 @@ const zhTW = {
   insights: {
     title: "每週洞察",
     backHome: "首頁",
-    weekStarting: "從 {date} 起算的一週。僅根據你確認過的紀錄計算。",
     loggedDays: "有紀錄的天數",
     ofSeven: "/ 7",
     averageOnLoggedDays: "有紀錄日的平均",

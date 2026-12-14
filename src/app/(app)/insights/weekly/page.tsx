@@ -118,10 +118,7 @@ export default async function WeeklyInsightPage({ searchParams }: { searchParams
         </Card>
       </div>
 
-
-      <h2 className="mt-7 font-display text-lg font-bold">{i.title}</h2>
-      <p className="mt-1 text-xs text-zinc-500">{t("insights.weekStarting", { date: report.start })}</p>
-      <div className="mt-4 grid grid-cols-2 gap-3">
+      <div className="mt-6 grid grid-cols-2 gap-3">
         <Card><Utensils className="size-5 text-emerald-400" /><p className="mt-3 text-[10px] uppercase tracking-widest text-zinc-500">{i.loggedDays}</p><p className="font-display text-3xl font-extrabold tabular">{report.metrics.loggedDays}<span className="text-sm text-zinc-500"> {i.ofSeven}</span></p></Card>
         <Card><Flame className="size-5 text-amber-400" /><p className="mt-3 text-[10px] uppercase tracking-widest text-zinc-500">{i.averageOnLoggedDays}</p><p className="font-display text-3xl font-extrabold tabular">{formatNumber(report.metrics.averageCalories, 0, locale)}<span className="text-sm text-zinc-500"> {dict.common.kcal}</span></p></Card>
         <Card><Droplets className="size-5 text-cyan-400" /><p className="mt-3 text-[10px] uppercase tracking-widest text-zinc-500">{i.waterLogged}</p><p className="font-display text-3xl font-extrabold tabular">{report.metrics.hydrationMl === null ? "—" : (report.metrics.hydrationMl / 1000).toFixed(2)}<span className="text-sm text-zinc-500"> {dict.common.liters}</span></p></Card>

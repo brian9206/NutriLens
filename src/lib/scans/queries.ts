@@ -12,8 +12,16 @@ export const scanInclude = {
   foodLogs: { where: { deletedAt: null }, select: { id: true }, orderBy: { createdAt: "desc" as const } },
 } as const;
 
-export async function getScanForUser(id: string, userId: string) {
-  return prisma.scan.findFirst({ where: { id, userId }, include: scanInclude });
+export async function getScanForUser(id: string, userId: string, version?: number) {
+  return prisma.scan.findFirst({
+    where: { id, userId },
+    include: {
+      ...scanInclude,
+      // A share link pins the version it was minted for: a later retry of the same scan must not
+      // change what an already distributed link shows.
+      ...(version === undefined ? {} : { versions: { where: { version }, orderBy: { version: "desc" as const }, take: 1 } }),
+    },
+  });
 }
 
 export function serializeScan(scan: Awaited<ReturnType<typeof getScanForUser>>, userAllergenKeys: string[] = []) {

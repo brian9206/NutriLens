@@ -2,7 +2,13 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ChartColumn, Home, NotebookText, ScanLine, UserRound } from "lucide-react";
+import {
+  ChartColumn,
+  Home,
+  NotebookText,
+  ScanLine,
+  UserRound,
+} from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useT } from "@/lib/i18n/provider";
 
@@ -25,13 +31,26 @@ const scanHref = "/scanner";
 export function AppNav() {
   const pathname = usePathname();
   const t = useT();
-  const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
+  const isActive = (href: string) =>
+    pathname === href || pathname.startsWith(`${href}/`);
   const scanActive = isActive(scanHref);
 
-  const renderLink = ({ href, labelKey, icon: Icon }: (typeof leftItems)[number] | (typeof rightItems)[number]) => {
+  const renderLink = ({
+    href,
+    labelKey,
+    icon: Icon,
+  }: (typeof leftItems)[number] | (typeof rightItems)[number]) => {
     const active = isActive(href);
     return (
-      <Link key={href} href={href} aria-current={active ? "page" : undefined} className={cn("flex min-h-12 min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl px-2 text-[11px] font-bold", active ? "bg-amber-500/10 text-amber-400" : "text-zinc-500 hover:text-zinc-300")}>
+      <Link
+        key={href}
+        href={href}
+        aria-current={active ? "page" : undefined}
+        className={cn(
+          "flex min-h-12 min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl px-2 text-[11px] font-bold",
+          active ? "text-amber-400" : "text-zinc-500 hover:text-zinc-300",
+        )}
+      >
         <Icon className="size-5" aria-hidden />
         {t(labelKey)}
       </Link>
@@ -39,20 +58,25 @@ export function AppNav() {
   };
 
   return (
-    <nav aria-label={t("nav.primary")} className="fixed inset-x-0 bottom-0 z-40">
+    <nav
+      aria-label={t("nav.primary")}
+      className="fixed inset-x-0 bottom-0 z-40"
+    >
       <div className="safe-bottom mx-auto flex w-full max-w-md items-stretch justify-around border-t border-zinc-800/80 bg-zinc-950/85 px-2 pt-3 backdrop-blur-md">
         {leftItems.map(renderLink)}
-        <div className="relative flex-1">
+        <div className="relative flex-1 scale-125 -translate-y-1/4">
           <Link
             href={scanHref}
             aria-current={scanActive ? "page" : undefined}
             className={cn(
-              "absolute left-1/2 top-1/2 z-10 flex size-20 -translate-x-1/2 -translate-y-[55%] flex-col items-center justify-center gap-0.5 rounded-full border-4 border-zinc-950 bg-amber-500 text-zinc-950 shadow-[0_12px_28px_-8px_rgba(245,158,11,0.6)] transition hover:bg-amber-400 active:scale-95",
+              "absolute left-1/2 top-1/2 z-10 flex size-16 -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center gap-0.5 rounded-full border-4 border-zinc-950 bg-amber-500 text-zinc-950 shadow-[0_10px_24px_-8px_rgba(245,158,11,0.55)] transition hover:bg-amber-400 active:scale-95",
               scanActive && "bg-amber-400 ring-4 ring-amber-500/30",
             )}
           >
-            <ScanLine className="size-7" aria-hidden />
-            <span className="text-[10px] font-bold leading-none">{t("nav.scanner")}</span>
+            <ScanLine className="size-6" aria-hidden />
+            <span className="text-[10px] font-bold leading-none">
+              {t("nav.scanner")}
+            </span>
           </Link>
         </div>
         {rightItems.map(renderLink)}
@@ -60,4 +84,3 @@ export function AppNav() {
     </nav>
   );
 }
-

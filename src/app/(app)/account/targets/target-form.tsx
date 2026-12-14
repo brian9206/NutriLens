@@ -23,12 +23,12 @@ export function TargetForm({ waterTracking, defaultHydrationMl }: { waterTrackin
       router.push("/account"); router.refresh();
     } catch (err) { setError(err instanceof Error ? err.message : t("targets.couldNotSave")); } finally { setBusy(false); }
   }
-  return <form onSubmit={submit} className="mt-6 space-y-4">
+  return <form onSubmit={submit} className="mt-6 grid max-w-4xl gap-4 md:grid-cols-2">
     <div><Label>{t("targets.effectiveDate")}</Label><Input type="date" value={date} onChange={(e) => setDate(e.target.value)} required /></div>
     <div><Label>{t("targets.dailyCaloriesKcal")}</Label><Input type="number" min="1" max="20000" value={values.calories} onChange={set("calories")} required /></div>
-    <div className="grid grid-cols-3 gap-2"><div><Label>{t("targets.proteinG")}</Label><Input type="number" min="0" value={values.proteinGrams} onChange={set("proteinGrams")} required /></div><div><Label>{t("targets.carbsG")}</Label><Input type="number" min="0" value={values.carbsGrams} onChange={set("carbsGrams")} required /></div><div><Label>{t("targets.fatsG")}</Label><Input type="number" min="0" value={values.fatsGrams} onChange={set("fatsGrams")} required /></div></div>
+    <div className="grid grid-cols-3 gap-2 md:col-span-2"><div><Label>{t("targets.proteinG")}</Label><Input type="number" min="0" value={values.proteinGrams} onChange={set("proteinGrams")} required /></div><div><Label>{t("targets.carbsG")}</Label><Input type="number" min="0" value={values.carbsGrams} onChange={set("carbsGrams")} required /></div><div><Label>{t("targets.fatsG")}</Label><Input type="number" min="0" value={values.fatsGrams} onChange={set("fatsGrams")} required /></div></div>
     {waterTracking && <div><Label>{t("targets.dailyWaterMl")}</Label><Input type="number" min="1" max="20000" value={values.hydrationMl} onChange={set("hydrationMl")} required /></div>}
-    {error && <p role="alert" className="rounded-xl bg-red-500/10 p-3 text-xs text-red-300">{error}</p>}
-    <Button className="w-full" size="lg" type="submit" disabled={busy}>{busy && <Loader2 className="size-4 animate-spin" />}{t("targets.save")}</Button>
+    {error && <p role="alert" className="rounded-xl bg-red-500/10 p-3 text-xs text-red-300 md:col-span-2">{error}</p>}
+    <Button className="w-full md:col-span-2 md:w-auto md:justify-self-start" size="lg" type="submit" disabled={busy}>{busy && <Loader2 className="size-4 animate-spin" />}{t("targets.save")}</Button>
   </form>;
 }

@@ -87,7 +87,7 @@ export function OnboardingForm({ initialName, allergies, alreadyComplete }: Prop
   }
 
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col px-5 py-5">
+    <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col px-5 py-5 sm:max-w-2xl sm:px-8 lg:max-w-3xl lg:px-10 lg:py-8">
       <div className="mb-5 flex items-center justify-between">
         <Button variant="ghost" size="icon" onClick={() => setStep((s) => Math.max(0, s - 1))} disabled={step === 0} aria-label={t("onboarding.back")}><ArrowLeft /></Button>
         <span className="font-display text-xl font-extrabold text-amber-400">NutriLens</span>

@@ -83,12 +83,12 @@ export function ScannerClient() {
   }
   const canSubmit = mode === "TEXT" ? text.trim().length >= 2 : mode === "BARCODE" ? Boolean(barcode) : Boolean(file) && (mode !== "LABEL_OCR" || Boolean(ocr));
 
-  return <div className="mt-6">
-    <div role="tablist" aria-label={t("scanner.scanInput")} className="grid grid-cols-4 gap-1 rounded-2xl bg-zinc-900 p-1">{tabs.map(({ id, label, icon: Icon }) => <button key={id} role="tab" aria-selected={mode === id} onClick={() => { setMode(id); setError(""); }} className={cn("flex min-h-12 flex-col items-center justify-center gap-1 rounded-xl text-[10px] font-bold", mode === id ? "bg-zinc-800 text-amber-300" : "text-zinc-500")}><Icon className="size-4" />{label}</button>)}</div>
+  return <div className="mt-6 lg:max-w-4xl">
+    <div role="tablist" aria-label={t("scanner.scanInput")} className="grid grid-cols-4 gap-1 rounded-2xl bg-zinc-900 p-1">{tabs.map(({ id, label, icon: Icon }) => <button key={id} role="tab" aria-selected={mode === id} onClick={() => { setMode(id); setError(""); }} className={cn("flex min-h-12 flex-col items-center justify-center gap-1 rounded-xl text-[10px] font-bold sm:text-xs", mode === id ? "bg-zinc-800 text-amber-300" : "text-zinc-500")}><Icon className="size-4" />{label}</button>)}</div>
     {(mode === "IMAGE" || mode === "LABEL_OCR") && <ImageInput {...{ mode, file, preview, ocr, ocrConfidence, ocrProgress, busy, setOcr }} onSelect={selectFile} onClear={() => { setFile(null); setPreview(""); setOcr(""); }} onOcr={recognize} />}
     {mode === "BARCODE" && <div className="mt-4"><BarcodeScanner onDetected={lookupBarcode} />{busy === "barcode" && <p className="mt-3 flex items-center gap-2 text-sm text-cyan-300"><Loader2 className="size-4 animate-spin" />{t("scanner.lookingUp")}</p>}{productName && <div className="mt-3 rounded-xl bg-amber-500/10 p-3"><p className="text-sm font-bold text-amber-200">{productName}</p><p className="mt-1 text-xs text-amber-500">{t("scanner.openFoodFactsNote")}</p></div>}</div>}
     {mode === "TEXT" && <div className="mt-4"><Label htmlFor="food-text">{t("scanner.describeLabel")}</Label><Textarea id="food-text" value={text} onChange={(e) => setText(e.target.value)} maxLength={2000} rows={6} placeholder={t("scanner.describePlaceholder")} /><p className="mt-1 text-right text-[10px] text-zinc-500">{text.length}/2000</p></div>}
     {error && <p role="alert" className="mt-3 rounded-xl bg-red-500/10 p-3 text-sm text-red-300">{error}</p>}
-    <Button className="mt-5 w-full" size="lg" disabled={!canSubmit || Boolean(busy)} onClick={submit}>{busy === "submit" ? <Loader2 className="size-4 animate-spin" /> : <Camera className="size-4" />}{busy === "submit" ? t("scanner.uploading") : t("scanner.analyzeFood")}</Button>
+    <Button className="mt-5 w-full sm:w-auto sm:min-w-56" size="lg" disabled={!canSubmit || Boolean(busy)} onClick={submit}>{busy === "submit" ? <Loader2 className="size-4 animate-spin" /> : <Camera className="size-4" />}{busy === "submit" ? t("scanner.uploading") : t("scanner.analyzeFood")}</Button>
   </div>;
 }

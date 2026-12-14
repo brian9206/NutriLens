@@ -11,7 +11,7 @@ export function Choice({ active, onClick, title, copy, suffix }: { active: boole
 }
 
 export function ChoiceStep({ title, copy, children }: { title: string; copy: string; children: React.ReactNode }) {
-  return <div className="animate-fade-up"><h1 className="font-display text-3xl font-extrabold tracking-tight">{title}</h1><p className="mb-5 mt-2 text-sm leading-6 text-zinc-400">{copy}</p><div className="space-y-2">{children}</div></div>;
+  return <div className="animate-fade-up"><h1 className="font-display text-3xl font-extrabold tracking-tight">{title}</h1><p className="mb-5 mt-2 text-sm leading-6 text-zinc-400">{copy}</p><div className="grid gap-2 md:grid-cols-2">{children}</div></div>;
 }
 
 export function NumberField({ label, value, unit, min, max, onChange }: { label: string; value: number; unit: string; min: number; max: number; onChange: (n: number) => void }) {

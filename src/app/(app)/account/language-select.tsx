@@ -48,7 +48,7 @@ export function LanguageSelect() {
   }
 
   return (
-    <Card className="mt-4">
+    <Card className="mt-0">
       <h2 className="flex items-center gap-2 font-display text-base font-bold"><Globe className="size-4 text-cyan-400" />{t("account.languageTitle")}</h2>
       <p className="mt-1 text-xs text-zinc-500">{t("account.languageCopy")}</p>
       <div className="mt-3 flex gap-2" role="group" aria-label={t("account.languageTitle")}>

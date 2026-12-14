@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { formatDateTime, formatNumber } from "@/lib/utils";
+import { formatNumber } from "@/lib/utils";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { createTranslator } from "@/lib/i18n/t";
 import { resolveLocale } from "@/lib/i18n/locale";
@@ -70,7 +70,7 @@ export default async function SharedScanPage({ params }: { params: Promise<{ tok
       banner={
         <p className="text-xs font-bold uppercase tracking-[0.2em] text-amber-400">{dict.shared.badge}</p>
       }
-      footnote={t("shared.disclaimer", { date: formatDateTime(data.scannedAt, "UTC", locale) })}
+      footnote={t("shared.disclaimer")}
     />
   );
 }

@@ -632,7 +632,7 @@ const en = {
     ownerFallback: "NutriLens user",
     metaFallback: "{food} · {amount}. Shared from NutriLens.",
     disclaimer:
-      "Scanned {date}. This link shows who shared it, plus one food's nutrition, photo, and AI analysis — estimates that may be incomplete. It contains nothing else from the sharer's profile or diary.",
+      "This link shows who shared it, plus one food's nutrition, photo, and AI analysis — estimates that may be incomplete. It contains nothing else from the sharer's profile or diary.",
   },
   accountActions: {
     tracking: "Tracking",

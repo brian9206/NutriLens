@@ -55,7 +55,6 @@ export const loadShare = cache(async (token: string) => {
     entry,
     scan: withoutOwnerAllergens(serialized),
     sharer,
-    scannedAt: scan.scannedAt,
     hasPhoto: Boolean(scan.mediaId),
     /** The AI summary, used as the link-preview description. */
     summary: serialized.narrative?.summary ?? null,

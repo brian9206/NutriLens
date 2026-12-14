@@ -206,7 +206,9 @@ key/placeholder parity between the two locales.
 - **The service worker updates itself.** `sw.js` calls `skipWaiting()` on install and
   `clients.claim()` on activate, and `next.config.ts` serves it with `Cache-Control: no-store` so
   the browser can never answer an update check from its own HTTP cache. `PwaRegistration`
-  (`src/components/pwa-registration.tsx`) registers it with `updateViaCache: "none"` and calls
+  (`src/components/pwa-registration.tsx`) registers it with `updateViaCache: "none"` — except in
+  development, where it registers nothing and unregisters a worker left by a local production run —
+  and calls
   `registration.update()` every 30 minutes, on foreground and when connectivity returns, because
   browsers otherwise only re-check the script on a full navigation (throttled to roughly once a
   day). When a new worker takes control the page reloads — deferred until the tab is hidden, so an

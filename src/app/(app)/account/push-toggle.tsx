@@ -17,6 +17,9 @@ export function PushToggle({ publicKey }: { publicKey?: string }) {
     try {
       const permission = await Notification.requestPermission();
       if (permission !== "granted") throw new Error(t("push.permissionDenied"));
+      // `ready` never resolves without a registration (development skips it — see
+      // `PwaRegistration`), so check first instead of leaving the toggle stuck on "busy".
+      if (!(await navigator.serviceWorker.getRegistration("/"))) throw new Error(t("push.noServiceWorker"));
       const registration = await navigator.serviceWorker.ready;
       const subscription = await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(publicKey) });
       const body = subscription.toJSON();

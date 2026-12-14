@@ -556,6 +556,7 @@ const zhTW = {
     enable: "啟用瀏覽器推播",
     sendTest: "傳送測試",
     notConfigured: "此部署環境尚未設定推播。",
+    noServiceWorker: "推播需要應用程式的 Service Worker，開發模式不會啟用。",
     permissionDenied: "未取得瀏覽器通知權限。",
     subscriptionFailed: "無法儲存推播訂閱。",
     enabled: "已啟用瀏覽器推播。",

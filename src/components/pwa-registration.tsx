@@ -27,6 +27,18 @@ export function PwaRegistration() {
   useEffect(() => {
     if (!("serviceWorker" in navigator)) return;
 
+    // `next dev` never stamps `sw.js` (no `prebuild`) and serves build output from memory,
+    // while the worker answers `/_next/static/` cache-first: registering there would let a
+    // previous build's chunks outlive the code being edited. Dev opts out entirely, and
+    // unregisters whatever a production run on the same origin left behind.
+    if (process.env.NODE_ENV === "development") {
+      navigator.serviceWorker
+        .getRegistrations()
+        .then((registrations) => Promise.all(registrations.map((item) => item.unregister())))
+        .catch(() => undefined);
+      return;
+    }
+
     // Only a page that was already controlled can receive an *update*: the first install also
     // fires `controllerchange` when it claims this page, and reloading there would be a wasted
     // round trip on every first visit.

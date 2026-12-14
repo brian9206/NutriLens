@@ -557,6 +557,7 @@ const en = {
     enable: "Enable browser push",
     sendTest: "Send test",
     notConfigured: "Push is not configured for this deployment.",
+    noServiceWorker: "Push needs the app's service worker, which is disabled in development.",
     permissionDenied: "Browser notification permission was not granted.",
     subscriptionFailed: "Could not save the push subscription.",
     enabled: "Browser push is enabled.",

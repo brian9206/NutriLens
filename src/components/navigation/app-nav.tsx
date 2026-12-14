@@ -48,7 +48,7 @@ export function AppNav() {
         aria-current={active ? "page" : undefined}
         className={cn(
           "flex min-h-12 min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl px-2 text-[11px] font-bold lg:min-h-12 lg:flex-none lg:flex-row lg:justify-start lg:gap-3 lg:px-4 lg:text-sm",
-          active ? "text-amber-400" : "text-zinc-500 hover:text-zinc-300",
+          active ? "text-amber-400 lg:bg-zinc-900" : "text-zinc-500 hover:text-zinc-300",
         )}
       >
         <Icon className="size-5" aria-hidden />

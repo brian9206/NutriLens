@@ -1,6 +1,7 @@
 import { createServer, type IncomingHttpHeaders, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { GoogleGenAI } from "@google/genai";
+import OpenAI from "openai";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { createProxyFetch } from "@/lib/ai/proxy-fetch";
 
@@ -26,6 +27,15 @@ beforeAll(async () => {
     request.on("data", (chunk) => (body += chunk));
     request.on("end", () => {
       requests.push({ method: request.method ?? "", url: request.url ?? "", headers: request.headers, body });
+      if ((request.url ?? "").includes("/responses")) {
+        response.writeHead(200, { "content-type": "application/json" });
+        response.end(JSON.stringify({
+          output: [{ type: "message", content: [{ type: "output_text", text: "stub" }] }],
+          output_text: "stub",
+          status: "completed",
+        }));
+        return;
+      }
       if ((request.url ?? "").includes("alt=sse")) {
         response.writeHead(200, { "content-type": "text/event-stream" });
         response.end(`data: ${JSON.stringify({ candidates: [{ content: { parts: [{ text: "stub" }] }, finishReason: "STOP" }] })}\n\n`);
@@ -125,5 +135,38 @@ describe("gemini client proxy wiring", () => {
     expect(chunks.join("")).toBe("stub");
     expect(requests).toHaveLength(1);
     expect(requests[0].url).toContain("alt=sse");
+  });
+});
+
+describe("openai client proxy wiring", () => {
+  it("routes Responses API calls through the configured proxy", async () => {
+    const port = await closedPort();
+    const ai = new OpenAI({
+      apiKey: "test-key",
+      baseURL: `http://127.0.0.1:${port}/v1`,
+      maxRetries: 0,
+      fetch: createProxyFetch(proxyUrl),
+    });
+
+    const response = await ai.responses.create({
+      model: "gpt-6.1-terra",
+      input: "hello",
+      max_output_tokens: 32,
+      store: false,
+      text: { format: { type: "json_object" } },
+    });
+
+    expect(response.output_text).toBe("stub");
+    expect(requests).toHaveLength(1);
+    expect(requests[0].method).toBe("POST");
+    expect(requests[0].url).toBe(`http://127.0.0.1:${port}/v1/responses`);
+    expect(requests[0].headers.authorization).toBe("Bearer test-key");
+    expect(JSON.parse(requests[0].body)).toEqual(expect.objectContaining({
+      model: "gpt-6.1-terra",
+      input: "hello",
+      max_output_tokens: 32,
+      store: false,
+      text: { format: { type: "json_object" } },
+    }));
   });
 });

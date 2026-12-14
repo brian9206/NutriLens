@@ -1,22 +1,41 @@
 import "server-only";
 import { GoogleGenAI } from "@google/genai";
-import { env } from "@/lib/env";
+import OpenAI from "openai";
+import type { AiProvider } from "@/lib/ai/providers";
 import { createProxyFetch } from "@/lib/ai/proxy-fetch";
 
-let client: GoogleGenAI | null = null;
+const geminiClients = new WeakMap<AiProvider, GoogleGenAI>();
+const openaiClients = new WeakMap<AiProvider, OpenAI>();
 
 /**
- * Shared Gemini client, created once per server process so the underlying HTTP
- * connection pool (and the proxy tunnel, when configured) is reused across scans.
- * Set `GEMINI_PROXY_URL` to route all Gemini traffic through an HTTP proxy.
+ * Clients are shared per configured provider so their HTTP connection pools (and proxy
+ * tunnels, when configured) are reused across scans.
  */
-export function getGeminiClient() {
-  if (!env.GEMINI_API_KEY) throw new Error("AI_NOT_CONFIGURED");
-  if (!client) {
-    client = new GoogleGenAI({
-      apiKey: env.GEMINI_API_KEY,
-      httpOptions: env.GEMINI_PROXY_URL ? { fetch: createProxyFetch(env.GEMINI_PROXY_URL) } : undefined,
-    });
-  }
+export function getGeminiClient(provider: AiProvider) {
+  const cached = geminiClients.get(provider);
+  if (cached) return cached;
+  const client = new GoogleGenAI({
+    apiKey: provider.apiKey,
+    httpOptions: {
+      ...(provider.baseUrl ? { baseUrl: provider.baseUrl } : {}),
+      ...(provider.proxyUrl ? { fetch: createProxyFetch(provider.proxyUrl) } : {}),
+      // Provider failover owns retries: a failed provider must not delay the next attempt.
+      retryOptions: { attempts: 1 },
+    },
+  });
+  geminiClients.set(provider, client);
+  return client;
+}
+
+export function getOpenAIClient(provider: AiProvider) {
+  const cached = openaiClients.get(provider);
+  if (cached) return cached;
+  const client = new OpenAI({
+    apiKey: provider.apiKey,
+    baseURL: provider.baseUrl,
+    maxRetries: 0,
+    ...(provider.proxyUrl ? { fetch: createProxyFetch(provider.proxyUrl) } : {}),
+  });
+  openaiClients.set(provider, client);
   return client;
 }

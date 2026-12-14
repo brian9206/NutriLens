@@ -1,6 +1,6 @@
 # NutriLens
 
-A dark-only, mobile-first nutrition PWA rebuilt from the analyzed Flutter prototype. It uses Next.js App Router, TypeScript, Auth.js Google OAuth, Prisma/PostgreSQL, Gemini structured analysis, Open Food Facts, browser OCR, and barcode scanning.
+A dark-only, mobile-first nutrition PWA rebuilt from the analyzed Flutter prototype. It uses Next.js App Router, TypeScript, Auth.js Google OAuth, Prisma/PostgreSQL, OpenAI and Gemini structured analysis with randomized failover, Open Food Facts, browser OCR, and barcode scanning.
 
 ## What works
 
@@ -27,12 +27,44 @@ A dark-only, mobile-first nutrition PWA rebuilt from the analyzed Flutter protot
 3. Copy `.env.example` to `.env` and set values. The local `DATABASE_URL` must use port `5433`.
 4. Create a Google OAuth web client and add `http://localhost:3000/api/auth/callback/google` as a redirect URI. Set `AUTH_GOOGLE_ID` and `AUTH_GOOGLE_SECRET`.
 5. Set `AUTH_SECRET` to a fresh value from `openssl rand -base64 32`.
-6. Set `GEMINI_API_KEY`; image/text analysis is unavailable without it and fails safely. Set `GEMINI_PROXY_URL` (for example `http://127.0.0.1:8877`) to route Gemini requests through an HTTP proxy; leave it empty to connect directly. The proxy must be reachable from the Next.js server process, and credentials can be embedded as `http://user:pass@host:port`.
+6. Configure at least one AI provider using the `AI_PROVIDER_*` variables described in [AI providers](#ai-providers). Without a provider, image/text analysis fails safely.
 7. Optional: set the VAPID keys for browser push — see [Browser push (VAPID)](#browser-push-vapid). Without them the app runs normally and push reports itself as unconfigured.
 8. Run `npm run db:migrate && npm run db:seed`.
 9. Run `npm run dev` and open `http://localhost:3000`.
 
-Never use the Gemini key embedded in `references/app`; revoke it. Secrets belong only in server environment configuration.
+Never use an API key embedded in `references/app`; revoke it. Secrets belong only in server environment configuration.
+
+## AI providers
+
+Each scan builds a randomized provider order, tries the first provider, and fails over to the
+others when a request fails or its response is empty, truncated, malformed, or rejected by the
+nutrition schema. Every provider is attempted at most once per scan, and the model that actually
+answered is stored on the scan.
+
+```dotenv
+AI_PROVIDER_COUNT=2
+
+AI_PROVIDER_1_TYPE=openai
+AI_PROVIDER_1_BASE_URL=https://api.openai.com/v1
+AI_PROVIDER_1_API_KEY=sk-xxxx
+AI_PROVIDER_1_MODEL=gpt-6.1-terra
+
+AI_PROVIDER_2_TYPE=gemini
+AI_PROVIDER_2_API_KEY=sk-xxxx
+AI_PROVIDER_2_MODEL=gemini-3.5-flash-lite
+```
+
+Every slot from `1` through `AI_PROVIDER_COUNT` requires `TYPE`, `API_KEY`, and `MODEL`.
+`TYPE` is `openai` or `gemini`. `BASE_URL` is optional: OpenAI defaults to
+`https://api.openai.com/v1`, while Gemini uses its official endpoint. `PROXY_URL` is optional and
+routes only that provider through an HTTP(S) proxy, for example
+`AI_PROVIDER_1_PROXY_URL=http://127.0.0.1:8877`. Proxy credentials can be embedded as
+`http://user:pass@host:port`, and the proxy must be reachable from the Next.js server process.
+
+`AI_PROVIDER_COUNT=0` disables AI while leaving the rest of the app available. The old
+`GEMINI_API_KEY`, `GEMINI_MODEL`, and `GEMINI_PROXY_URL` variables are no longer read; migrate them
+to a numbered Gemini provider, using `AI_PROVIDER_n_PROXY_URL` for the proxy. An OpenAI-compatible
+custom endpoint must implement the Responses API.
 
 ## Browser push (VAPID)
 
@@ -186,7 +218,7 @@ key/placeholder parity between the two locales.
 - **The model never receives the 2048px display copy.** `prepareImageForModel`
   (`src/lib/ai/image.ts`) downscales to at most 1024px WebP before `generateContent`, which cuts
   the uploaded payload by roughly 70–80% on real photos (and the billed image tiles with it).
-  `analyzeWithGemini` also caps output tokens; prompt limits live in `buildScanPrompt`.
+  `analyzeWithAI` also caps output tokens; prompt limits live in `buildScanPrompt`.
 - **AI-generated content follows the account language.** `buildScanPrompt` takes a `language`
   argument and instructs the model to write `summary`, `healthInsight`, `tags`, and the
   `alternatives[]` copy in that locale. Barcode fallback copy, the weekly insight narrative, and

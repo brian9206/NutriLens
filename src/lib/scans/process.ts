@@ -1,7 +1,6 @@
 import "server-only";
 import { prisma } from "@/lib/db";
-import { env } from "@/lib/env";
-import { analyzeWithGemini } from "@/lib/ai/analyze";
+import { analyzeWithAI } from "@/lib/ai/analyze";
 import { PROMPT_VERSION } from "@/lib/ai/prompt";
 import { matchAllergens, allergenNote } from "@/lib/nutrition/calculations";
 import { parseNutritionLabel, LABEL_PARSER_VERSION } from "@/lib/nutrition/label-parser";
@@ -69,14 +68,16 @@ export async function processScan(scanId: string, attempt: number) {
           offAllergens: [], provenance: "LABEL_OCR" as const,
         };
       } else {
-        await prisma.scan.updateMany({ where: { id: scanId, attempt }, data: { stage: "ANALYZING", model: env.GEMINI_MODEL, promptVersion: PROMPT_VERSION } });
-        const aiResult = await analyzeWithGemini({
+        await prisma.scan.updateMany({ where: { id: scanId, attempt }, data: { stage: "ANALYZING", model: null, promptVersion: PROMPT_VERSION } });
+        const aiResult = await analyzeWithAI({
           media: scan.media, text: scan.textInput, ocrText: scan.correctedOcrText || scan.ocrText, barcode: scan.barcode,
           goal: scan.user.profile?.goal ?? "GENERAL_HEALTH", diet: scan.user.profile?.diet ?? "OMNIVORE",
           calorieTarget: scan.user.targets[0]?.calories, allergies: scan.user.allergies.map((a) => a.allergy.name),
           language: locale,
         });
-        result = { ...aiResult, offAllergens: [], provenance: "AI_ESTIMATE" as const };
+        // Record the provider that actually answered, not whichever model happened to be first.
+        await prisma.scan.updateMany({ where: { id: scanId, attempt }, data: { model: aiResult.provider.model } });
+        result = { ...aiResult.analysis, offAllergens: [], provenance: "AI_ESTIMATE" as const };
       }
     }
 

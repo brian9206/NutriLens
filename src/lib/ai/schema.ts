@@ -56,3 +56,10 @@ export const aiNutritionSchema = z.object({
 });
 
 export type AiNutrition = z.infer<typeof aiNutritionSchema>;
+
+/** Shared parsing for every provider so malformed output fails over in the same way. */
+export function parseAiNutritionResponse(text: string | null | undefined, truncated = false): AiNutrition {
+  if (truncated) throw new Error("AI_RESPONSE_TRUNCATED");
+  if (!text) throw new Error("EMPTY_AI_RESPONSE");
+  return aiNutritionSchema.parse(JSON.parse(text));
+}

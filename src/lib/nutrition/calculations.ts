@@ -87,3 +87,20 @@ export function matchAllergens(ingredients: string[], userAllergens: string[], o
     });
   }).map((allergen) => allergen.key);
 }
+
+/**
+ * The "please verify" note a matched allergen produces on the scan version. Exported so the share
+ * page can drop those notes — they describe the owner's allergies, not the food — with the same
+ * string `processScan` writes, instead of matching on wording.
+ */
+export const ALLERGEN_NOTE_PREFIX = "Allergen conflict: ";
+
+export function allergenNote(key: string) {
+  return `${ALLERGEN_NOTE_PREFIX}${key}`;
+}
+
+/** Review notes with the owner-specific allergen conflicts removed. */
+export function nonAllergenReviewNotes(notes: string[]) {
+  return notes.filter((note) => !note.startsWith(ALLERGEN_NOTE_PREFIX));
+}
+

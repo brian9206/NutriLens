@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { AlertTriangle, ArrowLeft, Info } from "lucide-react";
 import { Badge } from "@/components/ui/misc";
 import { NutriScore } from "@/components/ui/nutri-score";
@@ -6,31 +7,55 @@ import { formatDateTime, formatNumber } from "@/lib/utils";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { createTranslator } from "@/lib/i18n/t";
 import { mealLabel, provenanceLabel, sourceLabel } from "@/lib/i18n/labels";
+import { nonAllergenReviewNotes } from "@/lib/nutrition/calculations";
 import type { Locale } from "@/lib/i18n/config";
 import type { DiaryEntryDto } from "@/lib/diary/types";
 import type { ScanDto } from "@/lib/scans/dto";
-import { NutritionEditForm } from "./nutrition-edit-form";
-import { EntryActions } from "./entry-actions";
 
 /**
- * One page for one food: the diary entry you can edit, plus the scan analysis it came from.
- * There is no separate scan screen and no review/approve step.
+ * One page for one food: the diary entry, plus the scan analysis it came from.
+ *
+ * The owner's page and the public share page render this same view. Everything that needs a
+ * session — the edit form, the bookmark/share/delete actions, the back arrow, the owner's allergen
+ * matches — arrives through props, so the public copy cannot leak them and the two pages cannot
+ * drift apart.
  */
-export async function EntryDetail({
+export async function EntryDetailView({
   entry,
   scan,
   timezone,
   locale,
+  backHref = null,
+  mediaSrc,
+  showAllergens = true,
+  banner,
+  note,
+  editor,
+  actions,
+  footnote,
 }: {
   entry: DiaryEntryDto;
   scan: ScanDto | null;
   timezone: string;
   locale: Locale;
+  /** Where the back arrow goes; `null` hides it (a share link has nowhere to go back to). */
+  backHref?: string | null;
+  /** Photo URL. Omitted → the owner's session-gated media route; `null` → no photo. */
+  mediaSrc?: string | null;
+  /** Allergen matches are computed against the owner's list, so the share page turns this off. */
+  showAllergens?: boolean;
+  banner?: ReactNode;
+  /** Small print under the numbers ("these numbers count toward your day"). */
+  note?: string;
+  editor?: ReactNode;
+  actions?: ReactNode;
+  footnote?: ReactNode;
 }) {
   const dict = await getDictionary(locale);
   const t = createTranslator(locale, dict);
   const d = dict.diary;
   const food = scan?.current ?? null;
+  const photo = mediaSrc === undefined ? (entry.mediaId ? `/api/media/${entry.mediaId}` : null) : mediaSrc;
   const amount =
     entry.servingQuantity !== null
       ? t("diary.servingCount", { count: entry.servingQuantity })
@@ -47,10 +72,11 @@ export async function EntryDetail({
   ];
   return (
     <div className="page-shell pt-0 lg:pt-8">
+      {banner && <div className="mb-3">{banner}</div>}
       <div className="relative -mx-5 mb-5 h-56 overflow-hidden bg-gradient-to-br from-amber-500/20 to-zinc-900 sm:-mx-6 md:mx-0 md:h-72 md:rounded-2xl lg:h-80 xl:h-96">
-        {entry.mediaId ? (
+        {photo ? (
           <img
-            src={`/api/media/${entry.mediaId}`}
+            src={photo}
             alt={entry.foodName}
             className="size-full object-cover"
           />
@@ -58,13 +84,15 @@ export async function EntryDetail({
           <div className="grid size-full place-items-center text-5xl">🥗</div>
         )}
         <div className="absolute inset-0 bg-gradient-to-t from-zinc-950 via-transparent to-zinc-950/30" />
-        <Link
-          href="/diary"
-          aria-label={d.backToDiary}
-          className="absolute left-4 top-4 grid size-11 place-items-center rounded-full bg-zinc-950/75 text-zinc-200 backdrop-blur"
-        >
-          <ArrowLeft className="size-5" />
-        </Link>
+        {backHref && (
+          <Link
+            href={backHref}
+            aria-label={d.backToDiary}
+            className="absolute left-4 top-4 grid size-11 place-items-center rounded-full bg-zinc-950/75 text-zinc-200 backdrop-blur"
+          >
+            <ArrowLeft className="size-5" />
+          </Link>
+        )}
         <div className="absolute inset-x-5 bottom-4 flex items-end justify-between gap-2">
           <div>
             <Badge className="bg-amber-500/10 text-amber-300">
@@ -77,7 +105,6 @@ export async function EntryDetail({
           {food?.rating && <NutriScore rating={food.rating} />}
         </div>
       </div>
-
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h1 className="font-display text-3xl font-extrabold tracking-tight md:text-4xl">
@@ -150,16 +177,14 @@ export async function EntryDetail({
             {dict.scanDetail.ratingDisclaimer}
           </p>
         )}
-        <p className="mt-3 text-[10px] leading-4 text-zinc-500">
-          {d.editCountsNote}
-        </p>
+        {note && (
+          <p className="mt-3 text-[10px] leading-4 text-zinc-500">{note}</p>
+        )}
       </section>
 
-      <div className="mt-4">
-        <NutritionEditForm entry={entry} />
-      </div>
+      {editor && <div className="mt-4">{editor}</div>}
 
-      {scan?.narrative?.allergenConflicts.length ? (
+      {showAllergens && scan?.narrative?.allergenConflicts.length ? (
         <div
           role="alert"
           className="mt-4 rounded-xl border border-red-500/20 bg-red-500/10 p-3"
@@ -174,17 +199,26 @@ export async function EntryDetail({
             })}
           </p>
         </div>
-      ) : scan?.narrative?.allergenStatus === "UNKNOWN" ? (
+      ) : showAllergens && scan?.narrative?.allergenStatus === "UNKNOWN" ? (
         <div className="mt-4 rounded-xl bg-amber-500/10 p-3 text-xs text-amber-300">
           {dict.scanDetail.allergenUnknown}
         </div>
       ) : null}
+      {food && (
+        <ScanAnalysis
+          scan={scan!}
+          food={food}
+          locale={locale}
+          showAllergens={showAllergens}
+        />
+      )}
+      {actions}
+      {footnote && (
+        <p className="mt-5 text-center text-[10px] leading-4 text-zinc-600">
+          {footnote}
+        </p>
+      )}
 
-      {food && <ScanAnalysis scan={scan!} food={food} locale={locale} />}
-      <EntryActions entry={entry} />
-      <p className="mt-5 text-center text-[10px] leading-4 text-zinc-600">
-        {dict.scanDetail.aiInsightDisclaimer}
-      </p>
     </div>
   );
 }
@@ -197,14 +231,19 @@ async function ScanAnalysis({
   scan,
   food,
   locale,
+  showAllergens,
 }: {
   scan: ScanDto;
   food: NonNullable<ScanDto["current"]>;
   locale: Locale;
+  showAllergens: boolean;
 }) {
   const dict = await getDictionary(locale);
   const t = createTranslator(locale, dict);
   const d = dict.scanDetail;
+  const reviewNotes = showAllergens
+    ? food.fieldsNeedingReview
+    : nonAllergenReviewNotes(food.fieldsNeedingReview);
   return (
     <details
       open
@@ -262,6 +301,7 @@ async function ScanAnalysis({
           />
         </div>
       </div>
+
 
       {food.micronutrients.length > 0 && (
         <section className="mt-4">
@@ -340,20 +380,23 @@ async function ScanAnalysis({
                   <Metric label="C" value={alt.carbsGrams} locale={locale} />
                   <Metric label="F" value={alt.fatsGrams} locale={locale} />
                 </div>
-                <p
-                  className={`mt-2 text-[10px] ${alt.allergens?.length ? "text-red-300" : "text-zinc-500"}`}
-                >
-                  {alt.allergens?.length
-                    ? t("scanDetail.allergenConflictPrefix", {
-                        list: alt.allergens.join(", "),
-                      })
-                    : d.ingredientSafetyOk}
-                </p>
+                {showAllergens && (
+                  <p
+                    className={`mt-2 text-[10px] ${alt.allergens?.length ? "text-red-300" : "text-zinc-500"}`}
+                  >
+                    {alt.allergens?.length
+                      ? t("scanDetail.allergenConflictPrefix", {
+                          list: alt.allergens.join(", "),
+                        })
+                      : d.ingredientSafetyOk}
+                  </p>
+                )}
               </div>
             ))}
           </div>
         </details>
       ) : null}
+
 
       {scan.narrative && (
         <section className="mt-4 rounded-xl bg-zinc-800 p-4">
@@ -366,18 +409,18 @@ async function ScanAnalysis({
         </section>
       )}
 
-      {food.fieldsNeedingReview.length > 0 && (
+      {reviewNotes.length > 0 && (
         <section className="mt-4">
           <h3 className="font-display text-base font-bold">
             {dict.diary.verifyTitle}
           </h3>
           <ul className="mt-2 space-y-1">
-            {food.fieldsNeedingReview.map((note) => (
+            {reviewNotes.map((reviewNote) => (
               <li
-                key={note}
+                key={reviewNote}
                 className="rounded-lg bg-amber-500/10 px-2.5 py-2 text-[11px] leading-4 text-amber-300"
               >
-                {note}
+                {reviewNote}
               </li>
             ))}
           </ul>
@@ -405,3 +448,4 @@ async function Metric({
     </div>
   );
 }
+

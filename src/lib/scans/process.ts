@@ -3,7 +3,7 @@ import { prisma } from "@/lib/db";
 import { env } from "@/lib/env";
 import { analyzeWithGemini } from "@/lib/ai/analyze";
 import { PROMPT_VERSION } from "@/lib/ai/prompt";
-import { matchAllergens } from "@/lib/nutrition/calculations";
+import { matchAllergens, allergenNote } from "@/lib/nutrition/calculations";
 import { parseNutritionLabel, LABEL_PARSER_VERSION } from "@/lib/nutrition/label-parser";
 import { buildAutoLogData, diaryMutationIdForScan } from "@/lib/diary/auto-log";
 import type { AiNutrition } from "@/lib/ai/schema";
@@ -103,7 +103,7 @@ export async function processScan(scanId: string, attempt: number) {
           calories: decimal(result.calories), proteinGrams: decimal(result.proteinGrams), carbsGrams: decimal(result.carbsGrams),
           fatsGrams: decimal(result.fatsGrams), fiberGrams: decimal(result.fiberGrams), sugarGrams: decimal(result.sugarGrams),
           sodiumMg: decimal(result.sodiumMg), rating: result.rating, isProcessed: result.isProcessed, provenance: result.provenance,
-          confidence: result.confidence ?? null, fieldsNeedingReview: [...missing, ...allergens.map((a) => `Allergen conflict: ${a}`)],
+          confidence: result.confidence ?? null, fieldsNeedingReview: [...missing, ...allergens.map(allergenNote)],
           micronutrients: result.micronutrients,
         },
       });

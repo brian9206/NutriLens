@@ -216,8 +216,9 @@ key/placeholder parity between the two locales.
 - **The shared photo is authorized by the token, not a session.** `GET /api/shared/[token]/media`
   checks that the link is still live and that the picture belongs to the scan it pinned, because
   `/api/media/[mediaId]` requires the owner session.
-- Share links expose one food's snapshot — nutrition, photo, and AI analysis — without profile,
-  diary, or chat data.
+- Share links expose one food's record — nutrition, photo, AI analysis, and who shared it (display
+  name and avatar, read from `User.name`/`User.image`) — without the rest of the profile, diary, or
+  chat data. Nothing else from the owner's account is readable through the token.
 - Offline support is read-only. `public/sw.js` precaches the offline page (plus the hashed build
   chunks it needs) and never caches documents or authenticated API responses, so nothing
   user-specific survives a sign-out.

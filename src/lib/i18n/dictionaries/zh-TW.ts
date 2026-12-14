@@ -378,7 +378,7 @@ const zhTW = {
     share: "分享",
     deleteScan: "刪除掃描",
     deleteConfirm: "要刪除這筆掃描嗎？既有的日記快照會保留。",
-    shareCopied: "已複製 7 天有效的分享連結。連結不含個人檔案或日記資料。",
+    shareCopied: "已複製 7 天有效的分享連結。連結會顯示這道食物、你的名稱與大頭貼，不含日記的其他資料。",
     shareFailed: "無法建立分享連結。",
     couldNotDelete: "無法刪除此掃描。",
     cannotRetry: "此掃描無法重試。",
@@ -614,8 +614,9 @@ const zhTW = {
   },
   shared: {
     badge: "分享的營養記錄",
+    ownerFallback: "NutriLens 使用者",
     disclaimer:
-      "掃描於 {date}。此連結顯示單一食物的營養、照片與 AI 解讀，內容為估算且可能不完整。連結不含個人檔案或其他日記資料。",
+      "掃描於 {date}。此連結顯示分享者，以及單一食物的營養、照片與 AI 解讀，內容為估算且可能不完整。連結不含分享者個人檔案或日記的其他資料。",
   },
   accountActions: {
     tracking: "追蹤",

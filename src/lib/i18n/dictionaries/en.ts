@@ -388,7 +388,7 @@ const en = {
     deleteScan: "Delete scan",
     deleteConfirm: "Delete this scan? Existing diary snapshots will remain.",
     shareCopied:
-      "7-day share link copied. It contains no profile or diary data.",
+      "7-day share link copied. It shows this food, your name, and your avatar — nothing else from your diary.",
     shareFailed: "Could not create a share link.",
     couldNotDelete: "Could not delete this scan.",
     cannotRetry: "This scan cannot be retried.",
@@ -628,9 +628,10 @@ const en = {
     testBody: "Push notifications are working.",
   },
   shared: {
-    badge: "Shared nutrition snapshot",
+    badge: "Shared nutrition record",
+    ownerFallback: "NutriLens user",
     disclaimer:
-      "Scanned {date}. This link shows one food's nutrition, photo, and AI analysis — estimates that may be incomplete. It contains no profile or other diary data.",
+      "Scanned {date}. This link shows who shared it, plus one food's nutrition, photo, and AI analysis — estimates that may be incomplete. It contains nothing else from the sharer's profile or diary.",
   },
   accountActions: {
     tracking: "Tracking",

@@ -25,6 +25,9 @@ export default async function SharedScanPage({ params }: { params: Promise<{ tok
   const tokenHash = crypto.createHash("sha256").update(token).digest("hex");
   const share = await prisma.sharedLink.findFirst({ where: { tokenHash, revokedAt: null, expiresAt: { gt: new Date() } } });
   if (!share) notFound();
+  // The link names who shared it, so the visitor knows whose record they are reading.
+  const sharer = await prisma.user.findUnique({ where: { id: share.userId }, select: { name: true, image: true } });
+  if (!sharer) notFound();
   // The link pins a version, so a later retry of the scan cannot change what it shows.
   const scan = await getScanForUser(share.scanId, share.userId, share.version);
   const version = scan?.versions[0];
@@ -60,6 +63,7 @@ export default async function SharedScanPage({ params }: { params: Promise<{ tok
       locale={locale}
       mediaSrc={scan.mediaId ? `/api/shared/${encodeURIComponent(token)}/media` : null}
       showAllergens={false}
+      owner={{ name: sharer.name ?? t("shared.ownerFallback"), image: sharer.image }}
       banner={
         <p className="text-xs font-bold uppercase tracking-[0.2em] text-amber-400">{dict.shared.badge}</p>
       }

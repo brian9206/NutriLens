@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { AlertTriangle, ArrowLeft, Info } from "lucide-react";
+import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/misc";
 import { NutriScore } from "@/components/ui/nutri-score";
 import { formatDateTime, formatNumber } from "@/lib/utils";
@@ -29,6 +30,7 @@ export async function EntryDetailView({
   mediaSrc,
   showAllergens = true,
   banner,
+  owner,
   note,
   editor,
   actions,
@@ -44,8 +46,10 @@ export async function EntryDetailView({
   mediaSrc?: string | null;
   /** Allergen matches are computed against the owner's list, so the share page turns this off. */
   showAllergens?: boolean;
-  /** Rendered over the photo, opposite the back arrow (the share page marks the link this way). */
+  /** Pill over the photo, on the left; the share page names the page with it. */
   banner?: ReactNode;
+  /** Who shared the food, shown at the top right of the photo. Only the share page sets it. */
+  owner?: { name: string; image: string | null };
   /** Small print under the numbers ("these numbers count toward your day"). */
   note?: string;
   editor?: ReactNode;
@@ -93,11 +97,21 @@ export async function EntryDetailView({
             <ArrowLeft className="size-5" />
           </Link>
         )}
-        {banner && (
+        {(banner || owner) && (
           <div
-            className={`absolute top-4 rounded-full bg-zinc-950/75 px-3 py-1.5 backdrop-blur ${backHref ? "right-4" : "left-4"}`}
+            className={`absolute top-4 flex items-start justify-end gap-2 ${backHref ? "left-20 right-4" : "inset-x-4"}`}
           >
-            {banner}
+            {banner && (
+              <div className="mr-auto rounded-full bg-zinc-950/75 px-3 py-1.5 backdrop-blur">
+                {banner}
+              </div>
+            )}
+            {owner && (
+              <div className="flex min-w-0 items-center gap-2 rounded-full bg-zinc-950/75 py-1 pl-1 pr-3 backdrop-blur">
+                <Avatar name={owner.name} src={owner.image} className="size-7 text-[10px]" />
+                <span className="truncate text-xs font-semibold text-zinc-200">{owner.name}</span>
+              </div>
+            )}
           </div>
         )}
         <div className="absolute inset-x-5 bottom-4 flex items-end justify-between gap-2">

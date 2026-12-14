@@ -214,6 +214,9 @@ model UserAllergy {
 
 model Preference {
   userId             String   @id
+  // Hides every water surface (targets, hydration tiles, water diary entries) when false.
+  // Existing HydrationEntry rows are kept and reappear when the user turns it back on.
+  waterTracking      Boolean  @default(true)
   hydrationReminders Boolean  @default(false)
   reminderTimes      String[] @default([])
   weeklySummary      Boolean  @default(false)

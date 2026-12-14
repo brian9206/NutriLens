@@ -13,6 +13,10 @@ export async function generateMetadata(): Promise<Metadata> {
   const locale = await resolveLocale();
   const t = createTranslator(locale, await getRequestDictionary());
   return {
+    // Share links advertise an absolute image URL to IM crawlers, which cannot resolve a relative
+    // one. `NEXT_PUBLIC_APP_URL` is the public origin; `AUTH_URL` is the same origin for deployments
+    // that only configure the auth variable.
+    metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || process.env.AUTH_URL || "http://localhost:3000"),
     applicationName: "NutriLens",
     title: { default: t("meta.title"), template: "%s · NutriLens" },
     description: t("meta.description"),

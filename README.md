@@ -216,6 +216,13 @@ key/placeholder parity between the two locales.
 - **The shared photo is authorized by the token, not a session.** `GET /api/shared/[token]/media`
   checks that the link is still live and that the picture belongs to the scan it pinned, because
   `/api/media/[mediaId]` requires the owner session.
+- **Share links advertise themselves to IM crawlers.** `generateMetadata` on `/shared/[token]` uses
+  the food name as the title, the stored AI `summary` as the description (falling back to
+  food + calories when the scan has none), and `og:image` → the media route with `?og=1`, which
+  re-encodes the photo as a 1200×630 JPEG because several IM crawlers (WeChat, Line) do not render
+  WebP. `metadataBase` comes from `NEXT_PUBLIC_APP_URL` (falling back to `AUTH_URL`); a crawler
+  cannot resolve a relative image URL. The link stays `noindex`, and a revoked or expired token
+  returns metadata that names neither the food nor an image.
 - Share links expose one food's record — nutrition, photo, AI analysis, and who shared it (display
   name and avatar, read from `User.name`/`User.image`) — without the rest of the profile, diary, or
   chat data. Nothing else from the owner's account is readable through the token.

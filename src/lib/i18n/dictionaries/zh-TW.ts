@@ -615,6 +615,7 @@ const zhTW = {
   shared: {
     badge: "分享的營養記錄",
     ownerFallback: "NutriLens 使用者",
+    metaFallback: "{food} · {amount}。來自 NutriLens 的分享。",
     disclaimer:
       "掃描於 {date}。此連結顯示分享者，以及單一食物的營養、照片與 AI 解讀，內容為估算且可能不完整。連結不含分享者個人檔案或日記的其他資料。",
   },

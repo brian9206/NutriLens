@@ -50,7 +50,7 @@ export function NutriScoreBadge({
   return (
     <span
       className={cn(
-        "inline-flex shrink-0 items-center justify-center rounded-md px-1.5 py-0.5 text-xs font-extrabold leading-none",
+        "inline-flex shrink-0 items-center justify-center rounded-sm px-2 py-1 text-sm font-extrabold leading-none",
         className,
       )}
       style={{ backgroundColor: band.color, color: band.ink }}

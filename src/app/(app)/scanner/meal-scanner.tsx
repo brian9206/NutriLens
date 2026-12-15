@@ -457,59 +457,72 @@ export function MealScanner({
                     </div>
                     {item.phase === "completed" && result && (
                       <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                        {result.rating && <NutriScoreBadge rating={result.rating} />}
-                        <Badge>{formatNumber(result.calories, 0, locale)} {t("common.kcal")}</Badge>
                         <Badge>P {formatNumber(result.proteinGrams, 1, locale)}{t("common.grams")}</Badge>
                         <Badge>C {formatNumber(result.carbsGrams, 1, locale)}{t("common.grams")}</Badge>
                         <Badge>F {formatNumber(result.fatsGrams, 1, locale)}{t("common.grams")}</Badge>
                       </div>
                     )}
                   </div>
-                  <div className="flex shrink-0 items-center gap-1">
-                    {item.phase === "completed" && viewHref && (
-                      <Link
-                        href={viewHref}
-                        className="inline-flex h-8 items-center gap-1 rounded-md border border-hairline bg-raised px-2.5 text-xs font-semibold text-ink hover:border-accent/40"
-                      >
-                        <Eye className="size-3.5" aria-hidden />
-                        {t("scanner.viewResult")}
-                      </Link>
+                  <div className="flex shrink-0 items-center gap-3">
+                    {item.phase === "completed" && result && (
+                      <div className="flex items-center gap-2">
+                        {result.rating && <NutriScoreBadge rating={result.rating} />}
+                        <div className="text-right">
+                          <p className="text-sm font-semibold tabular-nums text-accent">
+                            {formatNumber(result.calories, 0, locale)}
+                          </p>
+                          <p className="text-[12px] uppercase tracking-wider text-faint">
+                            {t("common.kcal")}
+                          </p>
+                        </div>
+                      </div>
                     )}
-                    {item.phase === "failed" && (
-                      <button
-                        type="button"
-                        onClick={() => void retryItem(item)}
-                        disabled={isDeleting}
-                        aria-label={t("scanner.retryScan")}
-                        title={t("scanner.retryScan")}
-                        className="grid size-8 place-items-center rounded-md text-faint transition-colors hover:bg-raised hover:text-accent disabled:opacity-40"
-                      >
-                        <RefreshCw className="size-3.5" />
-                      </button>
-                    )}
-                    {item.phase === "pending" ? (
-                      <button
-                        type="button"
-                        onClick={() => void removeItem(item)}
-                        disabled={isDeleting}
-                        aria-label={t("scanner.removePhoto")}
-                        title={t("scanner.removePhoto")}
-                        className="grid size-8 place-items-center rounded-md text-faint transition-colors hover:bg-raised hover:text-red-300 disabled:opacity-40"
-                      >
-                        {isDeleting ? <Loader2 className="size-3.5 animate-spin" /> : <X className="size-3.5" />}
-                      </button>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={() => void removeItem(item)}
-                        disabled={isDeleting}
-                        aria-label={t("scanner.deleteScan")}
-                        title={t("scanner.deleteScan")}
-                        className="grid size-8 place-items-center rounded-md text-faint transition-colors hover:bg-raised hover:text-red-300 disabled:opacity-40"
-                      >
-                        {isDeleting ? <Loader2 className="size-3.5 animate-spin" /> : <Trash2 className="size-3.5" />}
-                      </button>
-                    )}
+                    <div className="flex shrink-0 items-center gap-1">
+                      {item.phase === "completed" && viewHref && (
+                        <Link
+                          href={viewHref}
+                          className="inline-flex h-8 items-center gap-1 rounded-md border border-hairline bg-raised px-2.5 text-xs font-semibold text-ink hover:border-accent/40"
+                        >
+                          <Eye className="size-3.5" aria-hidden />
+                          {t("scanner.viewResult")}
+                        </Link>
+                      )}
+                      {item.phase === "failed" && (
+                        <button
+                          type="button"
+                          onClick={() => void retryItem(item)}
+                          disabled={isDeleting}
+                          aria-label={t("scanner.retryScan")}
+                          title={t("scanner.retryScan")}
+                          className="grid size-8 place-items-center rounded-md text-faint transition-colors hover:bg-raised hover:text-accent disabled:opacity-40"
+                        >
+                          <RefreshCw className="size-3.5" />
+                        </button>
+                      )}
+                      {item.phase === "pending" ? (
+                        <button
+                          type="button"
+                          onClick={() => void removeItem(item)}
+                          disabled={isDeleting}
+                          aria-label={t("scanner.removePhoto")}
+                          title={t("scanner.removePhoto")}
+                          className="grid size-8 place-items-center rounded-md text-faint transition-colors hover:bg-raised hover:text-red-300 disabled:opacity-40"
+                        >
+                          {isDeleting ? <Loader2 className="size-3.5 animate-spin" /> : <X className="size-3.5" />}
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => void removeItem(item)}
+                          disabled={isDeleting}
+                          aria-label={t("scanner.deleteScan")}
+                          title={t("scanner.deleteScan")}
+                          className="grid size-8 place-items-center rounded-md text-faint transition-colors hover:bg-raised hover:text-red-300 disabled:opacity-40"
+                        >
+                          {isDeleting ? <Loader2 className="size-3.5 animate-spin" /> : <Trash2 className="size-3.5" />}
+                        </button>
+                      )}
+                    </div>
                   </div>
                 </li>
               );

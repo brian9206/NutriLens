@@ -37,3 +37,29 @@ export type AttentionScanDto = {
   scannedAt: string;
   failureCode: string | null;
 };
+
+export type WaterEntryDto = {
+  id: string;
+  amountMl: number;
+  consumedAt: string;
+};
+
+export type DiaryTotals = {
+  calories: number | null;
+  proteinGrams: number | null;
+  carbsGrams: number | null;
+  fatsGrams: number | null;
+  fiberGrams: number | null;
+  sugarGrams: number | null;
+  sodiumMg: number | null;
+};
+
+export type DiaryTarget = {
+  id: string;
+  effectiveDate: string;
+  calories: number;
+  proteinGrams: number;
+  carbsGrams: number;
+  fatsGrams: number;
+  hydrationMl: number;
+} | null;

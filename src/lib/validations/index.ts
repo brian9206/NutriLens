@@ -64,6 +64,10 @@ export const scanCreateSchema = z.object({
   }
 });
 
+export const scanClarifySchema = z.object({
+  clarification: z.string().trim().min(2).max(500),
+});
+
 export const foodLogCreateSchema = z.object({
   clientMutationId: mutationId,
   consumedAt: z.string().datetime(),

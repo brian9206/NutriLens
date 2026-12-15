@@ -18,3 +18,11 @@ export function canRetryScan(status: string): boolean {
 export function canCancelScan(status: string): boolean {
   return status === "PROCESSING";
 }
+
+/**
+ * Clarifying re-runs the model, so it only applies to a completed result the model itself
+ * produced. Barcode and label-parser results would lose their printed/database values.
+ */
+export function canClarifyScan(status: string, provenance?: string | null): boolean {
+  return status === "COMPLETED" && provenance === "AI_ESTIMATE";
+}

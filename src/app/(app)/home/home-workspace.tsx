@@ -334,7 +334,7 @@ export function HomeWorkspace({
             />
           </div>
 
-          <aside className="order-1 bg-panel md:order-2 md:sticky md:top-12 md:max-h-[calc(100dvh-3rem)] md:self-start md:overflow-y-auto">
+          <aside className="order-1 bg-panel md:order-2 lg:sticky lg:top-12 lg:max-h-[calc(100dvh-3rem)] lg:self-start lg:overflow-y-auto">
             <section className="border-b border-hairline px-5 py-4">
               <div className="flex items-baseline justify-between gap-3">
                 <h2 className="font-display text-lg font-bold tracking-tight text-ink">

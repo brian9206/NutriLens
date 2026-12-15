@@ -47,22 +47,22 @@ export default async function DiaryPage({ searchParams }: { searchParams: Promis
       </div>
     </div>
     <div className="mt-5 flex items-center justify-between rounded-lg border border-hairline bg-panel p-1"><Link href={`/diary?date=${previous.toISOString().slice(0, 10)}`} className="min-h-10 rounded-md px-3 py-2.5 text-[12px] uppercase tracking-wider text-subtle hover:text-ink">{d.previous}</Link><span className="text-sm font-semibold tabular-nums text-ink">{date}</span><Link href={`/diary?date=${next.toISOString().slice(0, 10)}`} className="min-h-10 rounded-md px-3 py-2.5 text-[12px] uppercase tracking-wider text-subtle hover:text-ink">{d.next}</Link></div>
-    <div className={`mt-4 grid gap-3 ${showWater ? "grid-cols-5" : "grid-cols-4"}`}>
-      <div className="min-w-0 rounded-lg border border-hairline bg-panel p-2.5 sm:p-4">
+    <div className={`mt-4 grid grid-cols-6 gap-3 ${showWater ? "sm:grid-cols-5" : "sm:grid-cols-4"}`}>
+      <div className={`min-w-0 rounded-lg border border-hairline bg-panel p-2.5 sm:col-span-1 sm:p-4 ${showWater ? "col-span-3" : "col-span-6"}`}>
         <p className="text-[12px] uppercase tracking-[0.16em] text-faint">{d.calories}</p>
         <p className="mt-1 truncate text-lg font-semibold tabular-nums text-ink sm:text-2xl">{formatNumber(dashboard.totals.calories, 0, locale)}</p>
         <p className="mt-0.5 text-[12px] tabular-nums text-faint">{t("diary.ofTarget", { amount: formatNumber(dashboard.target?.calories, 0, locale) })}</p>
         <Progress className="mt-2 h-1" value={caloriePercent} />
       </div>
-      {showWater && <div className="min-w-0 rounded-lg border border-hairline bg-panel p-2.5 sm:p-4">
+      {showWater && <div className="col-span-3 min-w-0 rounded-lg border border-hairline bg-panel p-2.5 sm:col-span-1 sm:p-4">
         <p className="text-[12px] uppercase tracking-[0.16em] text-faint">{d.hydration}</p>
-        <p className="mt-1 text-2xl font-semibold tabular-nums text-recovery">{(dashboard.hydrationMl / 1000).toFixed(2)} {dict.common.liters}</p>
+        <p className="mt-1 truncate text-lg font-semibold tabular-nums text-recovery sm:text-2xl">{(dashboard.hydrationMl / 1000).toFixed(2)} {dict.common.liters}</p>
         <p className="mt-0.5 text-[12px] tabular-nums text-faint">{t("diary.ofWater", { amount: hydrationTarget ? (hydrationTarget / 1000).toFixed(2) : "—" })}</p>
         <Progress className="mt-2 h-1" value={hydrationPercent} indicatorClassName="bg-recovery" />
       </div>}
       {macros.map((macro) => {
         const percent = macro.value !== null && macro.target ? (macro.value / macro.target) * 100 : 0;
-        return <div key={macro.label} className="min-w-0 rounded-lg border border-hairline bg-panel p-2.5 sm:p-4">
+        return <div key={macro.label} className="col-span-2 min-w-0 rounded-lg border border-hairline bg-panel p-2.5 sm:col-span-1 sm:p-4">
           <p className="text-[12px] uppercase tracking-[0.16em] text-faint">{macro.label}</p>
           <p className="mt-1 truncate text-lg font-semibold tabular-nums text-ink sm:text-2xl">{formatNumber(macro.value, 1, locale)}{dict.common.grams}</p>
           <p className="mt-0.5 text-[12px] tabular-nums text-faint">/ {macro.target !== null ? `${formatNumber(macro.target, 0, locale)}${dict.common.grams}` : "—"}</p>

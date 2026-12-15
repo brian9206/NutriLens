@@ -134,20 +134,22 @@ export function AppNav({
           </button>
         </div>
         {leftItems.map(renderLink)}
-        <div className="relative flex-1 scale-125 -translate-y-1/4 md:relative md:flex-none md:scale-100 md:translate-y-0 md:p-1">
+        <div className="relative flex-1 scale-125 -translate-y-1/4 md:relative md:flex-none md:scale-100 md:translate-y-0">
           <Link
             href={scanHref}
             aria-current={scanActive ? "page" : undefined}
             className={cn(
-              "absolute left-1/2 top-1/2 z-10 flex size-16 -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center gap-0.5 rounded-full border-4 border-canvas bg-accent text-canvas transition hover:bg-amber-300 active:scale-95 md:relative md:left-auto md:top-auto md:size-auto md:min-h-10 md:w-full md:translate-x-0 md:translate-y-0 md:flex-row md:gap-3 md:rounded-md md:border md:border-accent md:px-3 md:shadow-none",
+              "absolute left-1/2 top-1/2 z-10 flex size-16 -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center gap-0.5 rounded-full border-4 border-canvas bg-accent text-canvas transition hover:bg-amber-300 active:scale-95 md:relative md:left-auto md:top-auto md:z-auto md:size-auto md:min-h-10 md:w-full md:translate-x-0 md:translate-y-0 md:flex-row md:gap-3 md:rounded-md md:border-0 md:bg-transparent md:text-faint md:hover:bg-transparent md:hover:text-subtle md:active:scale-100 md:shadow-none",
               rowJustify,
-              scanActive && "bg-amber-300 md:ring-2 md:ring-accent/40",
+              horizontalPadding,
+              scanActive &&
+                "bg-amber-300 md:bg-raised md:text-accent md:hover:bg-raised md:hover:text-accent md:before:absolute md:before:bottom-2 md:before:left-0 md:before:top-2 md:before:w-px md:before:bg-accent",
             )}
           >
             <ScanLine className="size-6 md:size-4" aria-hidden />
             <span
               className={cn(
-                "text-[12px] font-semibold leading-none md:text-[12px] md:uppercase md:tracking-wider",
+                "text-[12px] font-semibold leading-none md:text-[12px] md:font-normal md:uppercase md:leading-normal md:tracking-wider",
                 sidebarLabel,
               )}
             >

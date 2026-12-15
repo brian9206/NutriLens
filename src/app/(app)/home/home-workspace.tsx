@@ -17,7 +17,7 @@ import {
 import { Avatar } from "@/components/ui/avatar";
 import { Progress } from "@/components/ui/misc";
 import { useLocale, useT } from "@/lib/i18n/provider";
-import { cn, formatDate, formatNumber } from "@/lib/utils";
+import { cn, formatDate, formatNumber, localDateFor } from "@/lib/utils";
 import type { DiaryEntryDto, DiaryTarget, DiaryTotals, WaterEntryDto } from "@/lib/diary/types";
 import { LogEntryDrawer, type LoggedResponse } from "./log-entry-drawer";
 import { RhythmLedger } from "./rhythm-ledger";
@@ -50,6 +50,8 @@ export function HomeWorkspace({
   showWater,
   initialLogs,
   initialWater,
+  initialPastLogs,
+  initialPastWater,
   target,
   insightNarrative,
   initialHour,
@@ -61,6 +63,8 @@ export function HomeWorkspace({
   showWater: boolean;
   initialLogs: DiaryEntryDto[];
   initialWater: WaterEntryDto[];
+  initialPastLogs: DiaryEntryDto[];
+  initialPastWater: WaterEntryDto[];
   target: DiaryTarget;
   insightNarrative: string;
   initialHour: number;
@@ -70,6 +74,8 @@ export function HomeWorkspace({
   const router = useRouter();
   const [logs, setLogs] = useState(initialLogs);
   const [water, setWater] = useState(initialWater);
+  const [pastLogs, setPastLogs] = useState(initialPastLogs);
+  const [pastWater, setPastWater] = useState(initialPastWater);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [busyKey, setBusyKey] = useState("");
   const [message, setMessage] = useState("");
@@ -101,11 +107,28 @@ export function HomeWorkspace({
 
   function handleLogged(entry: LoggedResponse) {
     if (entry.dashboard) {
-      setLogs([...entry.dashboard.logs].sort(byConsumedAt));
-      setWater([...entry.dashboard.water].sort(byConsumedAt));
+      if (entry.localDate === date) {
+        setLogs([...entry.dashboard.logs].sort(byConsumedAt));
+        setWater([...entry.dashboard.water].sort(byConsumedAt));
+      } else {
+        setPastLogs((previous) =>
+          [...previous.filter((item) => item.localDate !== entry.localDate), ...entry.dashboard!.logs].sort(
+            byConsumedAt,
+          ),
+        );
+        setPastWater((previous) =>
+          [
+            ...previous.filter(
+              (item) => localDateFor(new Date(item.consumedAt), timezone) !== entry.localDate,
+            ),
+            ...entry.dashboard!.water,
+          ].sort(byConsumedAt),
+        );
+      }
+    } else if (entry.localDate === date) {
+      setLogs((previous) => [...previous, entry].sort(byConsumedAt));
     } else {
-      const newEntry: DiaryEntryDto = entry;
-      setLogs((previous) => [...previous, newEntry].sort(byConsumedAt));
+      setPastLogs((previous) => [...previous, entry].sort(byConsumedAt));
     }
     router.refresh();
   }
@@ -149,67 +172,6 @@ export function HomeWorkspace({
       router.refresh();
     } catch {
       setMessage(t("home.failedToAddWater"));
-    } finally {
-      setBusyKey("");
-    }
-  }
-
-  async function deleteLog(entry: DiaryEntryDto) {
-    if (!confirm(t("diary.deleteConfirm", { food: entry.foodName }))) return;
-    setBusyKey(`delete-food-${entry.id}`);
-    setMessage("");
-    try {
-      const response = await fetch(`/api/food-log/${entry.id}`, { method: "DELETE" });
-      if (!response.ok) throw new Error();
-      setLogs((previous) => previous.filter((item) => item.id !== entry.id));
-      router.refresh();
-    } catch {
-      setMessage(t("diary.couldNotDelete"));
-    } finally {
-      setBusyKey("");
-    }
-  }
-
-  async function deleteWater(entry: WaterEntryDto) {
-    setBusyKey(`delete-water-${entry.id}`);
-    setMessage("");
-    try {
-      const response = await fetch(`/api/hydration/${entry.id}`, { method: "DELETE" });
-      if (!response.ok) throw new Error();
-      setWater((previous) => previous.filter((item) => item.id !== entry.id));
-      router.refresh();
-    } catch {
-      setMessage(t("diary.couldNotDelete"));
-    } finally {
-      setBusyKey("");
-    }
-  }
-
-  async function logAgain(entry: DiaryEntryDto) {
-    setBusyKey(`again-${entry.id}`);
-    setMessage("");
-    try {
-      const response = await fetch("/api/food-log", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          clientMutationId: crypto.randomUUID(),
-          duplicateOf: entry.id,
-          consumedAt: new Date().toISOString(),
-          timezone,
-          meal: entry.meal,
-        }),
-      });
-      const body = await response.json();
-      if (!response.ok) throw new Error(body.error?.message || t("diary.couldNotUpdate"));
-      const data = body.data as LoggedResponse;
-      if (data.dashboard) {
-        setLogs([...data.dashboard.logs].sort(byConsumedAt));
-        setWater([...data.dashboard.water].sort(byConsumedAt));
-      }
-      router.refresh();
-    } catch (error) {
-      setMessage(error instanceof Error ? error.message : t("diary.couldNotUpdate"));
     } finally {
       setBusyKey("");
     }
@@ -322,14 +284,11 @@ export function HomeWorkspace({
             )}
 
             <RhythmLedger
-              logs={logs}
-              water={water}
+              logs={[...logs, ...pastLogs]}
+              water={[...water, ...pastWater]}
+              date={date}
               showWater={showWater}
               timezone={timezone}
-              busyKey={busyKey}
-              onDeleteLog={deleteLog}
-              onDeleteWater={deleteWater}
-              onLogAgain={logAgain}
               onOpenDrawer={() => setDrawerOpen(true)}
             />
           </div>

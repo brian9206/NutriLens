@@ -3,20 +3,17 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import {
-  Copy,
   Droplet,
   ImageIcon,
-  Loader2,
   Plus,
   ScanLine,
-  Trash2,
   Utensils,
 } from "lucide-react";
 import { Badge } from "@/components/ui/misc";
 import { ListGradeKcal } from "@/components/ui/nutri-score";
 import { mealLabel } from "@/lib/i18n/labels";
 import { useLocale, useT } from "@/lib/i18n/provider";
-import { cn, formatNumber } from "@/lib/utils";
+import { cn, formatNumber, localDateFor } from "@/lib/utils";
 import { MEAL_VALUES } from "@/lib/diary/edit";
 import type { DiaryEntryDto, WaterEntryDto } from "@/lib/diary/types";
 
@@ -33,25 +30,25 @@ function formatTime(iso: string, timezone: string, locale: string) {
   }).format(new Date(iso));
 }
 
+function daysBetween(localDate: string, today: string) {
+  const diff =
+    new Date(`${today}T00:00:00.000Z`).getTime() - new Date(`${localDate}T00:00:00.000Z`).getTime();
+  return Math.round(diff / 86_400_000);
+}
+
 export function RhythmLedger({
   logs,
   water,
+  date,
   showWater,
   timezone,
-  busyKey,
-  onDeleteLog,
-  onDeleteWater,
-  onLogAgain,
   onOpenDrawer,
 }: {
   logs: DiaryEntryDto[];
   water: WaterEntryDto[];
+  date: string;
   showWater: boolean;
   timezone: string;
-  busyKey: string;
-  onDeleteLog: (entry: DiaryEntryDto) => void;
-  onDeleteWater: (entry: WaterEntryDto) => void;
-  onLogAgain: (entry: DiaryEntryDto) => void;
   onOpenDrawer: () => void;
 }) {
   const t = useT();
@@ -75,11 +72,18 @@ export function RhythmLedger({
           }))
         : []),
     ];
-    merged.sort((a, b) => new Date(a.at).getTime() - new Date(b.at).getTime());
+    merged.sort((a, b) => new Date(b.at).getTime() - new Date(a.at).getTime());
     if (filter === "ALL") return merged;
     if (filter === "WATER") return merged.filter((row) => row.kind === "water");
     return merged.filter((row) => row.kind === "food" && row.entry.meal === filter);
   }, [logs, water, showWater, filter]);
+
+  const dayLabelFor = (localDate: string) => {
+    const days = daysBetween(localDate, date);
+    if (days === 0) return t("home.dayToday");
+    if (days === 1) return t("home.dayYesterday");
+    return t("home.daysAgo", { days });
+  };
 
   const filters = [
     { value: "ALL", label: t("home.filterAll") },
@@ -142,15 +146,20 @@ export function RhythmLedger({
         <ul className="border-t border-hairline">
           {rows.map((row) => {
             const time = formatTime(row.at, timezone, locale);
+            const localDate =
+              row.kind === "food" ? row.entry.localDate : localDateFor(new Date(row.at), timezone);
+            const dayLabel = dayLabelFor(localDate);
             if (row.kind === "water") {
               const entry = row.entry;
-              const busy = busyKey === `delete-water-${entry.id}`;
               return (
                 <li
                   key={row.id}
-                  className="grid grid-cols-[3.25rem_minmax(0,1fr)] gap-3 border-b border-hairline/70 px-5 py-3 last:border-b-0 md:px-7"
+                  className="grid grid-cols-[4.5rem_minmax(0,1fr)] gap-3 border-b border-hairline/70 px-5 py-3 last:border-b-0 md:px-7"
                 >
-                  <span className="pt-1 text-[13px] tabular-nums text-faint">{time}</span>
+                  <span className="pt-1 text-[13px] tabular-nums text-faint">
+                    <span className="block leading-tight">{time}</span>
+                    <span className="mt-0.5 block text-[11px] leading-tight">{dayLabel}</span>
+                  </span>
                   <div className="flex min-w-0 items-center gap-3">
                     <span className="grid size-10 shrink-0 place-items-center rounded-md border border-recovery/25 bg-recovery/10 text-recovery">
                       <Droplet className="size-4" aria-hidden />
@@ -161,15 +170,6 @@ export function RhythmLedger({
                         {formatNumber(entry.amountMl, 0, locale)} {t("common.ml")}
                       </p>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => onDeleteWater(entry)}
-                      disabled={busy}
-                      aria-label={t("common.delete")}
-                      className="grid size-8 shrink-0 place-items-center rounded-md text-faint transition-colors hover:bg-raised hover:text-red-300 disabled:opacity-40"
-                    >
-                      {busy ? <Loader2 className="size-3.5 animate-spin" /> : <Trash2 className="size-3.5" />}
-                    </button>
                   </div>
                 </li>
               );
@@ -182,14 +182,15 @@ export function RhythmLedger({
                 : entry.consumedGrams !== null
                   ? `${formatNumber(entry.consumedGrams, 0, locale)} ${t("common.grams")}`
                   : entry.servingDescription;
-            const deleting = busyKey === `delete-food-${entry.id}`;
-            const duplicating = busyKey === `again-${entry.id}`;
             return (
               <li
                 key={row.id}
-                className="grid grid-cols-[3.25rem_minmax(0,1fr)] gap-3 border-b border-hairline/70 px-5 py-3 last:border-b-0 md:px-7"
+                className="grid grid-cols-[4.5rem_minmax(0,1fr)] gap-3 border-b border-hairline/70 px-5 py-3 last:border-b-0 md:px-7"
               >
-                <span className="pt-1 text-[13px] tabular-nums text-faint">{time}</span>
+                <span className="pt-1 text-[13px] tabular-nums text-faint">
+                  <span className="block leading-tight">{time}</span>
+                  <span className="mt-0.5 block text-[11px] leading-tight">{dayLabel}</span>
+                </span>
                 <div className="flex min-w-0 flex-wrap items-start gap-3">
                   <Link
                     href={`/diary/${entry.id}`}
@@ -237,26 +238,6 @@ export function RhythmLedger({
                     >
                       <Utensils className="size-3.5" aria-hidden />
                     </Link>
-                    <button
-                      type="button"
-                      onClick={() => onLogAgain(entry)}
-                      disabled={duplicating}
-                      aria-label={t("home.logAgain")}
-                      title={t("home.logAgain")}
-                      className="grid size-8 place-items-center rounded-md text-faint transition-colors hover:bg-raised hover:text-accent disabled:opacity-40"
-                    >
-                      {duplicating ? <Loader2 className="size-3.5 animate-spin" /> : <Copy className="size-3.5" />}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => onDeleteLog(entry)}
-                      disabled={deleting}
-                      aria-label={t("common.delete")}
-                      title={t("common.delete")}
-                      className="grid size-8 place-items-center rounded-md text-faint transition-colors hover:bg-raised hover:text-red-300 disabled:opacity-40"
-                    >
-                      {deleting ? <Loader2 className="size-3.5 animate-spin" /> : <Trash2 className="size-3.5" />}
-                    </button>
                   </div>
                 </div>
               </li>

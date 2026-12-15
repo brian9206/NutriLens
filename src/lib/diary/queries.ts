@@ -82,6 +82,23 @@ export async function getDiary(userId: string, date: string, timezone: string) {
   return { logs: logs.map(serializeLog), water: water.map(serializeWater), attention };
 }
 
+export async function getDiaryDates(userId: string, dates: string[]) {
+  if (dates.length === 0) return { logs: [], water: [] };
+  const localDates = dates.map((date) => new Date(`${date}T00:00:00.000Z`));
+  const [logs, water] = await Promise.all([
+    prisma.foodLogEntry.findMany({
+      where: { userId, localDate: { in: localDates }, deletedAt: null },
+      include: diaryLogInclude,
+      orderBy: [{ consumedAt: "desc" }, { id: "desc" }],
+    }),
+    prisma.hydrationEntry.findMany({
+      where: { userId, localDate: { in: localDates }, deletedAt: null },
+      orderBy: [{ consumedAt: "desc" }, { id: "desc" }],
+    }),
+  ]);
+  return { logs: logs.map(serializeLog), water: water.map(serializeWater) };
+}
+
 
 export async function getDashboard(userId: string, timezone: string, locale: Locale, date?: string) {
   const day = date || localDateFor(new Date(), timezone);

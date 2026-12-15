@@ -169,7 +169,20 @@ describe("AI prompt localization", () => {
   });
 
   it("bumps the prompt version so stored scans stay attributable", () => {
-    expect(PROMPT_VERSION).toBe("scan-structured-v4");
+    expect(PROMPT_VERSION).toBe("scan-structured-v6");
+  });
+
+  it("sends every clarification to the model as an authoritative correction", () => {
+    const prompt = buildScanPrompt({ ...base, language: "en", clarifications: ["I didn't eat the bread", "Only half the rice"] });
+    expect(prompt).toContain("User corrections (authoritative; override what the image appears to show):");
+    expect(prompt).toContain("- I didn't eat the bread");
+    expect(prompt).toContain("- Only half the rice");
+    expect(prompt).toContain("Re-estimate the serving and every nutrient");
+  });
+
+  it("omits the correction block when there is nothing to correct", () => {
+    expect(buildScanPrompt({ ...base, language: "en", clarifications: [] })).not.toContain("User corrections");
+    expect(buildScanPrompt({ ...base, language: "en" })).not.toContain("User corrections");
   });
 
   // The model used to answer `null` for any nutrient not printed on the package, so a photo of a

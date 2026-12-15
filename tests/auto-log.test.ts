@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { autoLogAmount, buildAutoLogData, diaryMutationIdForScan, type ScanNutritionSnapshot } from "@/lib/diary/auto-log";
+import { autoLogAmount, buildAutoLogData, diaryMutationIdForScan, reconcileAutoLogAmount, type ScanNutritionSnapshot } from "@/lib/diary/auto-log";
 
 const base = { scanId: "scan1", userId: "user1", timezone: "Asia/Taipei", scannedAt: new Date("2026-12-10T04:30:00.000Z") };
 
@@ -113,5 +113,45 @@ describe("scan auto-logging", () => {
     expect(autoLogAmount({ basis: "PER_SERVING", servingGrams: 200 })).toEqual({ servingQuantity: 1, consumedGrams: null });
     expect(autoLogAmount({ basis: "PER_100G", servingGrams: null })).toEqual({ servingQuantity: null, consumedGrams: 100 });
     expect(autoLogAmount({ basis: "PER_100G", servingGrams: 0 })).toEqual({ servingQuantity: null, consumedGrams: 100 });
+  });
+});
+
+describe("clarification amount reconciliation", () => {
+  it("keeps the amount the user already set for a per-serving entry", () => {
+    expect(reconcileAutoLogAmount(
+      { servingQuantity: 2.5, consumedGrams: null },
+      { basis: "PER_SERVING", servingGrams: 200 },
+    )).toEqual({ servingQuantity: 2.5, consumedGrams: null });
+  });
+
+  it("keeps the grams the user already set for a per-100 g entry", () => {
+    expect(reconcileAutoLogAmount(
+      { servingQuantity: null, consumedGrams: 175 },
+      { basis: "PER_100G", servingGrams: 250 },
+    )).toEqual({ servingQuantity: null, consumedGrams: 175 });
+  });
+
+  it("falls back to the new version's amount when the basis changes", () => {
+    // The entry was logged per serving; the re-estimate is a per-100 g panel.
+    expect(reconcileAutoLogAmount(
+      { servingQuantity: 1, consumedGrams: null },
+      { basis: "PER_100G", servingGrams: 250 },
+    )).toEqual({ servingQuantity: null, consumedGrams: 250 });
+
+    expect(reconcileAutoLogAmount(
+      { servingQuantity: null, consumedGrams: 175 },
+      { basis: "PER_SERVING", servingGrams: 200 },
+    )).toEqual({ servingQuantity: 1, consumedGrams: null });
+  });
+
+  it("ignores a zero or negative stored amount", () => {
+    expect(reconcileAutoLogAmount(
+      { servingQuantity: 0, consumedGrams: null },
+      { basis: "PER_SERVING", servingGrams: 200 },
+    )).toEqual({ servingQuantity: 1, consumedGrams: null });
+    expect(reconcileAutoLogAmount(
+      { servingQuantity: null, consumedGrams: -5 },
+      { basis: "PER_100G", servingGrams: null },
+    )).toEqual({ servingQuantity: null, consumedGrams: 100 });
   });
 });

@@ -153,10 +153,7 @@ function createWorker(fetchImpl: FetchImpl) {
       claim: async () => {
         calls.push("claim");
       },
-      matchAll: async () => [],
-      openWindow: async () => undefined,
     },
-    registration: { showNotification: async () => undefined },
   };
 
   const fetchShim = (request: FakeRequest) => {

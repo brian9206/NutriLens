@@ -72,7 +72,6 @@ enum ConsentType {
   IMAGE_PROCESSING
   PERSONALIZATION
   OFFLINE_CACHE
-  PUSH_NOTIFICATIONS
 }
 
 enum MediaStatus {
@@ -104,7 +103,6 @@ model User {
   hydration             HydrationEntry[]
   bookmarks             Bookmark[]
   shares                SharedLink[]
-  pushSubs              PushSubscription[]
   insights              WeeklyInsight[]
   preferences           Preference?
 }
@@ -217,9 +215,6 @@ model Preference {
   // Hides every water surface (targets, hydration tiles, water diary entries) when false.
   // Existing HydrationEntry rows are kept and reappear when the user turns it back on.
   waterTracking      Boolean  @default(true)
-  hydrationReminders Boolean  @default(false)
-  reminderTimes      String[] @default([])
-  weeklySummary      Boolean  @default(false)
   offlineCache       Boolean  @default(false)
   updatedAt          DateTime @updatedAt
   user               User     @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -424,20 +419,6 @@ model SharedLink {
 
   @@index([userId, scanId])
   @@index([entryId])
-}
-
-model PushSubscription {
-  id        String    @id @default(cuid())
-  userId    String
-  endpoint  String    @unique
-  p256dh    String
-  auth      String
-  platform  String?
-  revokedAt DateTime?
-  createdAt DateTime  @default(now())
-  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@index([userId])
 }
 
 model WeeklyInsight {

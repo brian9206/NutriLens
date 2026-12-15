@@ -14,7 +14,6 @@ const FAQ_KEYS = [
   ["help.q3", "help.a3"],
   ["help.q4", "help.a4"],
   ["help.q5", "help.a5"],
-  ["help.q6", "help.a6"],
   ["help.q7", "help.a7"],
 ] as const;
 

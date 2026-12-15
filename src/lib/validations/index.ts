@@ -127,9 +127,6 @@ export const hydrationCreateSchema = z.object({
 
 export const preferencesSchema = z.object({
   waterTracking: z.boolean(),
-  hydrationReminders: z.boolean(),
-  reminderTimes: z.array(z.string().regex(/^\d{2}:\d{2}$/)).max(8),
-  weeklySummary: z.boolean(),
   offlineCache: z.boolean(),
 });
 

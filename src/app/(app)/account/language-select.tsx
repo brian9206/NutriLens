@@ -3,7 +3,6 @@
 import { useState, useTransition } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { Globe } from "lucide-react";
-import { Card } from "@/components/ui/card";
 import { LOCALE_LABELS, LOCALES, localizedHref, type Locale } from "@/lib/i18n/config";
 import { useLocale, useT } from "@/lib/i18n/provider";
 
@@ -48,9 +47,14 @@ export function LanguageSelect() {
   }
 
   return (
-    <Card className="mt-0">
-      <h2 className="flex items-center gap-2 font-display text-base font-bold"><Globe className="size-4 text-cyan-400" />{t("account.languageTitle")}</h2>
-      <p className="mt-1 text-xs text-zinc-500">{t("account.languageCopy")}</p>
+    <div className="px-4 py-4">
+      <div className="flex items-start gap-2">
+        <Globe className="mt-0.5 size-4 shrink-0 text-recovery" aria-hidden />
+        <div className="min-w-0 flex-1">
+          <p className="text-sm font-semibold text-ink">{t("account.languageTitle")}</p>
+          <p className="mt-1 text-sm leading-5 text-subtle">{t("account.languageCopy")}</p>
+        </div>
+      </div>
       <div className="mt-3 flex gap-2" role="group" aria-label={t("account.languageTitle")}>
         {LOCALES.map((locale) => (
           <button
@@ -60,13 +64,19 @@ export function LanguageSelect() {
             disabled={busy}
             aria-pressed={locale === current}
             onClick={() => change(locale)}
-            className={`min-h-11 flex-1 rounded-xl border px-3 text-sm font-semibold transition-colors ${locale === current ? "border-amber-500/50 bg-amber-500/10 text-amber-300" : "border-zinc-800 bg-zinc-900 text-zinc-300 hover:bg-zinc-800/70"} disabled:opacity-60`}
+            className={`min-h-11 flex-1 rounded-md border px-3 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 disabled:opacity-60 ${
+              locale === current
+                ? "border-amber-500/50 bg-amber-500/10 text-amber-300"
+                : "border-hairline bg-raised text-ink hover:border-accent/40"
+            }`}
           >
             {LOCALE_LABELS[locale]}
           </button>
         ))}
       </div>
-      <p className="mt-2 text-[12px] text-zinc-500" aria-live="polite">{busy ? t("account.languageSaving") : message}</p>
-    </Card>
+      <p className="mt-2 text-sm text-subtle" aria-live="polite">
+        {busy ? t("account.languageSaving") : message}
+      </p>
+    </div>
   );
 }

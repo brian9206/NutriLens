@@ -74,7 +74,7 @@ const en = {
     policyVersion: "Policy version 2026-12-09",
     storedTitle: "What is stored",
     storedBody:
-      "Your Google identity, profile, nutrition targets, scan nutrition versions, food and water diary entries, bookmarks, push subscriptions, and privacy choices are stored in the app database. Food images are private to your account.",
+      "Your Google identity, profile, nutrition targets, scan nutrition versions, food and water diary entries, bookmarks, and privacy choices are stored in the app database. Food images are private to your account.",
     aiTitle: "AI processing",
     aiBody:
       "When you submit a scan, the necessary image or text, your goal, targets, dietary preference, and allergen list may be sent to the configured Gemini API to estimate nutrition. AI output is an estimate that may be incomplete or wrong. NutriLens does not store raw model responses.",
@@ -117,6 +117,12 @@ const en = {
   },
   account: {
     title: "Account",
+    subtitle: "Manage your profile and app settings.",
+    profile: "Profile",
+    settings: "Settings",
+    settingsCopy: "Language, tracking, local data, and account access.",
+    preferences: "Preferences",
+    dataSupport: "Data & support",
     memberSince: "Member since {year}",
     defaultName: "NutriLens user",
     personalInformation: "Personal information",
@@ -210,10 +216,6 @@ const en = {
     quickWater: "+{amount} ml",
     quickScan: "Scan meal",
     quickManual: "Manual entry",
-    routinesTitle: "Routines",
-    routineHydration: "Hydration breaks",
-    routineMeals: "Meal cadence",
-    routineWindDown: "Evening wind-down",
     dailyTargets: "Daily targets",
     remainingTarget: "{amount} remaining",
     overTarget: "{amount} over",
@@ -610,8 +612,6 @@ const en = {
     a4: "Only from available ingredient text and normalized allergen synonyms. Missing ingredients produce an unknown state. Always verify the package.",
     q5: "Can I use the app offline?",
     a5: "The app shell may open offline. Every write requires connectivity. If you enabled local caching, previously viewed records may appear read-only with stale data.",
-    q6: "Why don’t notifications arrive?",
-    a6: "A saved preference is not browser permission or an active push subscription. Check browser notification permissions for the installed app.",
     q7: "How do I remove data?",
     a7: "Delete individual scans or diary entries, revoke share links, clear cached data, or delete the entire account from Account.",
     attributionTitle: "Data attribution",
@@ -653,21 +653,6 @@ const en = {
     save: "Save target version",
     couldNotSave: "Could not save target.",
   },
-  push: {
-    enable: "Enable browser push",
-    sendTest: "Send test",
-    notConfigured: "Push is not configured for this deployment.",
-    noServiceWorker:
-      "Push needs the app's service worker, which is disabled in development.",
-    permissionDenied: "Browser notification permission was not granted.",
-    subscriptionFailed: "Could not save the push subscription.",
-    enabled: "Browser push is enabled.",
-    testSent: "Test notification sent.",
-    couldNotEnable: "Could not enable push.",
-    couldNotSend: "Could not send test.",
-    testTitle: "NutriLens test",
-    testBody: "Push notifications are working.",
-  },
   shared: {
     badge: "Shared nutrition record",
     ownerFallback: "NutriLens user",
@@ -676,7 +661,6 @@ const en = {
       "This link shows who shared it, plus one food's nutrition, photo, and AI analysis — estimates that may be incomplete. It contains nothing else from the sharer's profile or diary.",
   },
   accountActions: {
-    tracking: "Tracking",
     waterTracking: "Water tracking",
     waterTrackingCopy:
       "Show water targets, hydration totals, and water entries. Turning this off hides them; saved water entries are kept.",
@@ -685,11 +669,6 @@ const en = {
       "Allow optional read-only offline record cache. All writes still require connectivity.",
     clearCache: "Clear cached data",
     cacheCleared: "Private offline cache cleared.",
-    notifications: "Notifications",
-    hydrationReminders: "Hydration reminders",
-    weeklySummary: "Weekly summary",
-    notificationsNote:
-      "Saved preference is separate from browser push permission.",
     saving: "Saving…",
     deleteTitle: "Delete account",
     deleteCopy:

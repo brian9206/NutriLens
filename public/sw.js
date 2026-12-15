@@ -1,10 +1,9 @@
 // NutriLens service worker.
 //
-// Three jobs, in order of importance:
+// Two jobs, in order of importance:
 //   1. Auto-update   — a new release activates on its own, without a prompt. The window side
 //                      decides when to reload (see `src/components/pwa-registration.tsx`).
 //   2. Offline shell — a navigation that cannot reach the server renders `/offline`.
-//   3. Web push      — reminders, and focusing the tab a notification points at.
 //
 // Deliberately out of scope:
 //   * Nothing under `/api/` is intercepted or stored. Those responses are per-user (diary,
@@ -202,33 +201,5 @@ self.addEventListener("fetch", (event) => {
   }
   // Everything else — RSC payloads for client-side navigation, `/_next/image`, share links —
   // goes straight to the network; none of it is safe to store or useful offline.
-});
-
-self.addEventListener("push", (event) => {
-  let payload = { title: "NutriLens", body: "You have a nutrition reminder." };
-  try {
-    if (event.data) payload = { ...payload, ...event.data.json() };
-  } catch {
-    /* generic message */
-  }
-  event.waitUntil(
-    self.registration.showNotification(payload.title, {
-      body: payload.body,
-      icon: "/icon.svg",
-      badge: "/icon.svg",
-      data: { url: payload.url || "/home" },
-    }),
-  );
-});
-
-self.addEventListener("notificationclick", (event) => {
-  event.notification.close();
-  event.waitUntil(
-    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((clients) => {
-      const target = event.notification.data?.url || "/home";
-      const existing = clients.find((client) => new URL(client.url).pathname === target);
-      return existing ? existing.focus() : self.clients.openWindow(target);
-    }),
-  );
 });
 

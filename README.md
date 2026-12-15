@@ -17,7 +17,6 @@ A dark-only, mobile-first nutrition PWA rebuilt from the analyzed Flutter protot
 - Timezone-aware dashboard, timezone-correct day/meal bucketing, hydration entries
 - Record-derived weekly insights
 - Real account target versions, preferences, sessions, JSON export, account deletion
-- Optional browser push: VAPID-keyed subscriptions, a localized test notification, and a send path that revokes dead subscriptions
 - Dark PWA shell and manifest; all writes require connectivity; a new deployment updates the installed app on its own
 
 ## Local setup
@@ -28,9 +27,8 @@ A dark-only, mobile-first nutrition PWA rebuilt from the analyzed Flutter protot
 4. Create a Google OAuth web client and add `http://localhost:3000/api/auth/callback/google` as a redirect URI. Set `AUTH_GOOGLE_ID` and `AUTH_GOOGLE_SECRET`.
 5. Set `AUTH_SECRET` to a fresh value from `openssl rand -base64 32`.
 6. Configure at least one AI provider using the `AI_PROVIDER_*` variables described in [AI providers](#ai-providers). Without a provider, image/text analysis fails safely.
-7. Optional: set the VAPID keys for browser push — see [Browser push (VAPID)](#browser-push-vapid). Without them the app runs normally and push reports itself as unconfigured.
-8. Run `npm run db:migrate && npm run db:seed`.
-9. Run `npm run dev` and open `http://localhost:3000`.
+7. Run `npm run db:migrate && npm run db:seed`.
+8. Run `npm run dev` and open `http://localhost:3000`.
 
 Never use an API key embedded in `references/app`; revoke it. Secrets belong only in server environment configuration.
 
@@ -94,77 +92,6 @@ routes only that provider through an HTTP(S) proxy, for example
 `GEMINI_API_KEY`, `GEMINI_MODEL`, and `GEMINI_PROXY_URL` variables are no longer read; migrate them
 to a numbered Gemini provider, using `AI_PROVIDER_n_PROXY_URL` for the proxy. An OpenAI-compatible
 custom endpoint must implement the Responses API.
-
-## Browser push (VAPID)
-
-Browser push is the only feature that needs keys beyond the ones above, and the app runs without
-them. When the four variables below are empty the account screen reports push as unconfigured
-instead of subscribing, and the test send answers `503 PUSH_NOT_CONFIGURED`; all of them are
-`z.string().optional()` in `src/lib/env.ts`.
-
-Web Push needs a **VAPID** (Voluntary Application Server Identification) keypair: an EC P-256 pair
-that proves to the browser's push service — FCM, Mozilla autopush, Apple — that a message really
-came from this server.
-
-### Keys
-
-Generate one pair, then put the **same public key** in two variables:
-
-```bash
-npx web-push generate-vapid-keys --json
-```
-
-| Variable | Value | Read by |
-| --- | --- | --- |
-| `VAPID_PUBLIC_KEY` | public key | server, `POST /api/push/test` |
-| `VAPID_PRIVATE_KEY` | private key — never expose it | server, signs every send |
-| `VAPID_SUBJECT` | `mailto:you@example.com` or an `https:` URL | server |
-| `NEXT_PUBLIC_VAPID_PUBLIC_KEY` | the same public key | browser, `pushManager.subscribe` |
-
-The public key is duplicated on purpose: only a `NEXT_PUBLIC_*` variable is inlined into the
-client bundle, so `process.env.VAPID_PUBLIC_KEY` is `undefined` in browser code. Next.js inlines
-`NEXT_PUBLIC_*` **at build time**, which means a production build must be rebuilt after the key
-changes — editing the runtime environment alone will not reach the browser.
-`web-push.setVapidDetails` also rejects a blank or bare-email `VAPID_SUBJECT`; it must be a
-`mailto:` or `https:` URL.
-
-### How a subscription is created and used
-
-1. The account page passes `NEXT_PUBLIC_VAPID_PUBLIC_KEY` into `PushToggle`
-   (`src/app/(app)/account/push-toggle.tsx`), which base64url-decodes it to bytes.
-2. Enabling asks for `Notification` permission, waits for `navigator.serviceWorker.ready`, and
-   calls `pushManager.subscribe({ userVisibleOnly: true, applicationServerKey })`.
-3. The subscription is posted to `/api/push/subscriptions`, which upserts it by its unique
-   `endpoint` on the `PushSubscription` table (storing `p256dh`, `auth`, and a truncated
-   `userAgent` as `platform`) and records a `PUSH_NOTIFICATIONS` consent row. `DELETE` with an
-   `endpoint` query parameter revokes that one; without the parameter it revokes all of the
-   user's subscriptions by setting `revokedAt`.
-4. `POST /api/push/test` sends a dictionary-built `{ title, body, url }` payload to every
-   non-revoked subscription for the signed-in user, so the notification follows the account
-   language. Any endpoint the push service answers with `404` or `410` is revoked on the spot, and
-   the route returns `409 NO_SUBSCRIPTION` when the user has nothing to send to.
-5. `public/sw.js` shows the notification on `push` and focuses an existing tab — or opens one — on
-   `notificationclick`.
-
-### Rotating keys
-
-A subscription is bound to the `applicationServerKey` it was created with, so generating a new
-pair silently invalidates every stored row: the push service rejects sends with `401`/`403`, which
-`POST /api/push/test` does not treat as a dead subscription (it only revokes `404`/`410`), so the
-rows survive until you clear them. After rotating, delete them and have users enable push again:
-
-```sql
-DELETE FROM "PushSubscription";
-```
-
-### Limits
-
-- Every path here assumes a **secure context**. Push and service workers work on `https://` and on
-  `localhost`; reaching the dev server over a plain-HTTP LAN address cannot subscribe.
-- There is no scheduler. `hydrationReminders` and `weeklySummary` are stored preferences only, and
-  the only send path that exists today is the manual test notification. The UI says as much
-  ("Saved preference is separate from browser push permission"), and the service worker is
-  deliberately not the source of scheduled reminders.
 
 ## Commands
 
@@ -250,8 +177,8 @@ key/placeholder parity between the two locales.
   `analyzeWithAI` also caps output tokens; prompt limits live in `buildScanPrompt`.
 - **AI-generated content follows the account language.** `buildScanPrompt` takes a `language`
   argument and instructs the model to write `summary`, `healthInsight`, `tags`, and the
-  `alternatives[]` copy in that locale. Barcode fallback copy, the weekly insight narrative, and
-  push text are all built from the same dictionaries. `PROMPT_VERSION` is bumped whenever those
+  `alternatives[]` copy in that locale. Barcode fallback copy and the weekly insight narrative are
+  all built from the same dictionaries. `PROMPT_VERSION` is bumped whenever those
   rules change so stored scans stay attributable to the prompt that produced them.
 - Every screen is translated: marketing (the landing page is also the sign-in screen), offline,
   404/error, onboarding, home, scanner,

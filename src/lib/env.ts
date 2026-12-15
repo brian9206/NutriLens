@@ -19,10 +19,6 @@ const schema = z.object({
   ALLOW_PUBLIC_REGISTRATION: z.boolean(),
   INVITATION_CODE: z.string().optional(),
   OPEN_FOOD_FACTS_USER_AGENT: z.string().default("NutriLens/1.0 (local)"),
-  VAPID_PUBLIC_KEY: z.string().optional(),
-  VAPID_PRIVATE_KEY: z.string().optional(),
-  VAPID_SUBJECT: z.string().optional(),
-  NEXT_PUBLIC_VAPID_PUBLIC_KEY: z.string().optional(),
 });
 
 export const env = schema.parse({
@@ -34,9 +30,5 @@ export const env = schema.parse({
   ALLOW_PUBLIC_REGISTRATION: parseBoolean(process.env.ALLOW_PUBLIC_REGISTRATION, true),
   INVITATION_CODE: process.env.INVITATION_CODE,
   OPEN_FOOD_FACTS_USER_AGENT: process.env.OPEN_FOOD_FACTS_USER_AGENT,
-  VAPID_PUBLIC_KEY: process.env.VAPID_PUBLIC_KEY,
-  VAPID_PRIVATE_KEY: process.env.VAPID_PRIVATE_KEY,
-  VAPID_SUBJECT: process.env.VAPID_SUBJECT,
-  NEXT_PUBLIC_VAPID_PUBLIC_KEY: process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY,
 });
 export const aiProviders = parseAiProviders(process.env);

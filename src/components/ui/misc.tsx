@@ -1,4 +1,4 @@
-import type { HTMLAttributes, LabelHTMLAttributes, ReactNode } from "react";
+import type { HTMLAttributes, InputHTMLAttributes, LabelHTMLAttributes, ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 export function Label({ className, ...props }: LabelHTMLAttributes<HTMLLabelElement>) {
@@ -7,6 +7,40 @@ export function Label({ className, ...props }: LabelHTMLAttributes<HTMLLabelElem
 
 export function Badge({ className, ...props }: HTMLAttributes<HTMLSpanElement>) {
   return <span className={cn("inline-flex items-center rounded-sm border border-hairline bg-raised px-1.5 py-0.5 text-[12px] font-medium uppercase tracking-wider text-subtle", className)} {...props} />;
+}
+
+export function Switch({
+  className,
+  checked,
+  disabled,
+  ...props
+}: Omit<InputHTMLAttributes<HTMLInputElement>, "type" | "role" | "checked"> & { checked: boolean }) {
+  return (
+    <span className={cn("relative inline-flex h-6 w-11 shrink-0 items-center", className)}>
+      <input
+        type="checkbox"
+        role="switch"
+        aria-checked={checked}
+        checked={checked}
+        disabled={disabled}
+        className="peer absolute inset-0 z-10 m-0 size-full cursor-pointer appearance-none rounded-full opacity-0 disabled:cursor-not-allowed"
+        {...props}
+      />
+      <span
+        className={cn(
+          "h-6 w-11 rounded-full border transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-accent/60 peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-panel peer-disabled:opacity-50",
+          checked ? "border-accent/60 bg-accent/30" : "border-hairline bg-raised",
+        )}
+      />
+      <span
+        className={cn(
+          "pointer-events-none absolute left-1 top-1 size-4 rounded-full transition-transform",
+          checked ? "translate-x-5 bg-accent" : "translate-x-0 bg-subtle",
+          disabled && "opacity-50",
+        )}
+      />
+    </span>
+  );
 }
 
 export function Progress({ value, className, indicatorClassName }: { value: number; className?: string; indicatorClassName?: string }) {

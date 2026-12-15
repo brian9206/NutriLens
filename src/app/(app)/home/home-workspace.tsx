@@ -220,19 +220,19 @@ export function HomeWorkspace({
       label: t("account.protein"),
       value: totals.proteinGrams,
       target: target?.proteinGrams,
-      color: "bg-recovery",
+      color: "bg-orange-500",
     },
     {
       label: t("account.carbs"),
       value: totals.carbsGrams,
       target: target?.carbsGrams,
-      color: "bg-accent/70",
+      color: "bg-sky-400",
     },
     {
       label: t("account.fats"),
       value: totals.fatsGrams,
       target: target?.fatsGrams,
-      color: "bg-slate-400",
+      color: "bg-yellow-400",
     },
   ];
 

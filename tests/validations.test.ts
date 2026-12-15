@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { scanClarifySchema, scanCreateSchema } from "@/lib/validations";
+import { MAX_CLARIFICATIONS, MAX_CLARIFICATION_LENGTH, parseClarifications } from "@/lib/scans/clarify";
 
 const uuid = "5419903c-7b17-4d67-bb2d-c89b1fdcc37c";
 const cuid = "cmxgvqff40000iu8xgmz80jc5";
@@ -39,7 +40,28 @@ describe("scan clarification validation", () => {
   });
 
   it("caps the note so one prompt cannot grow without bound", () => {
-    expect(scanClarifySchema.safeParse({ clarification: "a".repeat(501) }).success).toBe(false);
-    expect(scanClarifySchema.safeParse({ clarification: "a".repeat(500) }).success).toBe(true);
+    expect(scanClarifySchema.safeParse({ clarification: "a".repeat(MAX_CLARIFICATION_LENGTH + 1) }).success).toBe(false);
+    expect(scanClarifySchema.safeParse({ clarification: "a".repeat(MAX_CLARIFICATION_LENGTH) }).success).toBe(true);
+  });
+});
+
+describe("clarification notes", () => {
+  it("turns one line into one correction", () => {
+    expect(parseClarifications("I didn't eat the bread\nOnly half the rice")).toEqual([
+      "I didn't eat the bread",
+      "Only half the rice",
+    ]);
+  });
+
+  it("drops blank lines and padding left by the editable box", () => {
+    expect(parseClarifications("\n  I didn't eat the bread  \n\n   \nOnly half the rice\n")).toEqual([
+      "I didn't eat the bread",
+      "Only half the rice",
+    ]);
+  });
+
+  it("keeps the prompt bounded", () => {
+    const many = Array.from({ length: MAX_CLARIFICATIONS + 5 }, (_, index) => `note ${index}`);
+    expect(parseClarifications(many.join("\n"))).toHaveLength(MAX_CLARIFICATIONS);
   });
 });

@@ -192,8 +192,12 @@ export async function processScan(scanId: string, attempt: number) {
         });
       }
       // No review gate: a produced version is final and already logged. `missing`/allergen notes
-      // stay on the version as "please verify" copy, they never block anything.
-      await tx.scan.update({ where: { id: scanId }, data: { status: "COMPLETED", stage: "READY", currentVersion: versionNumber, failureCode: null } });
+      // stay on the version as "please verify" copy, they never block anything. Fenced by attempt
+      // so a clarification retried while this job was mid-flight cannot be overwritten by it.
+      await tx.scan.updateMany({
+        where: { id: scanId, attempt, status: "PROCESSING" },
+        data: { status: "COMPLETED", stage: "READY", currentVersion: versionNumber, failureCode: null },
+      });
     });
   } catch (error) {
     console.error("Scan processing failed", scanId, error instanceof Error ? error.message : "unknown");

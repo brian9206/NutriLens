@@ -2,12 +2,13 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Check, Loader2, MessageSquareText, X } from "lucide-react";
+import { Check, Loader2, MessageSquareText, RotateCcw, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/input";
 import { Label } from "@/components/ui/misc";
 import { useT } from "@/lib/i18n/provider";
 import { canClarifyScan } from "@/lib/scans/status";
+import { MAX_CLARIFICATION_LENGTH } from "@/lib/scans/clarify";
 import type { ScanDto } from "@/lib/scans/dto";
 
 // The new version only exists once the re-analysis transaction commits, so this is a poll.
@@ -23,11 +24,14 @@ export function ClarifyScanForm({ scan }: { scan: ScanDto }) {
   const router = useRouter();
   const t = useT();
   const [open, setOpen] = useState(false);
-  const [note, setNote] = useState("");
-  const [pending, setPending] = useState(false);
-  const [error, setError] = useState("");
+  // The box starts with the notes already stored, so the next run is the set the user can see and
+  // delete from. One line is one correction.
+  const [note, setNote] = useState(() => scan.clarifications.join("\n"));
+  // A page opened mid-re-analysis resumes the loading state instead of offering the button again.
+  const [pending, setPending] = useState(scan.status === "PROCESSING");
+  const [error, setError] = useState(scan.failureCode === "REANALYSIS_FAILED" ? t("clarify.failed") : "");
   const startVersion = useRef(scan.currentVersion);
-  const allowed = canClarifyScan(scan.status, scan.current?.provenance);
+  const allowed = canClarifyScan(scan.status, scan.current?.provenance, scan.currentVersion);
 
   useEffect(() => {
     if (!pending) return;
@@ -57,7 +61,6 @@ export function ClarifyScanForm({ scan }: { scan: ScanDto }) {
         if (data.status === "COMPLETED" && data.currentVersion > startVersion.current) {
           stopped = true;
           setPending(false);
-          setNote("");
           router.refresh();
         }
       } catch {
@@ -68,12 +71,7 @@ export function ClarifyScanForm({ scan }: { scan: ScanDto }) {
     return () => { stopped = true; window.clearInterval(id); };
   }, [pending, router, scan.id, t]);
 
-  if (!allowed) return null;
-
-  async function submit(event: React.FormEvent) {
-    event.preventDefault();
-    const clarification = note.trim();
-    if (!clarification) return;
+  async function send(clarification: string) {
     startVersion.current = scan.currentVersion;
     setPending(true);
     setError("");
@@ -96,32 +94,60 @@ export function ClarifyScanForm({ scan }: { scan: ScanDto }) {
     }
   }
 
-  if (!open || pending) {
+  function submit(event: React.FormEvent) {
+    event.preventDefault();
+    const clarification = note.trim();
+    if (clarification) void send(clarification);
+  }
+
+  async function retry() {
+    const clarification = note.trim() || scan.clarifications.join("\n").trim();
+    if (!clarification) return;
+    // The timeout may have fired just as the run finished: refresh instead of paying for a rerun.
+    try {
+      const response = await fetch(`/api/scans/${scan.id}`, { cache: "no-store" });
+      const data = response.ok ? (await response.json()).data as ScanDto | undefined : undefined;
+      if (data?.status === "COMPLETED" && data.currentVersion > startVersion.current) {
+        router.refresh();
+        return;
+      }
+    } catch {
+      // Fall through to a real retry.
+    }
+    void send(clarification);
+  }
+
+  if (!allowed && !error) return null;
+
+  if (pending) {
     return <div className="flex flex-wrap items-center gap-2">
-      <Button variant="outline" size="sm" onClick={() => { setOpen(true); setError(""); }} disabled={pending}>
-        {pending ? <Loader2 className="size-4 animate-spin" /> : <MessageSquareText className="size-4" />}
-        {pending ? t("clarify.submitting") : t("clarify.button")}
-      </Button>
+      <Button variant="outline" size="sm" disabled><Loader2 className="size-4 animate-spin" />{t("clarify.submitting")}</Button>
       {error && <p role="alert" className="text-xs text-red-300">{error}</p>}
+    </div>;
+  }
+
+  if (!open) {
+    return <div className="flex flex-wrap items-center gap-2">
+      {allowed && <Button variant="outline" size="sm" onClick={() => { setOpen(true); setError(""); }}>
+        <MessageSquareText className="size-4" />{t("clarify.button")}
+      </Button>}
+      {error && <p role="alert" className="text-xs text-red-300">{error}</p>}
+      {allowed && error && <Button variant="secondary" size="sm" onClick={() => void retry()}>
+        <RotateCcw className="size-4" />{t("clarify.retry")}
+      </Button>}
     </div>;
   }
 
   return <form onSubmit={submit} className="mt-3 w-full rounded-lg border border-accent/25 bg-accent/5 p-4">
     <h2 className="font-display text-lg font-bold text-accent">{t("clarify.title")}</h2>
     <p className="mb-3 text-xs leading-5 text-amber-300/80">{t("clarify.copy")}</p>
-    {scan.clarifications.length > 0 && <div className="mb-3">
-      <Label>{t("clarify.previous")}</Label>
-      <ul className="space-y-1 text-[13px] leading-5 text-zinc-400">
-        {scan.clarifications.map((item, index) => <li key={`${item}-${index}`} className="rounded-md bg-zinc-900/50 px-2 py-1">“{item}”</li>)}
-      </ul>
-    </div>}
     <Label htmlFor="scan-clarification">{t("clarify.noteLabel")}</Label>
     <Textarea
       id="scan-clarification"
       value={note}
       onChange={(event) => setNote(event.target.value)}
       placeholder={t("clarify.placeholder")}
-      maxLength={500}
+      maxLength={MAX_CLARIFICATION_LENGTH}
       required
     />
     {error && <p role="alert" className="mt-3 text-xs text-red-300">{error}</p>}

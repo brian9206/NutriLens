@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { MEAL_VALUES } from "@/lib/diary/edit";
+import { MAX_CLARIFICATION_LENGTH } from "@/lib/scans/clarify";
 
 export const dateSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Use YYYY-MM-DD");
 export const mutationId = z.string().uuid();
@@ -65,7 +66,7 @@ export const scanCreateSchema = z.object({
 });
 
 export const scanClarifySchema = z.object({
-  clarification: z.string().trim().min(2).max(500),
+  clarification: z.string().trim().min(2).max(MAX_CLARIFICATION_LENGTH),
 });
 
 export const foodLogCreateSchema = z.object({

@@ -20,9 +20,12 @@ export function canCancelScan(status: string): boolean {
 }
 
 /**
- * Clarifying re-runs the model, so it only applies to a completed result the model itself
- * produced. Barcode and label-parser results would lose their printed/database values.
+ * Clarifying re-runs the model, so it applies to a completed result the model itself produced.
+ * Barcode and label-parser results would lose their printed/database values. An already running
+ * re-analysis (status `PROCESSING` with a version) may be retried: attempt fencing makes the
+ * superseded job's writes no-ops, and a job whose request died would otherwise be stuck forever.
  */
-export function canClarifyScan(status: string, provenance?: string | null): boolean {
+export function canClarifyScan(status: string, provenance?: string | null, currentVersion = 0): boolean {
+  if (status === "PROCESSING") return currentVersion > 0;
   return status === "COMPLETED" && provenance === "AI_ESTIMATE";
 }

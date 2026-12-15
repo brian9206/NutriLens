@@ -478,13 +478,13 @@ const zhTW = {
   clarify: {
     button: "補充說明",
     title: "補充說明此結果",
-    copy: "告訴 AI 哪裡判斷錯了，例如「我沒有吃麵包」或「只吃了一半」。AI 會重新估算並更新這筆紀錄。",
+    copy: "告訴 AI 哪裡判斷錯了，例如「我沒有吃麵包」。一行一項說明，刪除整行即可取消該項。",
     noteLabel: "想讓 AI 知道什麼？",
     placeholder: "例如：我沒有吃麵包",
-    previous: "先前的補充說明",
     submit: "重新估算",
     submitting: "重新估算中…",
     failed: "無法重新估算此結果，請再試一次。",
+    retry: "重試",
   },
   diary: {
     title: "飲食日記",

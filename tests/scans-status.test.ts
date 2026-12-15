@@ -34,6 +34,11 @@ describe("scan clarify policy", () => {
     expect(canClarifyScan("CANCELLED", "AI_ESTIMATE")).toBe(false);
   });
 
+  it("lets a running re-analysis be retried, but never a first analysis", () => {
+    expect(canClarifyScan("PROCESSING", "AI_ESTIMATE", 2)).toBe(true);
+    expect(canClarifyScan("PROCESSING", "AI_ESTIMATE", 0)).toBe(false);
+  });
+
   it("keeps printed and database results out of the model's reach", () => {
     expect(canClarifyScan("COMPLETED", "FOOD_DATABASE")).toBe(false);
     expect(canClarifyScan("COMPLETED", "LABEL_OCR")).toBe(false);

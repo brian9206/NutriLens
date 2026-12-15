@@ -488,13 +488,13 @@ const en = {
   clarify: {
     button: "Clarify",
     title: "Clarify this result",
-    copy: "Tell the AI what it got wrong — for example “I didn't eat the bread” or “only half the portion”. It will re-estimate and update this entry.",
+    copy: "Tell the AI what it got wrong — for example “I didn't eat the bread”. One correction per line; delete a line to drop it.",
     noteLabel: "What should the AI know?",
     placeholder: "e.g. I didn't eat the bread",
-    previous: "Earlier clarifications",
     submit: "Re-estimate",
     submitting: "Re-estimating…",
     failed: "Could not re-estimate this result. Please try again.",
+    retry: "Retry",
   },
   diary: {
     title: "Food diary",

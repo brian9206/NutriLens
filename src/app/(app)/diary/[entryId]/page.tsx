@@ -7,6 +7,7 @@ import { toLocale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { EntryDetailView } from "@/components/diary/entry-detail-view";
 import { NutritionEditForm } from "./nutrition-edit-form";
+import { ClarifyScanForm } from "./clarify-scan-form";
 import { EntryActions } from "./entry-actions";
 
 export const dynamic = "force-dynamic";
@@ -23,16 +24,20 @@ export default async function DiaryEntryPage({ params }: { params: Promise<{ ent
   const locale = toLocale(user.locale);
   const dict = await getDictionary(locale);
   const log = serializeLog(entry);
+  const scanDto = scan ? serializeScan(scan, allergens.map((a) => a.allergy.key)) : null;
   // The entry page is the owner's copy: it keeps the edit form, the entry actions and the
   // allergen matching, all of which the public share page must not have.
   return <EntryDetailView
     entry={log}
-    scan={scan ? serializeScan(scan, allergens.map((a) => a.allergy.key)) : null}
+    scan={scanDto}
     timezone={user.timezone}
     locale={locale}
     backHref="/diary"
     note={dict.diary.editCountsNote}
-    editor={<NutritionEditForm entry={log} />}
+    editor={<div className="flex flex-wrap items-center gap-2">
+      <NutritionEditForm entry={log} />
+      {scanDto && <ClarifyScanForm scan={scanDto} />}
+    </div>}
     actions={<EntryActions entry={log} />}
     footnote={dict.scanDetail.aiInsightDisclaimer}
   />;

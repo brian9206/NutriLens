@@ -485,6 +485,17 @@ const en = {
     unavailable: "Unavailable",
     couldNotSave: "Could not save this entry.",
   },
+  clarify: {
+    button: "Clarify",
+    title: "Clarify this result",
+    copy: "Tell the AI what it got wrong — for example “I didn't eat the bread” or “only half the portion”. It will re-estimate and update this entry.",
+    noteLabel: "What should the AI know?",
+    placeholder: "e.g. I didn't eat the bread",
+    previous: "Earlier clarifications",
+    submit: "Re-estimate",
+    submitting: "Re-estimating…",
+    failed: "Could not re-estimate this result. Please try again.",
+  },
   diary: {
     title: "Food diary",
     copy: "Scanned meals and manual entries, all in one place.",

@@ -94,7 +94,7 @@ export function OnboardingForm({ initialName, allergies, alreadyComplete }: Prop
         <span className="w-11 text-right text-xs text-zinc-500">{step + 1}/{STEP_KEYS.length}</span>
       </div>
       <div className="mb-6">
-        <div className="mb-2 flex justify-between text-[11px] font-bold uppercase tracking-widest text-zinc-400"><span>{t(STEP_KEYS[step])}</span><span>{Math.round(((step + 1) / STEP_KEYS.length) * 100)}%</span></div>
+        <div className="mb-2 flex justify-between text-[13px] font-bold uppercase tracking-widest text-zinc-400"><span>{t(STEP_KEYS[step])}</span><span>{Math.round(((step + 1) / STEP_KEYS.length) * 100)}%</span></div>
         <Progress value={((step + 1) / STEP_KEYS.length) * 100} />
       </div>
       <div className="flex-1">

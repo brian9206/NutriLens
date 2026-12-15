@@ -47,7 +47,7 @@ export function AppNav() {
         href={href}
         aria-current={active ? "page" : undefined}
         className={cn(
-          "relative flex min-h-12 min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-md px-2 text-[10px] uppercase tracking-wider transition-colors lg:min-h-10 lg:flex-none lg:flex-row lg:justify-start lg:gap-3 lg:px-3",
+          "relative flex min-h-12 min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-md px-2 text-[12px] uppercase tracking-wider transition-colors lg:min-h-10 lg:flex-none lg:flex-row lg:justify-start lg:gap-3 lg:px-3",
           active
             ? "text-accent lg:bg-raised lg:before:absolute lg:before:bottom-2 lg:before:left-0 lg:before:top-2 lg:before:w-px lg:before:bg-accent"
             : "text-faint hover:text-subtle",
@@ -69,7 +69,7 @@ export function AppNav() {
           <span className="font-display text-lg font-bold leading-none tracking-tight text-ink">
             NUTRILENS
           </span>
-          <span className="mt-1 text-[9px] uppercase tracking-[0.16em] text-accent">
+          <span className="mt-1 text-[12px] uppercase tracking-[0.16em] text-accent">
             {t("home.brandBadge")}
           </span>
         </div>
@@ -84,7 +84,7 @@ export function AppNav() {
             )}
           >
             <ScanLine className="size-6 lg:size-4" aria-hidden />
-            <span className="text-[10px] font-semibold leading-none lg:text-[10px] lg:uppercase lg:tracking-wider">
+            <span className="text-[12px] font-semibold leading-none lg:text-[12px] lg:uppercase lg:tracking-wider">
               {t("nav.scanner")}
             </span>
           </Link>

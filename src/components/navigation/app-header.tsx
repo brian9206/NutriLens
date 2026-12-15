@@ -24,11 +24,11 @@ export async function AppHeader({
         <Link href="/home" className="font-display text-sm font-bold tracking-tight text-ink">
           {title === "NutriLens" ? "NUTRILENS" : title}
         </Link>
-        <span className="hidden items-center rounded-sm border border-accent/30 bg-accent/10 px-1.5 py-0.5 text-[9px] uppercase tracking-[0.18em] text-accent sm:inline-flex">
+        <span className="hidden items-center rounded-sm border border-accent/30 bg-accent/10 px-1.5 py-0.5 text-[12px] uppercase tracking-[0.18em] text-accent sm:inline-flex">
           {dict.home.brandBadge}
         </span>
         {context && (
-          <span className="hidden items-center border-l border-hairline pl-2.5 text-[10px] tabular-nums text-subtle md:inline-flex">
+          <span className="hidden items-center border-l border-hairline pl-2.5 text-[12px] tabular-nums text-subtle md:inline-flex">
             {context}
           </span>
         )}
@@ -36,7 +36,7 @@ export async function AppHeader({
       <div className="flex items-center gap-2">
         {actions}
         <Link href="/account" aria-label={dict.header.openAccount}>
-          <Avatar name={name} src={image} className="size-8 text-[10px]" />
+          <Avatar name={name} src={image} className="size-8 text-[12px]" />
         </Link>
       </div>
     </header>

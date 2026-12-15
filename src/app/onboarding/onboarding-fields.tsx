@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 import { useT } from "@/lib/i18n/provider";
 
 export function Choice({ active, onClick, title, copy, suffix }: { active: boolean; onClick: () => void; title: string; copy?: string; suffix?: string }) {
-  return <button type="button" onClick={onClick} className={cn("flex min-h-14 w-full items-center gap-3 rounded-2xl border p-4 text-left transition-colors", active ? "border-amber-500/50 bg-amber-500/10" : "border-zinc-800 bg-zinc-900 hover:bg-zinc-800/70")}><div className="flex-1"><p className="text-sm font-bold text-zinc-100">{title}</p>{copy && <p className="mt-1 text-xs text-zinc-400">{copy}</p>}</div>{suffix && <span className="rounded-lg bg-zinc-800 px-2 py-1 text-[10px] font-bold text-zinc-400">{suffix}</span>}{active && <Check className="size-5 text-amber-400" />}</button>;
+  return <button type="button" onClick={onClick} className={cn("flex min-h-14 w-full items-center gap-3 rounded-2xl border p-4 text-left transition-colors", active ? "border-amber-500/50 bg-amber-500/10" : "border-zinc-800 bg-zinc-900 hover:bg-zinc-800/70")}><div className="flex-1"><p className="text-sm font-bold text-zinc-100">{title}</p>{copy && <p className="mt-1 text-xs text-zinc-400">{copy}</p>}</div>{suffix && <span className="rounded-lg bg-zinc-800 px-2 py-1 text-[12px] font-bold text-zinc-400">{suffix}</span>}{active && <Check className="size-5 text-amber-400" />}</button>;
 }
 
 export function ChoiceStep({ title, copy, children }: { title: string; copy: string; children: React.ReactNode }) {

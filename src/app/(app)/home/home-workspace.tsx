@@ -246,10 +246,10 @@ export function HomeWorkspace({
           <Link href="/home" className="font-display text-sm font-bold tracking-tight text-ink">
             NUTRILENS
           </Link>
-          <span className="hidden items-center rounded-sm border border-accent/30 bg-accent/10 px-1.5 py-0.5 text-[9px] uppercase tracking-[0.18em] text-accent sm:inline-flex">
+          <span className="hidden items-center rounded-sm border border-accent/30 bg-accent/10 px-1.5 py-0.5 text-[12px] uppercase tracking-[0.18em] text-accent sm:inline-flex">
             {t("home.brandBadge")}
           </span>
-          <span className="hidden items-center gap-1.5 border-l border-hairline pl-2.5 text-[10px] tabular-nums text-subtle lg:flex">
+          <span className="hidden items-center gap-1.5 border-l border-hairline pl-2.5 text-[12px] tabular-nums text-subtle lg:flex">
             <CalendarDays className="size-3" aria-hidden />
             {dateLabel} · {weekday}
           </span>
@@ -260,7 +260,7 @@ export function HomeWorkspace({
               <Link
                 href="/diary"
                 aria-label={t("home.ledgerView")}
-                className="inline-flex h-8 items-center gap-1.5 rounded-md px-2 text-[10px] uppercase tracking-wider text-subtle transition-colors hover:bg-raised hover:text-ink"
+                className="inline-flex h-8 items-center gap-1.5 rounded-md px-2 text-[12px] uppercase tracking-wider text-subtle transition-colors hover:bg-raised hover:text-ink"
               >
                 <NotebookText className="size-3.5" aria-hidden />
                 <span className="hidden md:inline">{t("home.ledgerView")}</span>
@@ -268,7 +268,7 @@ export function HomeWorkspace({
               <Link
                 href="/insights/weekly"
                 aria-label={t("home.weekView")}
-                className="inline-flex h-8 items-center gap-1.5 rounded-md px-2 text-[10px] uppercase tracking-wider text-subtle transition-colors hover:bg-raised hover:text-ink"
+                className="inline-flex h-8 items-center gap-1.5 rounded-md px-2 text-[12px] uppercase tracking-wider text-subtle transition-colors hover:bg-raised hover:text-ink"
               >
                 <ChartColumn className="size-3.5" aria-hidden />
                 <span className="hidden md:inline">{t("home.weekView")}</span>
@@ -277,14 +277,14 @@ export function HomeWorkspace({
             <button
               type="button"
               onClick={() => setDrawerOpen(true)}
-              className="inline-flex h-8 items-center gap-1.5 rounded-md border border-accent bg-accent px-2.5 text-[10px] font-semibold uppercase tracking-wider text-canvas transition-colors hover:bg-amber-300"
+              className="inline-flex h-8 items-center gap-1.5 rounded-md border border-accent bg-accent px-2.5 text-[12px] font-semibold uppercase tracking-wider text-canvas transition-colors hover:bg-amber-300"
             >
               <Plus className="size-3.5" aria-hidden />
               {t("home.logEntry")}
             </button>
           </div>
           <Link href="/account" aria-label={t("header.openAccount")}>
-            <Avatar name={userName} src={userImage} className="size-8 text-[10px]" />
+            <Avatar name={userName} src={userImage} className="size-8 text-[12px]" />
           </Link>
         </div>
       </header>
@@ -292,7 +292,7 @@ export function HomeWorkspace({
       <div className="mx-auto w-full max-w-[1500px]">
         <div className="flex flex-wrap items-end justify-between gap-3 border-b border-hairline px-5 py-4 md:px-7">
           <div>
-            <p className="text-[11px] uppercase tracking-[0.2em] text-accent">
+            <p className="text-[13px] uppercase tracking-[0.2em] text-accent">
               {dateLabel} · {weekday}
             </p>
             <h1 className="mt-1 font-display text-2xl font-bold tracking-tight text-ink md:text-[28px]">
@@ -305,7 +305,7 @@ export function HomeWorkspace({
               <span className="text-ink">{formatNumber(totals.calories, 0, locale)}</span> /{" "}
               {target ? formatNumber(target.calories, 0, locale) : "—"} {t("common.kcal")}
             </p>
-            <p className="mt-0.5 text-[10px] uppercase tracking-wider text-faint">
+            <p className="mt-0.5 text-[12px] uppercase tracking-wider text-faint">
               {percent === null
                 ? t("home.logFoodToStart")
                 : t("home.percentOfTarget", { percent: Math.round(percent) })}
@@ -318,7 +318,7 @@ export function HomeWorkspace({
             {message && (
               <p
                 role="alert"
-                className="border-b border-t border-red-500/20 bg-red-500/10 px-5 py-2 text-[11px] text-red-300 md:px-7"
+                className="border-b border-t border-red-500/20 bg-red-500/10 px-5 py-2 text-[13px] text-red-300 md:px-7"
               >
                 {message}
               </p>
@@ -343,7 +343,7 @@ export function HomeWorkspace({
                 <h2 className="font-display text-lg font-bold tracking-tight text-ink">
                   {t("home.dailyTargets")}
                 </h2>
-                <span className="text-[10px] tabular-nums text-faint">{date}</span>
+                <span className="text-[12px] tabular-nums text-faint">{date}</span>
               </div>
 
               <div className="mt-4">
@@ -352,13 +352,13 @@ export function HomeWorkspace({
                     <p className="text-3xl font-semibold leading-none tabular-nums text-ink">
                       {formatNumber(totals.calories, 0, locale)}
                     </p>
-                    <p className="mt-1.5 text-[10px] uppercase tracking-wider text-faint">
+                    <p className="mt-1.5 text-[12px] uppercase tracking-wider text-faint">
                       / {target ? formatNumber(target.calories, 0, locale) : "—"} {t("common.kcal")}
                     </p>
                   </div>
                   <p
                     className={cn(
-                      "text-right text-[10px] uppercase tracking-wider",
+                      "text-right text-[12px] uppercase tracking-wider",
                       remaining !== null && remaining < 0 ? "text-red-300" : "text-accent",
                     )}
                   >
@@ -374,7 +374,7 @@ export function HomeWorkspace({
                   </p>
                 </div>
                 <Progress className="mt-3" value={percent ?? 0} />
-                <div className="mt-2 flex justify-between text-[10px] text-faint">
+                <div className="mt-2 flex justify-between text-[12px] text-faint">
                   <span>
                     {target && percent !== null
                       ? t("home.percentOfTargetShort", { percent: Math.round(percent) })
@@ -392,7 +392,7 @@ export function HomeWorkspace({
                       : 0;
                   return (
                     <div key={macro.label}>
-                      <div className="flex justify-between text-[10px] tabular-nums">
+                      <div className="flex justify-between text-[12px] tabular-nums">
                         <span className="uppercase tracking-wider text-subtle">{macro.label}</span>
                         <span className="text-ink/80">
                           {formatNumber(macro.value, 1, locale)} /{" "}
@@ -406,7 +406,7 @@ export function HomeWorkspace({
                 })}
                 {showWater && (
                   <div>
-                    <div className="flex justify-between text-[10px] tabular-nums">
+                    <div className="flex justify-between text-[12px] tabular-nums">
                       <span className="uppercase tracking-wider text-subtle">{t("home.hydration")}</span>
                       <span className="text-ink/80">
                         {(hydrationMl / 1000).toFixed(2)} /{" "}
@@ -453,7 +453,7 @@ export function HomeWorkspace({
                         type="button"
                         onClick={() => quickWater(amount)}
                         disabled={busyKey.startsWith("water-")}
-                        className="inline-flex h-9 items-center justify-center gap-1 rounded-md border border-hairline bg-raised px-1.5 text-[10px] tabular-nums text-ink transition-colors hover:border-recovery/40 hover:text-recovery disabled:opacity-50"
+                        className="inline-flex h-9 items-center justify-center gap-1 rounded-md border border-hairline bg-raised px-1.5 text-[12px] tabular-nums text-ink transition-colors hover:border-recovery/40 hover:text-recovery disabled:opacity-50"
                       >
                         {busyKey === `water-${amount}` ? (
                           <Loader2 className="size-3 animate-spin" aria-hidden />
@@ -469,7 +469,7 @@ export function HomeWorkspace({
                       type="button"
                       onClick={removeTodayWater}
                       disabled={busyKey === "water-clear"}
-                      className="mt-2 inline-flex items-center gap-1 text-[10px] uppercase tracking-wider text-faint transition-colors hover:text-red-300 disabled:opacity-50"
+                      className="mt-2 inline-flex items-center gap-1 text-[12px] uppercase tracking-wider text-faint transition-colors hover:text-red-300 disabled:opacity-50"
                     >
                       <Trash2 className="size-3" aria-hidden />
                       {t("home.removeTodayWater")}
@@ -495,7 +495,7 @@ export function HomeWorkspace({
               <p className="mt-1.5 text-xs leading-5 text-subtle">{insightNarrative}</p>
             </Link>
 
-            <p className="px-5 py-4 text-[10px] leading-4 text-faint">
+            <p className="px-5 py-4 text-[12px] leading-4 text-faint">
               {t("home.aiDisclaimer")}
             </p>
           </aside>

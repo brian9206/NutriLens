@@ -89,7 +89,7 @@ export function ScanProgress({ scanId, initialStatus, source, mediaId, scannedAt
       <div className="absolute inset-0 bg-gradient-to-t from-zinc-950 via-transparent to-zinc-950/30" />
       <Link href="/diary" aria-label={t("diary.backToDiary")} className="absolute left-4 top-4 grid size-11 place-items-center rounded-full bg-zinc-950/75 text-zinc-200 backdrop-blur"><ArrowLeft className="size-5" /></Link>
       <div className="absolute inset-x-5 bottom-4 flex items-end justify-between gap-2">
-        <div><Badge className="bg-zinc-950/70">{t("diary.fromScan", { source: sourceLabel(source, t) })}</Badge><p className="mt-2 text-[10px] text-zinc-400">{formatDateTime(scannedAt, timezone, locale)}</p></div>
+        <div><Badge className="bg-zinc-950/70">{t("diary.fromScan", { source: sourceLabel(source, t) })}</Badge><p className="mt-2 text-[12px] text-zinc-400">{formatDateTime(scannedAt, timezone, locale)}</p></div>
         <Badge className="bg-zinc-950/70">{statusLabel(status, t)}</Badge>
       </div>
     </div>
@@ -106,6 +106,6 @@ export function ScanProgress({ scanId, initialStatus, source, mediaId, scannedAt
       <Button size="sm" variant="ghost" disabled={Boolean(busy)} onClick={() => act("delete")} aria-label={t("actions.deleteScan")}><Trash2 className="size-4 text-red-400" /></Button>
     </div>
     {error && <p role="alert" className="mt-3 rounded-xl bg-red-500/10 p-3 text-xs text-red-300">{error}</p>}
-    <p className="mt-5 text-center text-[10px] leading-4 text-zinc-600"><Link href="/diary" className="underline">{t("diary.backToDiary")}</Link></p>
+    <p className="mt-5 text-center text-[12px] leading-4 text-zinc-600"><Link href="/diary" className="underline">{t("diary.backToDiary")}</Link></p>
   </>;
 }

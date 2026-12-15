@@ -40,7 +40,7 @@ export function AccountActions({ offlineCache, hydrationReminders, weeklySummary
     <Card className="mt-0">
       <h2 className="flex items-center gap-2 font-display text-base font-bold"><Droplets className="size-4 text-cyan-400" />{t("accountActions.tracking")}</h2>
       <label className="mt-3 flex min-h-11 items-center justify-between gap-3 text-xs text-zinc-400">{t("accountActions.waterTracking")}<input type="checkbox" checked={water} onChange={(e) => { setWater(e.target.checked); savePreferences({ cache, reminders, weekly, water: e.target.checked }); }} className="size-5 accent-amber-500" /></label>
-      <p className="mt-1 text-[10px] leading-4 text-zinc-600">{t("accountActions.waterTrackingCopy")}</p>
+      <p className="mt-1 text-[12px] leading-4 text-zinc-600">{t("accountActions.waterTrackingCopy")}</p>
     </Card>
     <Card className="mt-0">
       <h2 className="flex items-center gap-2 font-display text-base font-bold"><Database className="size-4 text-cyan-400" />{t("accountActions.localData")}</h2>
@@ -51,7 +51,7 @@ export function AccountActions({ offlineCache, hydrationReminders, weeklySummary
       <h2 className="flex items-center gap-2 font-display text-base font-bold"><Bell className="size-4 text-amber-400" />{t("accountActions.notifications")}</h2>
       {water && <label className="mt-3 flex min-h-11 items-center justify-between gap-3 text-xs text-zinc-400">{t("accountActions.hydrationReminders")}<input type="checkbox" checked={reminders} onChange={(e) => { setReminders(e.target.checked); savePreferences({ cache, reminders: e.target.checked, weekly, water }); }} className="size-5 accent-amber-500" /></label>}
       <label className={`flex min-h-11 items-center justify-between gap-3 text-xs text-zinc-400 ${water ? "" : "mt-3"}`}>{t("accountActions.weeklySummary")}<input type="checkbox" checked={weekly} onChange={(e) => { setWeekly(e.target.checked); savePreferences({ cache, reminders, weekly: e.target.checked, water }); }} className="size-5 accent-amber-500" /></label>
-      <p className="mt-1 text-[10px] text-zinc-600">{t("accountActions.notificationsNote")} {busy === "prefs" ? t("accountActions.saving") : ""}</p>
+      <p className="mt-1 text-[12px] text-zinc-600">{t("accountActions.notificationsNote")} {busy === "prefs" ? t("accountActions.saving") : ""}</p>
       <PushToggle publicKey={vapidPublicKey} />
     </Card>
     <Card className="mt-0 border-red-500/20 lg:col-span-2">

@@ -108,7 +108,7 @@ export async function EntryDetailView({
             )}
             {owner && (
               <div className="flex min-w-0 items-center gap-2 rounded-full bg-zinc-950/75 py-1 pl-1 pr-3 backdrop-blur">
-                <Avatar name={owner.name} src={owner.image} className="size-7 text-[10px]" />
+                <Avatar name={owner.name} src={owner.image} className="size-7 text-[12px]" />
                 <span className="truncate text-xs font-semibold text-zinc-200">{owner.name}</span>
               </div>
             )}
@@ -119,7 +119,7 @@ export async function EntryDetailView({
             <Badge className="bg-amber-500/10 text-amber-300">
               {mealLabel(entry.meal, t)}
             </Badge>
-            <p className="mt-2 text-[10px] text-zinc-400">
+            <p className="mt-2 text-[12px] text-zinc-400">
               {formatDateTime(entry.consumedAt, timezone, locale)}
             </p>
           </div>
@@ -162,7 +162,7 @@ export async function EntryDetailView({
       <section className="mt-4 rounded-2xl border border-zinc-800 bg-zinc-900 p-5 md:p-6">
         <div className="md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] md:items-start md:gap-6">
           <div>
-            <p className="text-[10px] font-bold uppercase tracking-widest text-zinc-500">
+            <p className="text-[12px] font-bold uppercase tracking-widest text-zinc-500">
               {t("diary.caloriesHeader", { serving: amount })}
             </p>
             <p className="mt-1 font-display text-5xl font-extrabold tabular">
@@ -184,7 +184,7 @@ export async function EntryDetailView({
                     {unit}
                   </span>
                 </p>
-                <p className="text-[9px] uppercase tracking-wide text-zinc-500">
+                <p className="text-[12px] uppercase tracking-wide text-zinc-500">
                   {label}
                 </p>
                 <div className={`mt-1 h-0.5 rounded ${color}`} />
@@ -193,13 +193,13 @@ export async function EntryDetailView({
           </div>
         </div>
         {food?.rating && (
-          <p className="mt-3 flex gap-2 text-[10px] leading-4 text-zinc-500">
+          <p className="mt-3 flex gap-2 text-[12px] leading-4 text-zinc-500">
             <Info className="mt-0.5 size-3 shrink-0" />
             {dict.scanDetail.ratingDisclaimer}
           </p>
         )}
         {note && (
-          <p className="mt-3 text-[10px] leading-4 text-zinc-500">{note}</p>
+          <p className="mt-3 text-[12px] leading-4 text-zinc-500">{note}</p>
         )}
       </section>
 
@@ -235,7 +235,7 @@ export async function EntryDetailView({
       )}
       {actions}
       {footnote && (
-        <p className="mt-5 text-center text-[10px] leading-4 text-zinc-600">
+        <p className="mt-5 text-center text-[12px] leading-4 text-zinc-600">
           {footnote}
         </p>
       )}
@@ -287,7 +287,7 @@ async function ScanAnalysis({
       )}
 
       <div className="mt-3 rounded-xl bg-zinc-800 p-4">
-        <p className="text-[10px] font-bold uppercase tracking-widest text-zinc-500">
+        <p className="text-[12px] font-bold uppercase tracking-widest text-zinc-500">
           {t("scanDetail.caloriesHeader", { serving: food.servingDescription })}
         </p>
         <p className="mt-1 font-display text-3xl font-extrabold tabular">
@@ -296,10 +296,10 @@ async function ScanAnalysis({
             {dict.common.kcal}
           </span>
         </p>
-        <p className="mt-1 text-[10px] text-zinc-500">
+        <p className="mt-1 text-[12px] text-zinc-500">
           {food.basis === "PER_100G" ? d.per100g : d.perServing}
         </p>
-        <div className="mt-3 grid grid-cols-4 gap-1 text-center text-[10px]">
+        <div className="mt-3 grid grid-cols-4 gap-1 text-center text-[12px]">
           <Metric
             label={dict.scanDetail.protein}
             value={food.proteinGrams}
@@ -337,7 +337,7 @@ async function ScanAnalysis({
                   {formatNumber(micro.amount, 2, locale)} {micro.unit}
                 </p>
                 {micro.percentDailyValue != null && (
-                  <p className="text-[10px] text-zinc-600">
+                  <p className="text-[12px] text-zinc-600">
                     {t("scanDetail.percentDv", {
                       percent: micro.percentDailyValue,
                     })}
@@ -391,7 +391,7 @@ async function ScanAnalysis({
               <div key={alt.name} className="rounded-xl bg-zinc-800 p-3">
                 <p className="text-sm font-bold text-amber-300">{alt.name}</p>
                 <p className="mt-1 text-xs text-zinc-400">{alt.reason}</p>
-                <div className="mt-2 grid grid-cols-4 gap-1 text-center text-[10px]">
+                <div className="mt-2 grid grid-cols-4 gap-1 text-center text-[12px]">
                   <Metric
                     label={dict.common.kcal}
                     value={alt.calories}
@@ -403,7 +403,7 @@ async function ScanAnalysis({
                 </div>
                 {showAllergens && (
                   <p
-                    className={`mt-2 text-[10px] ${alt.allergens?.length ? "text-red-300" : "text-zinc-500"}`}
+                    className={`mt-2 text-[12px] ${alt.allergens?.length ? "text-red-300" : "text-zinc-500"}`}
                   >
                     {alt.allergens?.length
                       ? t("scanDetail.allergenConflictPrefix", {
@@ -439,7 +439,7 @@ async function ScanAnalysis({
             {reviewNotes.map((reviewNote) => (
               <li
                 key={reviewNote}
-                className="rounded-lg bg-amber-500/10 px-2.5 py-2 text-[11px] leading-4 text-amber-300"
+                className="rounded-lg bg-amber-500/10 px-2.5 py-2 text-[13px] leading-4 text-amber-300"
               >
                 {reviewNote}
               </li>

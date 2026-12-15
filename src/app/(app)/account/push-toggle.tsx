@@ -34,5 +34,5 @@ export function PushToggle({ publicKey }: { publicKey?: string }) {
     setMessage(response.ok ? t("push.testSent") : body.error?.message || t("push.couldNotSend"));
     setBusy(false);
   }
-  return <div className="mt-2 flex flex-wrap gap-2"><Button size="sm" disabled={busy} onClick={enable}>{t("push.enable")}</Button><Button size="sm" variant="outline" disabled={busy} onClick={test}>{t("push.sendTest")}</Button>{message && <p className="w-full text-[10px] text-zinc-400">{message}</p>}</div>;
+  return <div className="mt-2 flex flex-wrap gap-2"><Button size="sm" disabled={busy} onClick={enable}>{t("push.enable")}</Button><Button size="sm" variant="outline" disabled={busy} onClick={test}>{t("push.sendTest")}</Button>{message && <p className="w-full text-[12px] text-zinc-400">{message}</p>}</div>;
 }

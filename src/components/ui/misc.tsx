@@ -2,11 +2,11 @@ import type { HTMLAttributes, LabelHTMLAttributes, ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 export function Label({ className, ...props }: LabelHTMLAttributes<HTMLLabelElement>) {
-  return <label className={cn("mb-1.5 block text-[10px] font-medium uppercase tracking-[0.14em] text-subtle", className)} {...props} />;
+  return <label className={cn("mb-1.5 block text-[12px] font-medium uppercase tracking-[0.14em] text-subtle", className)} {...props} />;
 }
 
 export function Badge({ className, ...props }: HTMLAttributes<HTMLSpanElement>) {
-  return <span className={cn("inline-flex items-center rounded-sm border border-hairline bg-raised px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wider text-subtle", className)} {...props} />;
+  return <span className={cn("inline-flex items-center rounded-sm border border-hairline bg-raised px-1.5 py-0.5 text-[12px] font-medium uppercase tracking-wider text-subtle", className)} {...props} />;
 }
 
 export function Progress({ value, className, indicatorClassName }: { value: number; className?: string; indicatorClassName?: string }) {

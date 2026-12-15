@@ -183,7 +183,7 @@ export function ScannerClient() {
         disabled={tabsLocked}
         onKeyDown={(event) => onTabKeyDown(event, index)}
         onClick={() => changeMode(id)}
-        className={cn("flex min-h-12 min-w-0 flex-col items-center justify-center gap-1 rounded-md px-1 text-[10px] uppercase tracking-wider transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 disabled:pointer-events-none disabled:opacity-50", mode === id ? "bg-raised text-accent" : "text-subtle hover:text-ink")}
+        className={cn("flex min-h-12 min-w-0 flex-col items-center justify-center gap-1 rounded-md px-1 text-[12px] uppercase tracking-wider transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 disabled:pointer-events-none disabled:opacity-50", mode === id ? "bg-raised text-accent" : "text-subtle hover:text-ink")}
       ><Icon className="size-4" aria-hidden />{label}</button>)}
     </div>
 
@@ -199,7 +199,7 @@ export function ScannerClient() {
         {mode === "TEXT" && <div>
           <Label htmlFor="food-text">{t("scanner.describeLabel")}</Label>
           <Textarea id="food-text" value={text} onChange={(e) => setText(e.target.value)} maxLength={2000} rows={6} placeholder={t("scanner.describePlaceholder")} disabled={busy === "submit"} />
-          <p className="mt-1 text-right text-[10px] tabular-nums text-faint">{text.length}/2000</p>
+          <p className="mt-1 text-right text-[12px] tabular-nums text-faint">{text.length}/2000</p>
         </div>}
       </div>
     </section>

@@ -112,7 +112,7 @@ export default async function WeeklyInsightPage({
         <Card className="mt-4">
           <div className="flex items-center justify-between gap-3">
             <h2 className="font-display text-base font-bold">{range}</h2>
-            <span className="inline-flex items-center gap-1.5 text-[10px] text-violet-300">
+            <span className="inline-flex items-center gap-1.5 text-[12px] text-violet-300">
               <span className="h-0.5 w-4 rounded bg-violet-400" aria-hidden />
               {w.targetLine}
             </span>
@@ -124,7 +124,7 @@ export default async function WeeklyInsightPage({
             labels={chartLabels}
           />
           {report.totals.partial && (
-            <p className="mt-2 text-[10px] text-amber-500/90">
+            <p className="mt-2 text-[12px] text-amber-500/90">
               {w.partialNote}
             </p>
           )}
@@ -133,7 +133,7 @@ export default async function WeeklyInsightPage({
         <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
           <Card>
             <Flame className="size-5 text-amber-400" />
-            <p className="mt-3 text-[10px] uppercase tracking-widest text-zinc-500">
+            <p className="mt-3 text-[12px] uppercase tracking-widest text-zinc-500">
               {w.totalCalories}
             </p>
             <p className="font-display text-2xl font-extrabold tabular">
@@ -144,7 +144,7 @@ export default async function WeeklyInsightPage({
               </span>
             </p>
             {report.totals.partial && (
-              <p className="mt-1 text-[10px] text-amber-500/90">
+              <p className="mt-1 text-[12px] text-amber-500/90">
                 {w.partialShort}
               </p>
             )}
@@ -154,7 +154,7 @@ export default async function WeeklyInsightPage({
             {tone === "over" && <TrendingUp className={`size-5 ${toneClass[tone]}`} />}
             {tone === "even" && <Minus className={`size-5 ${toneClass[tone]}`} />}
             {tone === "unknown" && <Scale className={`size-5 ${toneClass[tone]}`} />}
-            <p className="mt-3 text-[10px] uppercase tracking-widest text-zinc-500">
+            <p className="mt-3 text-[12px] uppercase tracking-widest text-zinc-500">
               {w.calorieDifference}
             </p>
             <p
@@ -170,23 +170,23 @@ export default async function WeeklyInsightPage({
                 </span>
               )}
             </p>
-            <p className={`mt-1 text-[11px] font-semibold ${toneClass[tone]}`}>
+            <p className={`mt-1 text-[13px] font-semibold ${toneClass[tone]}`}>
               {report.totals.difference === null
                 ? w.differenceUnknown
                 : differenceLabel}
             </p>
             {report.totals.difference === null ? (
-              <p className="mt-1 text-[10px] text-zinc-600">{w.noLoggedDays}</p>
+              <p className="mt-1 text-[12px] text-zinc-600">{w.noLoggedDays}</p>
             ) : (
               <>
-                <p className="mt-1 text-[10px] text-zinc-600">
+                <p className="mt-1 text-[12px] text-zinc-600">
                   {t("weekly.comparedDays", {
                     logged: report.totals.loggedDays,
                     target: formatNumber(report.totals.target, 0, locale),
                   })}
                 </p>
                 {report.totals.unknownDays > 0 && (
-                  <p className="mt-1 text-[10px] text-amber-500/90">
+                  <p className="mt-1 text-[12px] text-amber-500/90">
                     {t("weekly.unknownDaysNote", {
                       count: report.totals.unknownDays,
                     })}
@@ -198,7 +198,7 @@ export default async function WeeklyInsightPage({
 
           <Card>
             <Utensils className="size-5 text-emerald-400" />
-            <p className="mt-3 text-[10px] uppercase tracking-widest text-zinc-500">
+            <p className="mt-3 text-[12px] uppercase tracking-widest text-zinc-500">
               {i.loggedDays}
             </p>
             <p className="font-display text-3xl font-extrabold tabular">
@@ -208,7 +208,7 @@ export default async function WeeklyInsightPage({
           </Card>
           <Card>
             <Flame className="size-5 text-amber-400" />
-            <p className="mt-3 text-[10px] uppercase tracking-widest text-zinc-500">
+            <p className="mt-3 text-[12px] uppercase tracking-widest text-zinc-500">
               {i.averageOnLoggedDays}
             </p>
             <p className="font-display text-3xl font-extrabold tabular">
@@ -219,7 +219,7 @@ export default async function WeeklyInsightPage({
           {showWater && (
             <Card>
               <Droplets className="size-5 text-cyan-400" />
-              <p className="mt-3 text-[10px] uppercase tracking-widest text-zinc-500">
+              <p className="mt-3 text-[12px] uppercase tracking-widest text-zinc-500">
                 {i.waterLogged}
               </p>
               <p className="font-display text-3xl font-extrabold tabular">
@@ -235,7 +235,7 @@ export default async function WeeklyInsightPage({
           )}
           <Card>
             <Utensils className="size-5 text-violet-400" />
-            <p className="mt-3 text-[10px] uppercase tracking-widest text-zinc-500">
+            <p className="mt-3 text-[12px] uppercase tracking-widest text-zinc-500">
               {i.proteinLogged}
             </p>
             <p className="font-display text-3xl font-extrabold tabular">
@@ -255,7 +255,7 @@ export default async function WeeklyInsightPage({
           <p className="mt-2 text-sm leading-6 text-zinc-400">
             {report.narrative}
           </p>
-          <p className="mt-4 text-[10px] text-zinc-600">{i.disclaimer}</p>
+          <p className="mt-4 text-[12px] text-zinc-600">{i.disclaimer}</p>
         </Card>
         {report.metrics.topFoods.length > 0 && (
           <Card className="mt-0">

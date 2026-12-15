@@ -66,7 +66,7 @@ export function LanguageSelect() {
           </button>
         ))}
       </div>
-      <p className="mt-2 text-[10px] text-zinc-500" aria-live="polite">{busy ? t("account.languageSaving") : message}</p>
+      <p className="mt-2 text-[12px] text-zinc-500" aria-live="polite">{busy ? t("account.languageSaving") : message}</p>
     </Card>
   );
 }

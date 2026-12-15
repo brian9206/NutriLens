@@ -68,6 +68,6 @@ export function EntryActions({ entry }: { entry: DiaryEntryDto }) {
       </>}
     </div>
     {message && <p className="mt-2 text-xs text-zinc-400">{message}</p>}
-    {entry.scanId && <p className="mt-3 text-[10px] leading-4 text-zinc-600">{t("diary.deleteEntryHint")}</p>}
+    {entry.scanId && <p className="mt-3 text-[12px] leading-4 text-zinc-600">{t("diary.deleteEntryHint")}</p>}
   </div>;
 }

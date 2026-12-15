@@ -69,6 +69,7 @@ export function MealScanner({
   const [error, setError] = useState("");
   const [items, setItems] = useState<AlbumItem[]>([]);
   const [batchBusy, setBatchBusy] = useState(false);
+  const [batchStarted, setBatchStarted] = useState(false);
   const [deleting, setDeleting] = useState<Set<string>>(new Set());
 
   const previewUrls = useRef<Set<string>>(new Set());
@@ -187,6 +188,7 @@ export function MealScanner({
     const pending = itemsRef.current.filter((item) => item.phase === "pending");
     if (!pending.length) return;
     setError("");
+    setBatchStarted(true);
     setBatchBusy(true);
     try {
       for (const item of pending) {
@@ -285,7 +287,8 @@ export function MealScanner({
   const completedWithKcal = items.filter((item) => item.phase === "completed" && item.result?.calories != null);
   const totalKcal = completedWithKcal.reduce((sum, item) => sum + (item.result?.calories ?? 0), 0);
   const pendingCount = items.filter((item) => item.phase === "pending").length;
-  const scanning = batchBusy || items.some((item) => item.phase === "uploading" || item.phase === "processing");
+  // Once a batch has been submitted, the entry buttons stay hidden even after it finishes.
+  const scanning = batchStarted;
 
   return (
     <div className={cn("space-y-4", className)}>

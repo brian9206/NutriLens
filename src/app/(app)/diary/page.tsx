@@ -47,7 +47,7 @@ export default async function DiaryPage({ searchParams }: { searchParams: Promis
       </div>
     </div>
     <div className="mt-5 flex items-center justify-between rounded-lg border border-hairline bg-panel p-1"><Link href={`/diary?date=${previous.toISOString().slice(0, 10)}`} className="min-h-10 rounded-md px-3 py-2.5 text-[12px] uppercase tracking-wider text-subtle hover:text-ink">{d.previous}</Link><span className="text-sm font-semibold tabular-nums text-ink">{date}</span><Link href={`/diary?date=${next.toISOString().slice(0, 10)}`} className="min-h-10 rounded-md px-3 py-2.5 text-[12px] uppercase tracking-wider text-subtle hover:text-ink">{d.next}</Link></div>
-    <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-3">
+    <div className={`mt-4 grid grid-cols-2 gap-3 ${showWater ? "lg:grid-cols-5" : "lg:grid-cols-4"}`}>
       <div className="rounded-lg border border-hairline bg-panel p-4">
         <p className="text-[12px] uppercase tracking-[0.16em] text-faint">{d.calories}</p>
         <p className="mt-1 text-2xl font-semibold tabular-nums text-ink">{formatNumber(dashboard.totals.calories, 0, locale)}</p>

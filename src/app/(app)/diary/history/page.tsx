@@ -44,11 +44,11 @@ export default async function DiaryHistoryPage({ searchParams }: { searchParams:
     <form className="mt-5 grid gap-2 md:grid-cols-[minmax(0,1fr)_auto] md:items-start" action="/diary/history">
       <div className="relative"><Search className="absolute left-3 top-3.5 size-4 text-zinc-500" /><Input name="q" defaultValue={params.q} placeholder={d.historySearch} className="pl-9" /></div>
       <div className="flex gap-2">
-        <select name="meal" defaultValue={meal ?? ""} aria-label={d.meal} className="h-11 min-w-0 flex-1 rounded-xl border border-zinc-800 bg-zinc-900 px-3 text-xs text-zinc-300 md:w-40 md:flex-none">
+        <select name="meal" defaultValue={meal ?? ""} aria-label={d.meal} className="h-10 min-w-0 flex-1 rounded-md border border-hairline bg-raised px-3 text-xs text-ink md:w-40 md:flex-none">
           <option value="">{d.allMeals}</option>
           {MEAL_VALUES.map((value) => <option key={value} value={value}>{mealLabel(value, t)}</option>)}
         </select>
-        <select name="bookmarked" defaultValue={bookmarked ? "true" : ""} aria-label={d.historyBookmarked} className="h-11 min-w-0 flex-1 rounded-xl border border-zinc-800 bg-zinc-900 px-3 text-xs text-zinc-300 md:w-36 md:flex-none">
+        <select name="bookmarked" defaultValue={bookmarked ? "true" : ""} aria-label={d.historyBookmarked} className="h-10 min-w-0 flex-1 rounded-md border border-hairline bg-raised px-3 text-xs text-ink md:w-36 md:flex-none">
           <option value="">{d.allEntries}</option><option value="true">{d.historyBookmarked}</option>
         </select>
         <Button type="submit" variant="secondary" className="shrink-0">{d.filter}</Button>

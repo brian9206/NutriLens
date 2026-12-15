@@ -28,7 +28,7 @@ export function TargetForm({ waterTracking, defaultHydrationMl }: { waterTrackin
     <div><Label>{t("targets.dailyCaloriesKcal")}</Label><Input type="number" min="1" max="20000" value={values.calories} onChange={set("calories")} required /></div>
     <div className="grid grid-cols-3 gap-2 md:col-span-2"><div><Label>{t("targets.proteinG")}</Label><Input type="number" min="0" value={values.proteinGrams} onChange={set("proteinGrams")} required /></div><div><Label>{t("targets.carbsG")}</Label><Input type="number" min="0" value={values.carbsGrams} onChange={set("carbsGrams")} required /></div><div><Label>{t("targets.fatsG")}</Label><Input type="number" min="0" value={values.fatsGrams} onChange={set("fatsGrams")} required /></div></div>
     {waterTracking && <div><Label>{t("targets.dailyWaterMl")}</Label><Input type="number" min="1" max="20000" value={values.hydrationMl} onChange={set("hydrationMl")} required /></div>}
-    {error && <p role="alert" className="rounded-xl bg-red-500/10 p-3 text-xs text-red-300 md:col-span-2">{error}</p>}
+    {error && <p role="alert" className="rounded-md border border-red-500/20 bg-red-500/10 p-3 text-xs text-red-300 md:col-span-2">{error}</p>}
     <Button className="w-full md:col-span-2 md:w-auto md:justify-self-start" size="lg" type="submit" disabled={busy}>{busy && <Loader2 className="size-4 animate-spin" />}{t("targets.save")}</Button>
   </form>;
 }

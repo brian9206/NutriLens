@@ -62,7 +62,7 @@ export function EntryActions({ entry }: { entry: DiaryEntryDto }) {
     <div className="flex flex-wrap gap-2">
       <Button variant="secondary" size="sm" onClick={logAgain} disabled={busy === "again"}>{busy === "again" ? <Loader2 className="size-4 animate-spin" /> : <Copy className="size-4" />}{t("diary.logAgain")}</Button>
       {entry.scanId && <>
-        <Button variant="outline" size="sm" onClick={toggleBookmark} disabled={busy === "bookmark"}><Bookmark className={saved ? "size-4 fill-violet-400 text-violet-400" : "size-4"} />{saved ? t("actions.saved") : t("actions.save")}</Button>
+        <Button variant="outline" size="sm" onClick={toggleBookmark} disabled={busy === "bookmark"}><Bookmark className={saved ? "size-4 fill-accent text-accent" : "size-4"} />{saved ? t("actions.saved") : t("actions.save")}</Button>
         <Button variant="outline" size="sm" onClick={share} disabled={busy === "share"}><Share2 className="size-4" />{t("actions.share")}</Button>
         <Button variant="ghost" size="icon" onClick={removeScan} disabled={busy === "delete"} aria-label={t("actions.deleteScan")}><Trash2 className="size-4 text-red-400" /></Button>
       </>}

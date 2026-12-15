@@ -170,7 +170,7 @@ export function ScannerClient() {
   const tabsLocked = busy === "ocr" || busy === "submit";
 
   return <div className="mt-6 lg:max-w-4xl">
-    <div role="tablist" aria-label={t("scanner.scanInput")} className="grid grid-cols-4 gap-1 rounded-2xl bg-zinc-900 p-1">
+    <div role="tablist" aria-label={t("scanner.scanInput")} className="grid grid-cols-4 gap-1 rounded-lg border border-hairline bg-panel p-1">
       {tabs.map(({ id, label, icon: Icon }, index) => <button
         key={id}
         ref={(node) => { tabRefs.current[index] = node; }}
@@ -183,13 +183,13 @@ export function ScannerClient() {
         disabled={tabsLocked}
         onKeyDown={(event) => onTabKeyDown(event, index)}
         onClick={() => changeMode(id)}
-        className={cn("flex min-h-12 min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 text-[11px] font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/60 disabled:pointer-events-none disabled:opacity-50 sm:text-xs", mode === id ? "bg-zinc-800 text-amber-300" : "text-zinc-400 hover:text-zinc-200")}
+        className={cn("flex min-h-12 min-w-0 flex-col items-center justify-center gap-1 rounded-md px-1 font-mono text-[10px] uppercase tracking-wider transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 disabled:pointer-events-none disabled:opacity-50", mode === id ? "bg-raised text-accent" : "text-subtle hover:text-ink")}
       ><Icon className="size-4" aria-hidden />{label}</button>)}
     </div>
 
-    <section id="scanner-panel" role="tabpanel" aria-labelledby={`scanner-tab-${mode.toLowerCase()}`} aria-busy={Boolean(busy)} tabIndex={0} className="mt-3 rounded-2xl border border-zinc-800 bg-zinc-900 p-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/50 sm:p-5">
+    <section id="scanner-panel" role="tabpanel" aria-labelledby={`scanner-tab-${mode.toLowerCase()}`} aria-busy={Boolean(busy)} tabIndex={0} className="mt-3 rounded-lg border border-hairline bg-panel p-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 sm:p-5">
       <h2 className="font-display text-lg font-bold">{t(info.title)}</h2>
-      <p className="mt-1 text-sm leading-6 text-zinc-400">{t(info.hint)}</p>
+      <p className="mt-1 text-sm leading-6 text-subtle">{t(info.hint)}</p>
 
       <div className="mt-4">
         {(mode === "IMAGE" || mode === "LABEL_OCR") && <ImageInput {...{ mode, file, preview, ocr, ocrConfidence, ocrProgress, busy, setOcr }} onSelect={selectFile} onClear={clearFile} onOcr={recognize} />}
@@ -199,12 +199,12 @@ export function ScannerClient() {
         {mode === "TEXT" && <div>
           <Label htmlFor="food-text">{t("scanner.describeLabel")}</Label>
           <Textarea id="food-text" value={text} onChange={(e) => setText(e.target.value)} maxLength={2000} rows={6} placeholder={t("scanner.describePlaceholder")} disabled={busy === "submit"} />
-          <p className="mt-1 text-right text-[10px] text-zinc-500">{text.length}/2000</p>
+          <p className="mt-1 text-right font-mono text-[10px] tabular-nums text-faint">{text.length}/2000</p>
         </div>}
       </div>
     </section>
 
-    {error && <p role="alert" className="mt-3 rounded-xl bg-red-500/10 p-3 text-sm text-red-300">{error}</p>}
+    {error && <p role="alert" className="mt-3 rounded-md border border-red-500/20 bg-red-500/10 p-3 text-sm text-red-300">{error}</p>}
 
     {mode === "IMAGE"
       ? error && file && !busy && <Button className="mt-5 w-full" size="lg" onClick={retryPhoto}><RefreshCw className="size-4" />{t("scanner.retryUpload")}</Button>

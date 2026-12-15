@@ -50,7 +50,7 @@ export default async function WeekHistoryPage({ searchParams }: { searchParams: 
             <Link
               key={week.start}
               href={current ? "/insights/weekly" : `/insights/weekly?start=${week.start}`}
-              className="flex items-center gap-3 rounded-2xl border border-zinc-800 bg-zinc-900 p-3 hover:border-zinc-700"
+              className="flex items-center gap-3 rounded-lg border border-hairline bg-panel p-3 hover:border-accent/40"
             >
               <div className="min-w-0 flex-1">
                 <p className="truncate text-xs font-semibold text-zinc-300">{formatWeekRange(week.start, locale)}</p>

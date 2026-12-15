@@ -44,7 +44,7 @@ export default async function AccountPage() {
 
     <Card className="mt-0"><h2 className="font-display text-base font-bold">{acc.nutritionTargets}</h2>{target ? <div className="mt-2 grid grid-cols-2 gap-2 text-xs text-zinc-400"><p>{acc.calories}: <strong className="text-zinc-200">{target.calories} {dict.common.kcal}</strong></p><p>{acc.protein}: <strong className="text-zinc-200">{Number(target.proteinGrams)} {dict.common.grams}</strong></p><p>{acc.carbs}: <strong className="text-zinc-200">{Number(target.carbsGrams)} {dict.common.grams}</strong></p><p>{acc.fats}: <strong className="text-zinc-200">{Number(target.fatsGrams)} {dict.common.grams}</strong></p>{waterTracking && <p>{acc.water}: <strong className="text-zinc-200">{target.hydrationMl} {dict.common.ml}</strong></p>}</div> : <p className="mt-2 text-xs text-zinc-500">{acc.noTargetSet}</p>}<Button asChild size="sm" variant="outline" className="mt-3"><Link href="/account/targets">{acc.newTargetVersion}</Link></Button></Card>
 
-    <nav className="mt-0 overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-900">
+    <nav className="mt-0 overflow-hidden rounded-lg border border-hairline bg-panel">
       <AccountLink href="/account/sessions" icon={<Shield className="size-4" />} label={acc.privacySessions} copy={t("account.activeSessions", { count: sessions })} />
       <AccountLink href="/account/help" icon={<UserRound className="size-4" />} label={acc.help} copy={acc.helpCopy} />
       <AccountLink href="/diary" icon={<ChevronRight className="size-4" />} label={acc.foodDiary} copy={acc.foodDiaryCopy} />

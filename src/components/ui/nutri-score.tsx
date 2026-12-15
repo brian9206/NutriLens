@@ -36,6 +36,31 @@ function chevron(index: number) {
   return `${points.join(" ")} Z`;
 }
 
+/** Compact grade chip for list rows: just the letter in its band color. */
+export function NutriScoreBadge({
+  rating,
+  className,
+}: {
+  rating: string;
+  className?: string;
+}) {
+  const normalized = rating.trim().toUpperCase();
+  const band = BANDS.find((item) => item.letter === normalized.charAt(0));
+  if (!band) return null;
+  return (
+    <span
+      className={cn(
+        "inline-flex shrink-0 items-center justify-center rounded-md px-1.5 py-0.5 text-xs font-extrabold leading-none",
+        className,
+      )}
+      style={{ backgroundColor: band.color, color: band.ink }}
+      title={`Nutri-Score ${normalized}`}
+    >
+      {normalized}
+    </span>
+  );
+}
+
 export function NutriScore({
   rating,
   className,

@@ -16,7 +16,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/misc";
-import { NutriScore } from "@/components/ui/nutri-score";
+import { NutriScoreBadge } from "@/components/ui/nutri-score";
 import { cn, formatNumber } from "@/lib/utils";
 import { useLocale, useT } from "@/lib/i18n/provider";
 import { createScan, deleteScan, getScan, retryScan, uploadImage } from "./scanner-utils";
@@ -457,7 +457,7 @@ export function MealScanner({
                     </div>
                     {item.phase === "completed" && result && (
                       <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                        {result.rating && <NutriScore rating={result.rating} className="mr-1 [&>svg]:h-4" />}
+                        {result.rating && <NutriScoreBadge rating={result.rating} />}
                         <Badge>{formatNumber(result.calories, 0, locale)} {t("common.kcal")}</Badge>
                         <Badge>P {formatNumber(result.proteinGrams, 1, locale)}{t("common.grams")}</Badge>
                         <Badge>C {formatNumber(result.carbsGrams, 1, locale)}{t("common.grams")}</Badge>

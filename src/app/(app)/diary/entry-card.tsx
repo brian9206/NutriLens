@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ImageIcon } from "lucide-react";
 import { Badge } from "@/components/ui/misc";
-import { NutriScore } from "@/components/ui/nutri-score";
+import { NutriScoreBadge } from "@/components/ui/nutri-score";
 import { formatDateTime, formatNumber } from "@/lib/utils";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { createTranslator } from "@/lib/i18n/t";
@@ -37,10 +37,12 @@ export async function EntryCard({ entry, timezone, locale }: { entry: DiaryEntry
           {entry.bookmarked && <Badge className="border-recovery/30 bg-recovery/10 text-recovery">{t("actions.saved")}</Badge>}
         </span>
       </span>
-      <span className="shrink-0 text-right">
-        {entry.rating && <NutriScore rating={entry.rating} className="mb-1 [&>svg]:h-4" />}
-        <span className="block text-base font-semibold tabular-nums text-accent">{formatNumber(entry.calories, 0, locale)}</span>
-        <span className="block text-[12px] uppercase tracking-wider text-faint">{dict.common.kcal}</span>
+      <span className="flex shrink-0 items-center gap-2">
+        {entry.rating && <NutriScoreBadge rating={entry.rating} />}
+        <span className="text-right">
+          <span className="block text-base font-semibold tabular-nums text-accent">{formatNumber(entry.calories, 0, locale)}</span>
+          <span className="block text-[12px] uppercase tracking-wider text-faint">{dict.common.kcal}</span>
+        </span>
       </span>
     </Link>
     <div className="flex items-center pr-1.5"><DeleteEntry entryId={entry.id} foodName={entry.foodName} /></div>

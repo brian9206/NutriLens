@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { scanCreateSchema } from "@/lib/validations";
+import { scanClarifySchema, scanCreateSchema } from "@/lib/validations";
 
 const uuid = "5419903c-7b17-4d67-bb2d-c89b1fdcc37c";
 const cuid = "cmxgvqff40000iu8xgmz80jc5";
@@ -26,5 +26,20 @@ describe("scan creation validation", () => {
 
   it("still requires text for a text scan", () => {
     expect(scanCreateSchema.safeParse({ clientMutationId: crypto.randomUUID(), source: "TEXT" }).success).toBe(false);
+  });
+});
+
+describe("scan clarification validation", () => {
+  it("accepts and trims a short note", () => {
+    expect(scanClarifySchema.parse({ clarification: "  I didn't eat the bread  " }).clarification).toBe("I didn't eat the bread");
+  });
+
+  it("rejects empty notes", () => {
+    expect(scanClarifySchema.safeParse({ clarification: "   " }).success).toBe(false);
+  });
+
+  it("caps the note so one prompt cannot grow without bound", () => {
+    expect(scanClarifySchema.safeParse({ clarification: "a".repeat(501) }).success).toBe(false);
+    expect(scanClarifySchema.safeParse({ clarification: "a".repeat(500) }).success).toBe(true);
   });
 });

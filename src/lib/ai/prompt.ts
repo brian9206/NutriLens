@@ -2,7 +2,7 @@ import { LANGUAGE_NAMES, type Locale } from "@/lib/i18n/config";
 
 // Bump whenever the prompt or its localization rules change: the version is persisted on
 // every scan, so historical rows stay attributable to the prompt that produced them.
-export const PROMPT_VERSION = "scan-structured-v5";
+export const PROMPT_VERSION = "scan-structured-v6";
 
 export function buildScanPrompt(input: {
   goal: string;
@@ -12,6 +12,7 @@ export function buildScanPrompt(input: {
   text?: string | null;
   ocrText?: string | null;
   barcode?: string | null;
+  clarifications?: string[];
   language: Locale;
 }) {
   const languageName = LANGUAGE_NAMES[input.language];
@@ -44,5 +45,5 @@ Localization rules:
 - Write "foodName" in ${languageName} when it names a generic dish (for example a bowl of beef noodles). Keep brand names and packaged product names exactly as printed.
 - Copy "brand", "ingredients[].text", "ingredients[].plainName", and every additive identifier (for example E621) verbatim from the image or label. Never translate, transliterate, or normalize them: they are matched against an allergen database keyed on the original text.
 - Keep "basis", "rating", and every unit exactly as literal values from the shape above.
-${input.ocrText ? `User-corrected label OCR:\n${input.ocrText}\n` : ""}${input.text ? `Food description: ${input.text}\n` : ""}${input.barcode ? `Barcode: ${input.barcode}\n` : ""}`;
+${input.clarifications?.length ? `User corrections (authoritative; override what the image appears to show):\n${input.clarifications.map((note) => `- ${note}`).join("\n")}\nRe-estimate the serving and every nutrient for what the user actually ate or drank. Keep portion size and food identity consistent with these corrections even when the photo suggests otherwise, and reflect the correction in estimationAssumptions.\n` : ""}${input.ocrText ? `User-corrected label OCR:\n${input.ocrText}\n` : ""}${input.text ? `Food description: ${input.text}\n` : ""}${input.barcode ? `Barcode: ${input.barcode}\n` : ""}`;
 }

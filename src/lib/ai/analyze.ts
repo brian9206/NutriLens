@@ -13,6 +13,8 @@ export type AiAnalysisInput = {
   text?: string | null;
   ocrText?: string | null;
   barcode?: string | null;
+  /** User notes that re-estimate a previous result; all of them are sent to the model. */
+  clarifications?: string[];
   goal: string;
   diet: string;
   calorieTarget?: number;

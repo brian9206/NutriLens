@@ -6,6 +6,8 @@ import {
   ChartColumn,
   Home,
   NotebookText,
+  PanelLeftClose,
+  PanelLeftOpen,
   ScanLine,
   UserRound,
 } from "lucide-react";
@@ -28,12 +30,42 @@ const rightItems = [
 
 const scanHref = "/scanner";
 
-export function AppNav() {
+export function AppNav({
+  collapsed,
+  onToggle,
+}: {
+  collapsed: boolean | null;
+  onToggle: () => void;
+}) {
   const pathname = usePathname();
   const t = useT();
   const isActive = (href: string) =>
     pathname === href || pathname.startsWith(`${href}/`);
   const scanActive = isActive(scanHref);
+
+  // Pre-hydration the sidebar defaults to collapsed on tablet and expanded on desktop,
+  // matching the CSS width defaults in AppShell.
+  const sidebarLabel =
+    collapsed === null ? "md:hidden lg:inline" : collapsed ? "md:hidden" : "";
+  const rowJustify =
+    collapsed === null
+      ? "md:justify-center lg:justify-start"
+      : collapsed
+        ? "md:justify-center"
+        : "md:justify-start";
+  const horizontalPadding =
+    collapsed === null
+      ? "md:px-2 lg:px-3"
+      : collapsed
+        ? "md:px-2"
+        : "md:px-3";
+  const brandJustify =
+    collapsed === null
+      ? "md:justify-center lg:justify-between"
+      : collapsed
+        ? "md:justify-center"
+        : "md:justify-between";
+  const expanded = collapsed !== true;
 
   const renderLink = ({
     href,
@@ -47,14 +79,16 @@ export function AppNav() {
         href={href}
         aria-current={active ? "page" : undefined}
         className={cn(
-          "relative flex min-h-12 min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-md px-2 text-[12px] uppercase tracking-wider transition-colors lg:min-h-10 lg:flex-none lg:flex-row lg:justify-start lg:gap-3 lg:px-3",
+          "relative flex min-h-12 min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-md px-2 text-[12px] uppercase tracking-wider transition-colors md:min-h-10 md:flex-none md:flex-row md:gap-3",
+          horizontalPadding,
+          rowJustify,
           active
-            ? "text-accent lg:bg-raised lg:before:absolute lg:before:bottom-2 lg:before:left-0 lg:before:top-2 lg:before:w-px lg:before:bg-accent"
+            ? "text-accent md:bg-raised md:before:absolute md:before:bottom-2 md:before:left-0 md:before:top-2 md:before:w-px md:before:bg-accent"
             : "text-faint hover:text-subtle",
         )}
       >
-        <Icon className="size-5 lg:size-4" aria-hidden />
-        {t(labelKey)}
+        <Icon className="size-5 md:size-4" aria-hidden />
+        <span className={sidebarLabel}>{t(labelKey)}</span>
       </Link>
     );
   };
@@ -62,26 +96,61 @@ export function AppNav() {
   return (
     <nav
       aria-label={t("nav.primary")}
-      className="fixed inset-x-0 bottom-0 z-40 lg:inset-y-0 lg:right-auto lg:w-60"
+      className="fixed inset-x-0 bottom-0 z-40 md:inset-y-0 md:right-auto md:w-[var(--sidebar-w)]"
     >
-      <div className="safe-bottom flex w-full items-stretch justify-around border-t border-hairline bg-panel/95 px-2 pt-2 backdrop-blur-md md:px-4 lg:h-full lg:flex-col lg:items-stretch lg:justify-start lg:gap-1 lg:border-r lg:border-t-0 lg:bg-panel lg:p-3">
-        <div className="hidden h-12 shrink-0 items-center border-b border-hairline px-3 pb-3 lg:flex">
-          <span className="font-display text-lg font-bold leading-none tracking-tight text-ink">
+      <div className="safe-bottom flex w-full items-stretch justify-around border-t border-hairline bg-panel/95 px-2 pt-2 backdrop-blur-md md:h-full md:flex-col md:items-stretch md:justify-start md:gap-1 md:border-r md:border-t-0 md:bg-panel md:p-3">
+        <div
+          className={cn(
+            "hidden h-12 shrink-0 items-center border-b border-hairline px-3 pb-3 md:flex",
+            brandJustify,
+            collapsed === true && "md:px-0",
+          )}
+        >
+          <span
+            className={cn(
+              "font-display text-lg font-bold leading-none tracking-tight text-ink",
+              sidebarLabel,
+            )}
+          >
             NUTRILENS
           </span>
+          <button
+            type="button"
+            onClick={onToggle}
+            aria-label={t(expanded ? "nav.collapse" : "nav.expand")}
+            aria-expanded={expanded}
+            className="inline-flex size-8 shrink-0 items-center justify-center rounded-md text-subtle transition-colors hover:bg-raised hover:text-ink"
+          >
+            {collapsed === null ? (
+              <>
+                <PanelLeftOpen className="size-4 lg:hidden" aria-hidden />
+                <PanelLeftClose className="hidden size-4 lg:block" aria-hidden />
+              </>
+            ) : collapsed ? (
+              <PanelLeftOpen className="size-4" aria-hidden />
+            ) : (
+              <PanelLeftClose className="size-4" aria-hidden />
+            )}
+          </button>
         </div>
         {leftItems.map(renderLink)}
-        <div className="relative flex-1 scale-125 -translate-y-1/4 lg:relative lg:flex-none lg:scale-100 lg:translate-y-0 lg:p-1">
+        <div className="relative flex-1 scale-125 -translate-y-1/4 md:relative md:flex-none md:scale-100 md:translate-y-0 md:p-1">
           <Link
             href={scanHref}
             aria-current={scanActive ? "page" : undefined}
             className={cn(
-              "absolute left-1/2 top-1/2 z-10 flex size-16 -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center gap-0.5 rounded-full border-4 border-canvas bg-accent text-canvas transition hover:bg-amber-300 active:scale-95 lg:relative lg:left-auto lg:top-auto lg:size-auto lg:min-h-10 lg:w-full lg:translate-x-0 lg:translate-y-0 lg:flex-row lg:justify-start lg:gap-3 lg:rounded-md lg:border lg:border-accent lg:px-3 lg:shadow-none",
-              scanActive && "bg-amber-300 lg:ring-2 lg:ring-accent/40",
+              "absolute left-1/2 top-1/2 z-10 flex size-16 -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center gap-0.5 rounded-full border-4 border-canvas bg-accent text-canvas transition hover:bg-amber-300 active:scale-95 md:relative md:left-auto md:top-auto md:size-auto md:min-h-10 md:w-full md:translate-x-0 md:translate-y-0 md:flex-row md:gap-3 md:rounded-md md:border md:border-accent md:px-3 md:shadow-none",
+              rowJustify,
+              scanActive && "bg-amber-300 md:ring-2 md:ring-accent/40",
             )}
           >
-            <ScanLine className="size-6 lg:size-4" aria-hidden />
-            <span className="text-[12px] font-semibold leading-none lg:text-[12px] lg:uppercase lg:tracking-wider">
+            <ScanLine className="size-6 md:size-4" aria-hidden />
+            <span
+              className={cn(
+                "text-[12px] font-semibold leading-none md:text-[12px] md:uppercase md:tracking-wider",
+                sidebarLabel,
+              )}
+            >
               {t("nav.scanner")}
             </span>
           </Link>

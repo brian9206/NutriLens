@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { requireUser } from "@/lib/auth/require-user";
-import { AppNav } from "@/components/navigation/app-nav";
+import { AppShell } from "@/components/navigation/app-shell";
 import { Providers } from "@/components/providers";
 import { LocaleCookieSync } from "@/components/locale-cookie-sync";
 import { resolveLocale } from "@/lib/i18n/locale";
@@ -16,8 +16,7 @@ export default async function AuthenticatedLayout({ children }: { children: Reac
   return (
     <Providers>
       <LocaleCookieSync current={requestLocale} expected={accountLocale} />
-      <main id="main" className="min-h-dvh pb-20 lg:pb-0 lg:pl-60">{children}</main>
-      <AppNav />
+      <AppShell>{children}</AppShell>
     </Providers>
   );
 }

@@ -169,7 +169,7 @@ export function ScannerClient() {
   const busyLabel = mode === "IMAGE" || mode === "LABEL_OCR" ? t("scanner.uploadingPhoto") : t("scanner.startingAnalysis");
   const tabsLocked = busy === "ocr" || busy === "submit";
 
-  return <div className="mt-6 lg:max-w-4xl">
+  return <div className="mt-6 md:max-w-4xl">
     <div role="tablist" aria-label={t("scanner.scanInput")} className="grid grid-cols-4 gap-1 rounded-lg border border-hairline bg-panel p-1">
       {tabs.map(({ id, label, icon: Icon }, index) => <button
         key={id}

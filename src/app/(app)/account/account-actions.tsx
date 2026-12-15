@@ -54,7 +54,7 @@ export function AccountActions({ offlineCache, hydrationReminders, weeklySummary
       <p className="mt-1 text-[12px] text-zinc-600">{t("accountActions.notificationsNote")} {busy === "prefs" ? t("accountActions.saving") : ""}</p>
       <PushToggle publicKey={vapidPublicKey} />
     </Card>
-    <Card className="mt-0 border-red-500/20 lg:col-span-2">
+    <Card className="mt-0 border-red-500/20 md:col-span-2">
       <h2 className="flex items-center gap-2 font-display text-base font-bold text-red-300"><Trash2 className="size-4" />{t("accountActions.deleteTitle")}</h2>
       <p className="mt-2 text-xs leading-5 text-zinc-400">{t("accountActions.deleteCopy")}</p>
       <Input className="mt-3" value={confirm} onChange={(e) => setConfirm(e.target.value)} placeholder={t("accountActions.deletePlaceholder")} aria-label={t("accountActions.deletionConfirmation")} />

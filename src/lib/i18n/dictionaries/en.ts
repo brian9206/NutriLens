@@ -35,6 +35,8 @@ const en = {
     weekly: "Weekly",
     scanner: "Scanner",
     account: "Account",
+    collapse: "Collapse menu",
+    expand: "Expand menu",
   },
   header: {
     openAccount: "Open account",

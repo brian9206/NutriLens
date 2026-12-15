@@ -246,7 +246,7 @@ export function HomeWorkspace({
           <Link href="/home" className="font-display text-sm font-bold tracking-tight text-ink">
             NUTRILENS
           </Link>
-          <span className="hidden items-center gap-1.5 border-l border-hairline pl-2.5 text-[12px] tabular-nums text-subtle lg:flex">
+          <span className="hidden items-center gap-1.5 border-l border-hairline pl-2.5 text-[12px] tabular-nums text-subtle md:flex">
             <CalendarDays className="size-3" aria-hidden />
             {dateLabel} · {weekday}
           </span>
@@ -310,8 +310,8 @@ export function HomeWorkspace({
           </div>
         </div>
 
-        <div className="grid min-h-[calc(100dvh-6.5rem)] grid-cols-1 lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,1fr)_380px]">
-          <div className="order-2 min-w-0 border-b border-hairline lg:order-1 lg:border-b-0 lg:border-r">
+        <div className="grid min-h-[calc(100dvh-6.5rem)] grid-cols-1 md:grid-cols-[minmax(0,1fr)_280px] lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,1fr)_380px]">
+          <div className="order-2 min-w-0 border-b border-hairline md:order-1 md:border-b-0 md:border-r">
             {message && (
               <p
                 role="alert"
@@ -334,7 +334,7 @@ export function HomeWorkspace({
             />
           </div>
 
-          <aside className="order-1 bg-panel lg:order-2 lg:sticky lg:top-12 lg:max-h-[calc(100dvh-3rem)] lg:self-start lg:overflow-y-auto">
+          <aside className="order-1 bg-panel md:order-2 md:sticky md:top-12 md:max-h-[calc(100dvh-3rem)] md:self-start md:overflow-y-auto">
             <section className="border-b border-hairline px-5 py-4">
               <div className="flex items-baseline justify-between gap-3">
                 <h2 className="font-display text-lg font-bold tracking-tight text-ink">

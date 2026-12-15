@@ -35,6 +35,8 @@ const zhTW = {
     weekly: "週記",
     scanner: "掃描",
     account: "帳號",
+    collapse: "收合選單",
+    expand: "展開選單",
   },
   header: {
     openAccount: "開啟帳號",

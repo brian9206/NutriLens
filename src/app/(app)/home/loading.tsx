@@ -11,8 +11,8 @@ export default function Loading() {
         <Skeleton className="h-3 w-32" />
         <Skeleton className="mt-2 h-7 w-56" />
       </div>
-      <div className="grid lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,1fr)_380px]">
-        <aside className="order-1 border-b border-hairline bg-panel lg:order-2 lg:border-b-0 lg:border-l">
+      <div className="grid md:grid-cols-[minmax(0,1fr)_280px] lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,1fr)_380px]">
+        <aside className="order-1 border-b border-hairline bg-panel md:order-2 md:border-b-0 md:border-l">
           <div className="border-b border-hairline px-5 py-4">
             <Skeleton className="h-5 w-24" />
             <Skeleton className="mt-4 h-9 w-32" />
@@ -28,7 +28,7 @@ export default function Loading() {
             <Skeleton className="mt-3 h-3 w-full" />
           </div>
         </aside>
-        <div className="order-2 px-5 py-5 md:px-7 lg:order-1">
+        <div className="order-2 px-5 py-5 md:px-7 md:order-1">
           <Skeleton className="h-5 w-40" />
           <div className="mt-4 space-y-3">
             <Skeleton className="h-14 w-full" />

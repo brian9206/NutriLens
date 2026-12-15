@@ -79,7 +79,7 @@ export function AppNav({
         href={href}
         aria-current={active ? "page" : undefined}
         className={cn(
-          "relative flex min-h-12 min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-md px-2 text-[12px] uppercase tracking-wider transition-colors md:min-h-10 md:flex-none md:flex-row md:gap-3",
+          "relative flex min-h-12 min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-md px-2 text-[12px] font-bold uppercase tracking-wider transition-colors md:min-h-10 md:flex-none md:flex-row md:gap-3 md:font-normal",
           horizontalPadding,
           rowJustify,
           active
@@ -149,7 +149,7 @@ export function AppNav({
             <ScanLine className="size-6 md:size-4" aria-hidden />
             <span
               className={cn(
-                "text-[12px] font-semibold leading-none md:text-[12px] md:font-normal md:uppercase md:leading-normal md:tracking-wider",
+                "text-[12px] font-bold leading-none md:text-[12px] md:font-normal md:uppercase md:leading-normal md:tracking-wider",
                 sidebarLabel,
               )}
             >

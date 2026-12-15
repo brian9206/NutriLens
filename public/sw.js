@@ -18,7 +18,7 @@
 // open. Either constant changes the shell cache name, and `activate` drops the previous release.
 
 const VERSION = "v2";
-const BUILD = "2026.1215.1626-b6c8a24";
+const BUILD = "2026.1215.1634-f10eeac";
 const SHELL_CACHE = `nutrilens-shell-${VERSION}-${BUILD}`;
 // Next.js content-hashes everything under `/_next/static/`, so a single cache can serve
 // several releases at once. Keeping it across updates means a page that was loaded by the

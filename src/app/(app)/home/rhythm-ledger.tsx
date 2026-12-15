@@ -103,7 +103,7 @@ export function RhythmLedger({
                 aria-pressed={active}
                 onClick={() => setFilter(item.value)}
                 className={cn(
-                  "rounded-sm border px-2 py-1 font-mono text-[10px] uppercase tracking-wider transition-colors",
+                  "rounded-sm border px-2 py-1 text-[10px] uppercase tracking-wider transition-colors",
                   active
                     ? "border-accent/50 bg-accent/10 text-accent"
                     : "border-hairline bg-panel text-faint hover:text-subtle",
@@ -149,14 +149,14 @@ export function RhythmLedger({
                   key={row.id}
                   className="grid grid-cols-[3.25rem_minmax(0,1fr)] gap-3 border-b border-hairline/70 px-5 py-3 last:border-b-0 md:px-7"
                 >
-                  <span className="pt-1 font-mono text-[11px] tabular-nums text-faint">{time}</span>
+                  <span className="pt-1 text-[11px] tabular-nums text-faint">{time}</span>
                   <div className="flex min-w-0 items-center gap-3">
                     <span className="grid size-10 shrink-0 place-items-center rounded-md border border-recovery/25 bg-recovery/10 text-recovery">
                       <Droplet className="size-4" aria-hidden />
                     </span>
                     <div className="min-w-0 flex-1">
                       <p className="text-sm font-medium text-ink">{t("home.filterWater")}</p>
-                      <p className="mt-0.5 font-mono text-[10px] uppercase tracking-wider text-faint">
+                      <p className="mt-0.5 text-[10px] uppercase tracking-wider text-faint">
                         {formatNumber(entry.amountMl, 0, locale)} {t("common.ml")}
                       </p>
                     </div>
@@ -188,7 +188,7 @@ export function RhythmLedger({
                 key={row.id}
                 className="grid grid-cols-[3.25rem_minmax(0,1fr)] gap-3 border-b border-hairline/70 px-5 py-3 last:border-b-0 md:px-7"
               >
-                <span className="pt-1 font-mono text-[11px] tabular-nums text-faint">{time}</span>
+                <span className="pt-1 text-[11px] tabular-nums text-faint">{time}</span>
                 <div className="flex min-w-0 flex-wrap items-start gap-3">
                   <Link
                     href={`/diary/${entry.id}`}
@@ -218,7 +218,7 @@ export function RhythmLedger({
                       )}
                       {entry.bookmarked && <Badge>{t("actions.saved")}</Badge>}
                     </div>
-                    <p className="mt-1 truncate font-mono text-[10px] tabular-nums text-faint">
+                    <p className="mt-1 truncate text-[10px] tabular-nums text-faint">
                       {amount} · P {formatNumber(entry.proteinGrams, 1, locale)}
                       {t("common.grams")} · C {formatNumber(entry.carbsGrams, 1, locale)}
                       {t("common.grams")} · F {formatNumber(entry.fatsGrams, 1, locale)}
@@ -227,10 +227,10 @@ export function RhythmLedger({
                   </div>
                   <div className="ml-auto flex shrink-0 items-center gap-1">
                     <div className="pr-2 text-right">
-                      <p className="font-mono text-sm font-semibold tabular-nums text-accent">
+                      <p className="text-sm font-semibold tabular-nums text-accent">
                         {formatNumber(entry.calories, 0, locale)}
                       </p>
-                      <p className="font-mono text-[9px] uppercase tracking-wider text-faint">
+                      <p className="text-[9px] uppercase tracking-wider text-faint">
                         {t("common.kcal")}
                       </p>
                     </div>

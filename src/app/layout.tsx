@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { JetBrains_Mono, Plus_Jakarta_Sans, Space_Grotesk } from "next/font/google";
+import { Plus_Jakarta_Sans, Space_Grotesk } from "next/font/google";
 import "./globals.css";
 import { PwaRegistration } from "@/components/pwa-registration";
 import { LocaleProvider } from "@/lib/i18n/provider";
@@ -8,7 +8,6 @@ import { createTranslator } from "@/lib/i18n/t";
 
 const sans = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-jakarta" });
 const display = Space_Grotesk({ subsets: ["latin"], variable: "--font-space-grotesk" });
-const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains-mono" });
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await resolveLocale();
@@ -44,8 +43,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const t = createTranslator(locale, dictionary);
   return (
     <html lang={locale} className="dark" suppressHydrationWarning>
-      <body className={`${sans.variable} ${display.variable} ${mono.variable} font-sans`}>
-        <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-md focus:bg-accent focus:px-4 focus:py-2 focus:font-mono focus:text-xs focus:uppercase focus:text-canvas">
+      <body className={`${sans.variable} ${display.variable} font-sans`}>
+        <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-md focus:bg-accent focus:px-4 focus:py-2 focus:text-xs focus:uppercase focus:text-canvas">
           {t("header.skipToContent")}
         </a>
         <LocaleProvider locale={locale} dictionary={dictionary}>

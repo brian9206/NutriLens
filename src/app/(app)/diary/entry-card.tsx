@@ -27,7 +27,7 @@ export async function EntryCard({ entry, timezone, locale }: { entry: DiaryEntry
       </span>
       <span className="min-w-0 flex-1">
         <span className="block truncate text-sm font-semibold text-ink">{entry.foodName}</span>
-        <span className="mt-1 block font-mono text-[10px] tabular-nums text-faint">{formatDateTime(entry.consumedAt, timezone, locale)} · {amount}</span>
+        <span className="mt-1 block text-[10px] tabular-nums text-faint">{formatDateTime(entry.consumedAt, timezone, locale)} · {amount}</span>
         <span className="mt-2 flex flex-wrap gap-1">
           <Badge>P {formatNumber(entry.proteinGrams, 1, locale)}{dict.common.grams}</Badge>
           <Badge>C {formatNumber(entry.carbsGrams, 1, locale)}{dict.common.grams}</Badge>
@@ -36,7 +36,7 @@ export async function EntryCard({ entry, timezone, locale }: { entry: DiaryEntry
           {entry.bookmarked && <Badge className="border-recovery/30 bg-recovery/10 text-recovery">{t("actions.saved")}</Badge>}
         </span>
       </span>
-      <span className="shrink-0 text-right"><span className="block font-mono text-base font-semibold tabular-nums text-accent">{formatNumber(entry.calories, 0, locale)}</span><span className="block font-mono text-[9px] uppercase tracking-wider text-faint">{dict.common.kcal}</span></span>
+      <span className="shrink-0 text-right"><span className="block text-base font-semibold tabular-nums text-accent">{formatNumber(entry.calories, 0, locale)}</span><span className="block text-[9px] uppercase tracking-wider text-faint">{dict.common.kcal}</span></span>
     </Link>
     <div className="flex items-center pr-1.5"><DeleteEntry entryId={entry.id} foodName={entry.foodName} /></div>
   </div>;

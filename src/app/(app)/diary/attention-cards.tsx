@@ -40,7 +40,7 @@ export function AttentionCards({ scans, timezone }: { scans: AttentionScanDto[];
 
   if (!scans.length) return null;
   return <section className="mt-5 space-y-2">
-    <h2 className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-subtle">{t("diary.attentionTitle")}</h2>
+    <h2 className="text-[10px] font-semibold uppercase tracking-[0.18em] text-subtle">{t("diary.attentionTitle")}</h2>
     <div className="grid gap-2 xl:grid-cols-2">
     {scans.map((scan) => {
       const failed = scan.status === "FAILED";
@@ -54,7 +54,7 @@ export function AttentionCards({ scans, timezone }: { scans: AttentionScanDto[];
               {!failed && <Loader2 className="size-3 animate-spin" />}{failed ? t("diary.failedTitle") : t("diary.analyzing")}
             </p>
             <p className={`mt-1 text-xs ${failed ? "text-red-300" : "text-recovery/80"}`}>{failed ? t("diary.failedCopy") : t("diary.analyzingCopy")}</p>
-            <p className="mt-1 font-mono text-[10px] tabular-nums text-faint">{formatDateTime(scan.scannedAt, timezone, locale)}</p>
+            <p className="mt-1 text-[10px] tabular-nums text-faint">{formatDateTime(scan.scannedAt, timezone, locale)}</p>
           </div>
           <Badge className="shrink-0">{statusLabel(scan.status, t)}</Badge>
         </div>

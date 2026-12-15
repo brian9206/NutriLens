@@ -7,6 +7,7 @@ import { Avatar } from "@/components/ui/avatar";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { AccountActions } from "./account-actions";
+import { RoutinesCard } from "./routines-card";
 import { LanguageSelect } from "./language-select";
 import { SignOutButton } from "./sign-out-button";
 import { effectiveTargetFor } from "@/lib/db/profile";
@@ -35,6 +36,7 @@ export default async function AccountPage() {
     <section className="text-center lg:text-left"><div className="relative mx-auto w-fit lg:mx-0"><Avatar name={user.name} src={user.image} className="size-24 text-2xl" /><span className="absolute bottom-0 right-0 grid size-8 place-items-center rounded-full border-2 border-zinc-950 bg-amber-500 text-zinc-950"><UserRound className="size-4" /></span></div><h1 className="mt-3 font-display text-2xl font-extrabold">{user.name ?? acc.defaultName}</h1><p className="text-sm text-zinc-500">{user.email}</p><p className="mt-2 text-[10px] font-bold uppercase tracking-widest text-amber-400">{t("account.memberSince", { year: user.createdAt.getFullYear() })}</p></section>
 
     <div className="mt-6 grid gap-4 lg:grid-cols-2 lg:items-start">
+    <RoutinesCard />
     <AccountActions offlineCache={user.preferences?.offlineCache ?? false} hydrationReminders={user.preferences?.hydrationReminders ?? false} weeklySummary={user.preferences?.weeklySummary ?? false} waterTracking={waterTracking} vapidPublicKey={process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY} />
 
     <LanguageSelect />

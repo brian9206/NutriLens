@@ -38,17 +38,17 @@ export default async function DiaryPage({ searchParams }: { searchParams: Promis
         <Button asChild size="sm"><Link href="/diary/new">{d.addFood}</Link></Button>
       </div>
     </div>
-    <div className="mt-5 flex items-center justify-between rounded-lg border border-hairline bg-panel p-1"><Link href={`/diary?date=${previous.toISOString().slice(0, 10)}`} className="min-h-10 rounded-md px-3 py-2.5 font-mono text-[10px] uppercase tracking-wider text-subtle hover:text-ink">{d.previous}</Link><span className="font-mono text-sm font-semibold tabular-nums text-ink">{date}</span><Link href={`/diary?date=${next.toISOString().slice(0, 10)}`} className="min-h-10 rounded-md px-3 py-2.5 font-mono text-[10px] uppercase tracking-wider text-subtle hover:text-ink">{d.next}</Link></div>
+    <div className="mt-5 flex items-center justify-between rounded-lg border border-hairline bg-panel p-1"><Link href={`/diary?date=${previous.toISOString().slice(0, 10)}`} className="min-h-10 rounded-md px-3 py-2.5 text-[10px] uppercase tracking-wider text-subtle hover:text-ink">{d.previous}</Link><span className="text-sm font-semibold tabular-nums text-ink">{date}</span><Link href={`/diary?date=${next.toISOString().slice(0, 10)}`} className="min-h-10 rounded-md px-3 py-2.5 text-[10px] uppercase tracking-wider text-subtle hover:text-ink">{d.next}</Link></div>
     <div className={`mt-4 grid gap-3 ${showWater ? "grid-cols-2" : "grid-cols-1"}`}>
       <div className="rounded-lg border border-hairline bg-panel p-4">
-        <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-faint">{d.calories}</p>
-        <p className="mt-1 font-mono text-2xl font-semibold tabular-nums text-ink">{formatNumber(dashboard.totals.calories, 0, locale)}</p>
-        <p className="mt-0.5 font-mono text-[10px] tabular-nums text-faint">{t("diary.ofTarget", { amount: formatNumber(dashboard.target?.calories, 0, locale) })}</p>
+        <p className="text-[10px] uppercase tracking-[0.16em] text-faint">{d.calories}</p>
+        <p className="mt-1 text-2xl font-semibold tabular-nums text-ink">{formatNumber(dashboard.totals.calories, 0, locale)}</p>
+        <p className="mt-0.5 text-[10px] tabular-nums text-faint">{t("diary.ofTarget", { amount: formatNumber(dashboard.target?.calories, 0, locale) })}</p>
       </div>
       {showWater && <div className="rounded-lg border border-hairline bg-panel p-4">
-        <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-faint">{d.hydration}</p>
-        <p className="mt-1 font-mono text-2xl font-semibold tabular-nums text-recovery">{(dashboard.hydrationMl / 1000).toFixed(2)} {dict.common.liters}</p>
-        <p className="mt-0.5 font-mono text-[10px] tabular-nums text-faint">{t("diary.ofWater", { amount: dashboard.target ? (dashboard.target.hydrationMl / 1000).toFixed(2) : "—" })}</p>
+        <p className="text-[10px] uppercase tracking-[0.16em] text-faint">{d.hydration}</p>
+        <p className="mt-1 text-2xl font-semibold tabular-nums text-recovery">{(dashboard.hydrationMl / 1000).toFixed(2)} {dict.common.liters}</p>
+        <p className="mt-0.5 text-[10px] tabular-nums text-faint">{t("diary.ofWater", { amount: dashboard.target ? (dashboard.target.hydrationMl / 1000).toFixed(2) : "—" })}</p>
       </div>}
     </div>
     <AttentionCards scans={dashboard.attention} timezone={user.timezone} />
@@ -56,11 +56,11 @@ export default async function DiaryPage({ searchParams }: { searchParams: Promis
       {MEAL_VALUES.map((meal) => {
         const rows = dashboard.logs.filter((entry) => entry.meal === meal);
         if (!rows.length) return null;
-        return <section key={meal} className="mt-6"><h2 className="mb-2 flex items-center gap-2 font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-subtle"><span className="h-px w-3 bg-accent" aria-hidden />{mealLabel(meal, t)}<span className="text-faint">({rows.length})</span></h2><div className="space-y-2">{rows.map((entry) => <EntryCard key={entry.id} entry={entry} timezone={user.timezone} locale={locale} />)}</div></section>;
+        return <section key={meal} className="mt-6"><h2 className="mb-2 flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-subtle"><span className="h-px w-3 bg-accent" aria-hidden />{mealLabel(meal, t)}<span className="text-faint">({rows.length})</span></h2><div className="space-y-2">{rows.map((entry) => <EntryCard key={entry.id} entry={entry} timezone={user.timezone} locale={locale} />)}</div></section>;
       })}
     </div>
     {!dashboard.logs.length && !dashboard.attention.length && <div className="mt-5"><EmptyState title={d.emptyTitle} description={d.emptyCopy} action={<Button asChild><Link href="/scanner">{dict.home.scanFood}</Link></Button>} /></div>}
-    {showWater && dashboard.water.length > 0 && <section className="mt-6 xl:max-w-2xl"><h2 className="mb-2 flex items-center gap-2 font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-subtle"><span className="h-px w-3 bg-recovery" aria-hidden />{d.waterEntries}<span className="text-faint">({dashboard.water.length})</span></h2><div className="space-y-2">{dashboard.water.map((water) => <div key={water.id} className="flex items-center justify-between rounded-lg border border-hairline bg-panel p-3"><span className="font-mono text-sm tabular-nums text-ink">{water.amountMl} {dict.common.ml}</span><Badge className="border-recovery/30 bg-recovery/10 text-recovery">{d.logged}</Badge></div>)}</div></section>}
-    <p className="mt-6 text-center font-mono text-[10px] text-faint">{d.autoLoggedNote}</p>
+    {showWater && dashboard.water.length > 0 && <section className="mt-6 xl:max-w-2xl"><h2 className="mb-2 flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-subtle"><span className="h-px w-3 bg-recovery" aria-hidden />{d.waterEntries}<span className="text-faint">({dashboard.water.length})</span></h2><div className="space-y-2">{dashboard.water.map((water) => <div key={water.id} className="flex items-center justify-between rounded-lg border border-hairline bg-panel p-3"><span className="text-sm tabular-nums text-ink">{water.amountMl} {dict.common.ml}</span><Badge className="border-recovery/30 bg-recovery/10 text-recovery">{d.logged}</Badge></div>)}</div></section>}
+    <p className="mt-6 text-center text-[10px] text-faint">{d.autoLoggedNote}</p>
   </div></>;
 }

@@ -70,7 +70,7 @@ export function WeekChart({ days, locale, labels, variant = "full", className }:
           return (
             <g key={ratio}>
               <line x1={padLeft} x2={width - PAD_RIGHT} y1={y} y2={y} stroke="#262B32" strokeWidth="1" />
-              <text x={padLeft - 5} y={y + 3} textAnchor="end" className="fill-zinc-500 font-mono text-[8px] tabular-nums">
+              <text x={padLeft - 5} y={y + 3} textAnchor="end" className="fill-zinc-500 text-[8px] tabular-nums">
                 {formatNumber(Math.round(peak * (1 - ratio)), 0, locale)}
               </text>
             </g>
@@ -112,7 +112,7 @@ export function WeekChart({ days, locale, labels, variant = "full", className }:
             x={padLeft + slot * index + slot / 2}
             y={height - 7}
             textAnchor="middle"
-            className="fill-zinc-500 font-mono text-[8px] tabular-nums"
+            className="fill-zinc-500 text-[8px] tabular-nums"
           >
             {new Intl.DateTimeFormat(locale, { weekday: "short", timeZone: "UTC" }).format(
               new Date(`${day.date}T00:00:00.000Z`),
@@ -121,7 +121,7 @@ export function WeekChart({ days, locale, labels, variant = "full", className }:
         ))}
 
       {!compact && days.some((day) => day.partial) && (
-        <text x={padLeft} y={padTop - 2} className="fill-amber-400 font-mono text-[8px]">
+        <text x={padLeft} y={padTop - 2} className="fill-amber-400 text-[8px]">
           {labels.partial}
         </text>
       )}

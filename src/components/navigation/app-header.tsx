@@ -24,11 +24,11 @@ export async function AppHeader({
         <Link href="/home" className="font-display text-sm font-bold tracking-tight text-ink">
           {title === "NutriLens" ? "NUTRILENS" : title}
         </Link>
-        <span className="hidden items-center rounded-sm border border-accent/30 bg-accent/10 px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.18em] text-accent sm:inline-flex">
+        <span className="hidden items-center rounded-sm border border-accent/30 bg-accent/10 px-1.5 py-0.5 text-[9px] uppercase tracking-[0.18em] text-accent sm:inline-flex">
           {dict.home.brandBadge}
         </span>
         {context && (
-          <span className="hidden items-center border-l border-hairline pl-2.5 font-mono text-[10px] tabular-nums text-subtle md:inline-flex">
+          <span className="hidden items-center border-l border-hairline pl-2.5 text-[10px] tabular-nums text-subtle md:inline-flex">
             {context}
           </span>
         )}

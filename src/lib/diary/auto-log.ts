@@ -67,6 +67,25 @@ export function autoLogAmount(version: Pick<ScanNutritionSnapshot, "basis" | "se
 }
 
 /**
+ * The amount a re-estimated version is applied to. The user's already-chosen amount is kept
+ * verbatim; it only resets when the new version's basis no longer matches the stored shape
+ * (per-100 g entries carry grams, per-serving entries carry a serving count).
+ */
+export function reconcileAutoLogAmount(
+  existing: { servingQuantity: number | null; consumedGrams: number | null },
+  version: Pick<ScanNutritionSnapshot, "basis" | "servingGrams">,
+) {
+  if (version.basis === "PER_100G") {
+    const grams = existing.consumedGrams !== null && existing.consumedGrams > 0
+      ? existing.consumedGrams
+      : autoLogAmount(version).consumedGrams ?? 100;
+    return { servingQuantity: null, consumedGrams: grams };
+  }
+  const servings = existing.servingQuantity !== null && existing.servingQuantity > 0 ? existing.servingQuantity : 1;
+  return { servingQuantity: servings, consumedGrams: null };
+}
+
+/**
  * The meal a scan is logged under: the previous entry's meal when that entry is at most an hour
  * old, otherwise the clock bucket. Purely gap-based, so a late dinner at 23:50 does carry a
  * 00:20 scan into `DINNER` rather than starting the new day with a different meal.

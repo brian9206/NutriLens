@@ -33,6 +33,7 @@ export function serializeScan(scan: Awaited<ReturnType<typeof getScanForUser>>, 
   return {
     id: scan.id, source: scan.source, status: scan.status, stage: scan.stage, scannedAt: scan.scannedAt.toISOString(),
     mediaId: scan.mediaId, ocrText: scan.ocrText, correctedOcrText: scan.correctedOcrText,
+    clarifications: scan.clarifications,
     ocrConfidence: scan.ocrConfidence === null ? null : Number(scan.ocrConfidence),
     textInput: scan.textInput, barcode: scan.barcode, failureCode: scan.failureCode, currentVersion: scan.currentVersion,
     // Historical AI scans have no display alias, so fall back to the model that was stored then.

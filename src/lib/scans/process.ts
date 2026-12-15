@@ -2,9 +2,9 @@ import "server-only";
 import { prisma } from "@/lib/db";
 import { analyzeWithAI } from "@/lib/ai/analyze";
 import { PROMPT_VERSION } from "@/lib/ai/prompt";
-import { matchAllergens, allergenNote } from "@/lib/nutrition/calculations";
+import { matchAllergens, allergenNote, scaleNutrients } from "@/lib/nutrition/calculations";
 import { parseNutritionLabel, LABEL_PARSER_VERSION } from "@/lib/nutrition/label-parser";
-import { buildAutoLogData, diaryMutationIdForScan } from "@/lib/diary/auto-log";
+import { buildAutoLogData, diaryMutationIdForScan, reconcileAutoLogAmount } from "@/lib/diary/auto-log";
 import type { AiNutrition } from "@/lib/ai/schema";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { toLocale } from "@/lib/i18n/config";
@@ -30,13 +30,17 @@ export async function processScan(scanId: string, attempt: number) {
     },
   });
   if (!scan || scan.status !== "PROCESSING" || scan.attempt !== attempt) return;
+  // A clarification re-runs a completed analysis: the deterministic paths below would ignore it.
+  const hasClarification = scan.clarifications.length > 0;
+  // A failed re-analysis must not discard the version that is already logged.
+  const isReanalysis = scan.currentVersion > 0;
   // Generated prose follows the account's language. Route Handlers cannot use
   // `next/root-params`, so the locale is resolved from the owning user row.
   const locale = toLocale(scan.user.locale);
   const dict = await getDictionary(locale);
   try {
     let result;
-    if (scan.source === "BARCODE" && scan.productSnapshot) {
+    if (!hasClarification && scan.source === "BARCODE" && scan.productSnapshot) {
       const p = scan.productSnapshot.payload as Record<string, unknown>;
       result = {
         foodName: String(p.foodName), brand: p.brand ? String(p.brand) : null, servingDescription: String(p.servingDescription),
@@ -55,7 +59,7 @@ export async function processScan(scanId: string, attempt: number) {
       // cannot read confidently falls through to the model below.
       const labelText = scan.correctedOcrText || scan.ocrText;
       const parsed =
-        scan.source === "LABEL_OCR" && labelText
+        !hasClarification && scan.source === "LABEL_OCR" && labelText
           ? parseNutritionLabel(labelText, scan.ocrConfidence === null ? null : Number(scan.ocrConfidence))
           : null;
       if (parsed) {
@@ -71,6 +75,7 @@ export async function processScan(scanId: string, attempt: number) {
         await prisma.scan.updateMany({ where: { id: scanId, attempt }, data: { stage: "ANALYZING", model: null, promptVersion: PROMPT_VERSION } });
         const aiResult = await analyzeWithAI({
           media: scan.media, text: scan.textInput, ocrText: scan.correctedOcrText || scan.ocrText, barcode: scan.barcode,
+          clarifications: scan.clarifications,
           goal: scan.user.profile?.goal ?? "GENERAL_HEALTH", diet: scan.user.profile?.diet ?? "OMNIVORE",
           calorieTarget: scan.user.targets[0]?.calories, allergies: scan.user.allergies.map((a) => a.allergy.name),
           language: locale,
@@ -111,51 +116,94 @@ export async function processScan(scanId: string, attempt: number) {
           micronutrients: result.micronutrients,
         },
       });
-      await tx.scanNarrative.create({
-        data: {
-          scanId, nutritionVersionId: version.id, summary: result.summary, healthInsight: result.healthInsight,
-          tags: result.tags, ingredients,
-          alternatives: result.alternatives.map((alt) => ({ ...alt, allergens: matchAllergens(alt.ingredients, userAllergenKeys) })),
-        },
-      });
+      const narrative = {
+        nutritionVersionId: version.id, summary: result.summary, healthInsight: result.healthInsight,
+        tags: result.tags, ingredients,
+        alternatives: result.alternatives.map((alt) => ({ ...alt, allergens: matchAllergens(alt.ingredients, userAllergenKeys) })),
+      };
+      // A clarification re-runs an already completed scan, so its narrative row already exists.
+      await tx.scanNarrative.upsert({ where: { scanId }, create: { scanId, ...narrative }, update: narrative });
       // Scanning is logging: this scan's diary entry is written in the same transaction as its
       // nutrition version, so a completed scan can never exist without an entry (and vice versa).
       // The entries committed so far also decide the meal: a dish scanned within the hour of the
       // previous entry joins that meal instead of being re-bucketed from the clock.
-      const previous = await tx.foodLogEntry.findFirst({
-        where: {
-          userId: current.userId,
-          deletedAt: null,
-          consumedAt: { lte: current.scannedAt },
-          // A retry may already have written this scan's own entry; it must not be its own predecessor.
-          clientMutationId: { not: diaryMutationIdForScan(scanId) },
-        },
-        orderBy: { consumedAt: "desc" },
-        select: { meal: true, consumedAt: true },
-      });
-      const diaryEntry = buildAutoLogData({
-        scanId, userId: current.userId, scannedAt: current.scannedAt, timezone: scan.user.timezone, previous,
-        version: {
-          id: version.id, foodName: version.foodName, servingDescription: version.servingDescription,
-          servingGrams: num(version.servingGrams), basis: version.basis,
-          calories: num(version.calories), proteinGrams: num(version.proteinGrams), carbsGrams: num(version.carbsGrams),
-          fatsGrams: num(version.fatsGrams), fiberGrams: num(version.fiberGrams), sugarGrams: num(version.sugarGrams),
-          sodiumMg: num(version.sodiumMg),
-        },
-      });
-      await tx.foodLogEntry.upsert({
-        where: { userId_clientMutationId: { userId: current.userId, clientMutationId: diaryMutationIdForScan(scanId) } },
-        create: diaryEntry,
-        // An existing row already belongs to a committed analysis and may have been edited in the
-        // diary since, so a retry must never overwrite the user's snapshot.
-        update: {},
-      });
+      const mutationId = diaryMutationIdForScan(scanId);
+      const existingEntry = isReanalysis
+        ? await tx.foodLogEntry.findFirst({
+            where: { userId: current.userId, clientMutationId: mutationId, deletedAt: null },
+            select: { id: true, servingQuantity: true, consumedGrams: true },
+          })
+        : null;
+      if (existingEntry) {
+        // A clarification explicitly asks for new numbers, so the entry follows the new version.
+        // The amount already chosen is kept; meal, timestamp and date stay as logged.
+        const amount = reconcileAutoLogAmount(
+          { servingQuantity: num(existingEntry.servingQuantity), consumedGrams: num(existingEntry.consumedGrams) },
+          { basis: version.basis, servingGrams: num(version.servingGrams) },
+        );
+        const scaled = scaleNutrients(
+          {
+            calories: num(version.calories), proteinGrams: num(version.proteinGrams), carbsGrams: num(version.carbsGrams),
+            fatsGrams: num(version.fatsGrams), fiberGrams: num(version.fiberGrams), sugarGrams: num(version.sugarGrams),
+            sodiumMg: num(version.sodiumMg),
+          },
+          version.basis, amount.servingQuantity ?? undefined, amount.consumedGrams ?? undefined,
+        );
+        await tx.foodLogEntry.update({
+          where: { id: existingEntry.id },
+          data: {
+            nutritionVersionId: version.id, foodName: version.foodName, servingDescription: version.servingDescription,
+            servingQuantity: amount.servingQuantity, consumedGrams: amount.consumedGrams,
+            calories: scaled.calories ?? null, proteinGrams: scaled.proteinGrams ?? null, carbsGrams: scaled.carbsGrams ?? null,
+            fatsGrams: scaled.fatsGrams ?? null, fiberGrams: scaled.fiberGrams ?? null, sugarGrams: scaled.sugarGrams ?? null,
+            sodiumMg: scaled.sodiumMg ?? null,
+            // Keep the version in step with the changed snapshot for optimistic concurrency.
+            version: { increment: 1 },
+          },
+        });
+      } else {
+        const previous = await tx.foodLogEntry.findFirst({
+          where: {
+            userId: current.userId,
+            deletedAt: null,
+            consumedAt: { lte: current.scannedAt },
+            // A retry may already have written this scan's own entry; it must not be its own predecessor.
+            clientMutationId: { not: mutationId },
+          },
+          orderBy: { consumedAt: "desc" },
+          select: { meal: true, consumedAt: true },
+        });
+        const diaryEntry = buildAutoLogData({
+          scanId, userId: current.userId, scannedAt: current.scannedAt, timezone: scan.user.timezone, previous,
+          version: {
+            id: version.id, foodName: version.foodName, servingDescription: version.servingDescription,
+            servingGrams: num(version.servingGrams), basis: version.basis,
+            calories: num(version.calories), proteinGrams: num(version.proteinGrams), carbsGrams: num(version.carbsGrams),
+            fatsGrams: num(version.fatsGrams), fiberGrams: num(version.fiberGrams), sugarGrams: num(version.sugarGrams),
+            sodiumMg: num(version.sodiumMg),
+          },
+        });
+        await tx.foodLogEntry.upsert({
+          where: { userId_clientMutationId: { userId: current.userId, clientMutationId: mutationId } },
+          create: diaryEntry,
+          // A first analysis writes the entry, but an existing row (retry, or an entry the user has
+          // since deleted) is left untouched here; only a clarification overwrites it above.
+          update: {},
+        });
+      }
       // No review gate: a produced version is final and already logged. `missing`/allergen notes
       // stay on the version as "please verify" copy, they never block anything.
       await tx.scan.update({ where: { id: scanId }, data: { status: "COMPLETED", stage: "READY", currentVersion: versionNumber, failureCode: null } });
     });
   } catch (error) {
     console.error("Scan processing failed", scanId, error instanceof Error ? error.message : "unknown");
-    await prisma.scan.updateMany({ where: { id: scanId, attempt, status: "PROCESSING" }, data: { status: "FAILED", stage: "FAILED", failureCode: "ANALYSIS_FAILED" } });
+    await prisma.scan.updateMany({
+      where: { id: scanId, attempt, status: "PROCESSING" },
+      data: isReanalysis
+        // The previous version is still logged and usable, so a failed clarification must not
+        // turn the scan into a failure the user has to retry from scratch.
+        ? { status: "COMPLETED", stage: "READY", failureCode: "REANALYSIS_FAILED" }
+        : { status: "FAILED", stage: "FAILED", failureCode: "ANALYSIS_FAILED" },
+    });
   }
 }

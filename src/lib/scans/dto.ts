@@ -4,6 +4,8 @@
  */
 export type ScanDto = {
   id: string; source: string; status: string; scannedAt: string; mediaId: string | null; failureCode: string | null; currentVersion: number; bookmarked?: boolean;
+  /** User notes that re-estimate this analysis; the newest ones are applied on the next run. */
+  clarifications: string[];
   /** Display name of the model that produced the current AI analysis. */
   modelAlias: string | null;
   /** The diary entry written by the analysis; `null` while it is still running (or after it failed). */

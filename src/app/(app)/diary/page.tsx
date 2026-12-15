@@ -3,7 +3,7 @@ import { History } from "lucide-react";
 import { requireUser } from "@/lib/auth/require-user";
 import { getDashboard } from "@/lib/diary/queries";
 import { AppHeader } from "@/components/navigation/app-header";
-import { Badge, EmptyState } from "@/components/ui/misc";
+import { Badge, EmptyState, Progress } from "@/components/ui/misc";
 import { Button } from "@/components/ui/button";
 import { formatNumber, localDateFor } from "@/lib/utils";
 import { EntryCard } from "./entry-card";
@@ -30,6 +30,14 @@ export default async function DiaryPage({ searchParams }: { searchParams: Promis
   const showWater = user.preferences?.waterTracking ?? true;
   const previous = new Date(`${date}T00:00:00Z`); previous.setUTCDate(previous.getUTCDate() - 1);
   const next = new Date(`${date}T00:00:00Z`); next.setUTCDate(next.getUTCDate() + 1);
+  const caloriePercent = dashboard.target && dashboard.totals.calories !== null ? (dashboard.totals.calories / dashboard.target.calories) * 100 : 0;
+  const hydrationTarget = dashboard.target?.hydrationMl ?? null;
+  const hydrationPercent = hydrationTarget ? (dashboard.hydrationMl / hydrationTarget) * 100 : 0;
+  const macros = [
+    { label: t("account.protein"), value: dashboard.totals.proteinGrams, target: dashboard.target?.proteinGrams ?? null, color: "bg-orange-500" },
+    { label: t("account.carbs"), value: dashboard.totals.carbsGrams, target: dashboard.target?.carbsGrams ?? null, color: "bg-sky-400" },
+    { label: t("account.fats"), value: dashboard.totals.fatsGrams, target: dashboard.target?.fatsGrams ?? null, color: "bg-yellow-400" },
+  ];
   return <><AppHeader name={user.name} image={user.image} context={date} /><div className="page-shell">
     <div className="flex items-start justify-between gap-3">
       <div className="min-w-0"><h1 className="font-display text-3xl font-extrabold tracking-tight">{d.title}</h1><p className="mt-1 text-sm text-subtle">{d.copy}</p></div>
@@ -39,17 +47,28 @@ export default async function DiaryPage({ searchParams }: { searchParams: Promis
       </div>
     </div>
     <div className="mt-5 flex items-center justify-between rounded-lg border border-hairline bg-panel p-1"><Link href={`/diary?date=${previous.toISOString().slice(0, 10)}`} className="min-h-10 rounded-md px-3 py-2.5 text-[12px] uppercase tracking-wider text-subtle hover:text-ink">{d.previous}</Link><span className="text-sm font-semibold tabular-nums text-ink">{date}</span><Link href={`/diary?date=${next.toISOString().slice(0, 10)}`} className="min-h-10 rounded-md px-3 py-2.5 text-[12px] uppercase tracking-wider text-subtle hover:text-ink">{d.next}</Link></div>
-    <div className={`mt-4 grid gap-3 ${showWater ? "grid-cols-2" : "grid-cols-1"}`}>
+    <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-3">
       <div className="rounded-lg border border-hairline bg-panel p-4">
         <p className="text-[12px] uppercase tracking-[0.16em] text-faint">{d.calories}</p>
         <p className="mt-1 text-2xl font-semibold tabular-nums text-ink">{formatNumber(dashboard.totals.calories, 0, locale)}</p>
         <p className="mt-0.5 text-[12px] tabular-nums text-faint">{t("diary.ofTarget", { amount: formatNumber(dashboard.target?.calories, 0, locale) })}</p>
+        <Progress className="mt-2 h-1" value={caloriePercent} />
       </div>
       {showWater && <div className="rounded-lg border border-hairline bg-panel p-4">
         <p className="text-[12px] uppercase tracking-[0.16em] text-faint">{d.hydration}</p>
         <p className="mt-1 text-2xl font-semibold tabular-nums text-recovery">{(dashboard.hydrationMl / 1000).toFixed(2)} {dict.common.liters}</p>
-        <p className="mt-0.5 text-[12px] tabular-nums text-faint">{t("diary.ofWater", { amount: dashboard.target ? (dashboard.target.hydrationMl / 1000).toFixed(2) : "—" })}</p>
+        <p className="mt-0.5 text-[12px] tabular-nums text-faint">{t("diary.ofWater", { amount: hydrationTarget ? (hydrationTarget / 1000).toFixed(2) : "—" })}</p>
+        <Progress className="mt-2 h-1" value={hydrationPercent} indicatorClassName="bg-recovery" />
       </div>}
+      {macros.map((macro) => {
+        const percent = macro.value !== null && macro.target ? (macro.value / macro.target) * 100 : 0;
+        return <div key={macro.label} className="rounded-lg border border-hairline bg-panel p-4">
+          <p className="text-[12px] uppercase tracking-[0.16em] text-faint">{macro.label}</p>
+          <p className="mt-1 text-2xl font-semibold tabular-nums text-ink">{formatNumber(macro.value, 1, locale)}{dict.common.grams}</p>
+          <p className="mt-0.5 text-[12px] tabular-nums text-faint">/ {macro.target !== null ? `${formatNumber(macro.target, 0, locale)}${dict.common.grams}` : "—"}</p>
+          <Progress className="mt-2 h-1" value={percent} indicatorClassName={macro.color} />
+        </div>;
+      })}
     </div>
     <AttentionCards scans={dashboard.attention} timezone={user.timezone} />
     <div className="xl:grid xl:grid-cols-2 xl:items-start xl:gap-x-4">

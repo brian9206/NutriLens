@@ -185,7 +185,6 @@ const en = {
     removeTodayWater: "Remove today’s water entries",
     failedToAddWater: "Could not add water.",
     failedToAddFood: "Could not add this food.",
-    brandBadge: "SOLSTICE // RHYTHM",
     logEntry: "Log Entry",
     ledgerView: "Ledger",
     weekView: "Week",

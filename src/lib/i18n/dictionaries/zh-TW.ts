@@ -186,7 +186,6 @@ const zhTW = {
     removeTodayWater: "移除今天的飲水紀錄",
     failedToAddWater: "無法新增飲水。",
     failedToAddFood: "無法新增這項食物。",
-    brandBadge: "SOLSTICE // RHYTHM",
     logEntry: "新增紀錄",
     ledgerView: "日誌",
     weekView: "週報",

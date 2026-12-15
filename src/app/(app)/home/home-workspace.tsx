@@ -246,9 +246,6 @@ export function HomeWorkspace({
           <Link href="/home" className="font-display text-sm font-bold tracking-tight text-ink">
             NUTRILENS
           </Link>
-          <span className="hidden items-center rounded-sm border border-accent/30 bg-accent/10 px-1.5 py-0.5 text-[12px] uppercase tracking-[0.18em] text-accent sm:inline-flex">
-            {t("home.brandBadge")}
-          </span>
           <span className="hidden items-center gap-1.5 border-l border-hairline pl-2.5 text-[12px] tabular-nums text-subtle lg:flex">
             <CalendarDays className="size-3" aria-hidden />
             {dateLabel} · {weekday}

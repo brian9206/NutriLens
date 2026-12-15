@@ -112,10 +112,7 @@ export function LogEntryDrawer({
       <div className="relative flex h-full w-full max-w-md flex-col border-l border-hairline bg-panel">
         <div className="flex items-start justify-between gap-3 border-b border-hairline px-5 py-4">
           <div>
-            <p className="text-[12px] uppercase tracking-[0.18em] text-accent">
-              {t("home.brandBadge")}
-            </p>
-            <h2 id="log-entry-title" className="mt-1 font-display text-lg font-bold text-ink">
+            <h2 id="log-entry-title" className="font-display text-lg font-bold text-ink">
               {t("home.logEntry")}
             </h2>
             <p className="mt-0.5 text-xs leading-5 text-subtle">{t("diary.manualCopy")}</p>

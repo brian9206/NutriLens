@@ -64,13 +64,10 @@ export function AppNav() {
       aria-label={t("nav.primary")}
       className="fixed inset-x-0 bottom-0 z-40 lg:inset-y-0 lg:right-auto lg:w-60"
     >
-      <div className="safe-bottom mx-auto flex w-full max-w-md items-stretch justify-around border-t border-hairline bg-panel/95 px-2 pt-2 backdrop-blur-md sm:max-w-2xl md:px-4 lg:h-full lg:max-w-none lg:flex-col lg:items-stretch lg:justify-start lg:gap-1 lg:border-r lg:border-t-0 lg:bg-panel lg:p-3">
-        <div className="hidden h-12 shrink-0 flex-col justify-center border-b border-hairline px-3 pb-3 lg:flex">
+      <div className="safe-bottom flex w-full items-stretch justify-around border-t border-hairline bg-panel/95 px-2 pt-2 backdrop-blur-md md:px-4 lg:h-full lg:flex-col lg:items-stretch lg:justify-start lg:gap-1 lg:border-r lg:border-t-0 lg:bg-panel lg:p-3">
+        <div className="hidden h-12 shrink-0 items-center border-b border-hairline px-3 pb-3 lg:flex">
           <span className="font-display text-lg font-bold leading-none tracking-tight text-ink">
             NUTRILENS
-          </span>
-          <span className="mt-1 text-[12px] uppercase tracking-[0.16em] text-accent">
-            {t("home.brandBadge")}
           </span>
         </div>
         {leftItems.map(renderLink)}

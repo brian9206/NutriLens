@@ -13,6 +13,7 @@ import {
   Utensils,
 } from "lucide-react";
 import { Badge } from "@/components/ui/misc";
+import { NutriScore } from "@/components/ui/nutri-score";
 import { mealLabel } from "@/lib/i18n/labels";
 import { useLocale, useT } from "@/lib/i18n/provider";
 import { cn, formatNumber } from "@/lib/utils";
@@ -227,6 +228,7 @@ export function RhythmLedger({
                   </div>
                   <div className="ml-auto flex shrink-0 items-center gap-1">
                     <div className="pr-2 text-right">
+                      {entry.rating && <NutriScore rating={entry.rating} className="mb-1 [&>svg]:h-4" />}
                       <p className="text-sm font-semibold tabular-nums text-accent">
                         {formatNumber(entry.calories, 0, locale)}
                       </p>

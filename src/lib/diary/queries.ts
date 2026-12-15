@@ -19,10 +19,12 @@ const toNumber = (v: unknown) => v === null || v === undefined ? null : Number(v
  */
 export const diaryLogInclude = {
   scan: { select: { id: true, source: true, status: true, mediaId: true, bookmark: { select: { createdAt: true } } } },
+  nutritionVersion: { select: { rating: true } },
 } as const;
 
 type LogRow = FoodLogEntry & {
   scan?: { id: string; source: ScanSource; status: ScanStatus; mediaId: string | null; bookmark: { createdAt: Date } | null } | null;
+  nutritionVersion?: { rating: string | null } | null;
 };
 
 export function serializeLog(log: LogRow): DiaryEntryDto {
@@ -32,6 +34,7 @@ export function serializeLog(log: LogRow): DiaryEntryDto {
     foodName: log.foodName, servingDescription: log.servingDescription, calories: toNumber(log.calories),
     proteinGrams: toNumber(log.proteinGrams), carbsGrams: toNumber(log.carbsGrams), fatsGrams: toNumber(log.fatsGrams),
     fiberGrams: toNumber(log.fiberGrams), sugarGrams: toNumber(log.sugarGrams), sodiumMg: toNumber(log.sodiumMg),
+    rating: log.nutritionVersion?.rating ?? null,
     version: log.version,
     // Anything past the first version came from the edit form in the diary.
     edited: log.version > 1,

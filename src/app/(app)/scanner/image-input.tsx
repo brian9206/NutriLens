@@ -12,11 +12,9 @@ import {
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/input";
 import { Label, Progress } from "@/components/ui/misc";
-import { cn } from "@/lib/utils";
 import { useT } from "@/lib/i18n/provider";
 
 type Props = {
-  mode: "IMAGE" | "LABEL_OCR";
   file: File | null;
   preview: string;
   ocr: string;
@@ -45,14 +43,7 @@ export function ImageInput(p: Props) {
   const onFileChange = (e: ChangeEvent<HTMLInputElement>) =>
     p.onSelect(e.target.files?.[0] ?? null);
   return (
-    <div
-      className={cn(
-        "space-y-4",
-        p.mode === "LABEL_OCR" &&
-          p.file &&
-          "md:grid md:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] md:items-start md:gap-4 md:space-y-0",
-      )}
-    >
+    <div className="space-y-4">
       <input
         ref={cameraRef}
         className="sr-only"
@@ -78,12 +69,7 @@ export function ImageInput(p: Props) {
               <img
                 src={p.preview}
                 alt={t("scanner.selectedFood")}
-                className={cn(
-                  "w-full",
-                  p.mode === "LABEL_OCR"
-                    ? "max-h-[420px] min-h-48 object-contain"
-                    : "h-56 object-cover sm:h-72",
-                )}
+                className="max-h-[420px] min-h-48 w-full object-contain"
               />
               <button
                 type="button"
@@ -96,21 +82,18 @@ export function ImageInput(p: Props) {
               </button>
             </div>
             <div
-              className={cn(
-                "flex items-center gap-2 border-t border-zinc-800 px-3 py-2 text-xs font-semibold",
-                p.mode === "IMAGE" && p.busy === "submit"
-                  ? "text-cyan-300"
-                  : "text-emerald-300",
-              )}
+              className={`flex items-center gap-2 border-t border-zinc-800 px-3 py-2 text-xs font-semibold ${
+                p.busy === "submit" ? "text-cyan-300" : "text-emerald-300"
+              }`}
               role="status"
               aria-live="polite"
             >
-              {p.mode === "IMAGE" && p.busy === "submit" ? (
+              {p.busy === "submit" ? (
                 <Loader2 className="size-4 animate-spin" />
               ) : (
                 <CheckCircle2 className="size-4" />
               )}
-              {p.mode === "IMAGE" && p.busy === "submit"
+              {p.busy === "submit"
                 ? t("scanner.uploadingPhoto")
                 : t("scanner.photoReady")}
             </div>
@@ -166,7 +149,7 @@ export function ImageInput(p: Props) {
         )}
       </div>
 
-      {p.mode === "LABEL_OCR" && p.file && (
+      {p.file && (
         <div className="rounded-2xl border border-zinc-800 bg-zinc-950/50 p-4">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>

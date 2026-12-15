@@ -4,6 +4,7 @@ import { AlertTriangle, ArrowLeft, Info } from "lucide-react";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/misc";
 import { NutriScore } from "@/components/ui/nutri-score";
+import { PhotoLightbox } from "@/components/ui/photo-lightbox";
 import { formatDateTime, formatNumber } from "@/lib/utils";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { createTranslator } from "@/lib/i18n/t";
@@ -79,15 +80,15 @@ export async function EntryDetailView({
     <div className="page-shell pt-0 lg:pt-8">
       <div className="relative -mx-5 mb-5 h-56 overflow-hidden bg-gradient-to-br from-amber-500/20 to-zinc-900 sm:-mx-6 md:mx-0 md:h-72 md:rounded-2xl lg:h-80 xl:h-96">
         {photo ? (
-          <img
+          <PhotoLightbox
             src={photo}
             alt={entry.foodName}
-            className="size-full object-cover"
+            className="h-full w-full"
           />
         ) : (
           <div className="grid size-full place-items-center text-5xl">🥗</div>
         )}
-        <div className="absolute inset-0 bg-gradient-to-t from-zinc-950 via-transparent to-zinc-950/30" />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-zinc-950 via-transparent to-zinc-950/30" />
         {backHref && (
           <Link
             href={backHref}

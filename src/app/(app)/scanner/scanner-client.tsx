@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { useRouter } from "next/navigation";
-import { Camera, FileText, Loader2, RefreshCw, ScanBarcode, ScanText, Sparkles } from "lucide-react";
+import { Camera, FileText, Loader2, ScanBarcode, ScanText, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/input";
 import { Label } from "@/components/ui/misc";
@@ -11,6 +11,7 @@ import { useT } from "@/lib/i18n/provider";
 import { createScan, runOcr, uploadImage } from "./scanner-utils";
 import { BarcodeScanner } from "./barcode-scanner";
 import { ImageInput } from "./image-input";
+import { MealScanner } from "./meal-scanner";
 
 type Mode = "IMAGE" | "LABEL_OCR" | "TEXT" | "BARCODE";
 
@@ -82,30 +83,10 @@ export function ScannerClient() {
     setOcrConfidence(null);
     setFile(next);
     setPreview(URL.createObjectURL(next));
-    // Meal photos need no review step: choosing the photo is the confirmation to analyze it.
-    // Label photos still run OCR explicitly, then wait for the user to confirm the edited text.
-    if (mode === "IMAGE") void uploadMealPhoto(next);
   }
 
   function clearFile() {
     setFile(null); setPreview(""); setOcr(""); setOcrConfidence(null); setOcrProgress(null); setError("");
-  }
-
-  async function uploadMealPhoto(photo: File) {
-    setBusy("submit"); setError("");
-    try {
-      const mediaId = await uploadImage(photo, t);
-      const scanId = await createScan({ source: "IMAGE", mediaId }, t);
-      router.push(`/scans/${scanId}`);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : t("scanner.couldNotSubmit"));
-    } finally {
-      setBusy("");
-    }
-  }
-
-  function retryPhoto() {
-    if (file) void uploadMealPhoto(file);
   }
 
   async function recognize() {
@@ -166,7 +147,7 @@ export function ScannerClient() {
   }
   const canSubmit = mode === "TEXT" ? text.trim().length >= 2 : mode === "BARCODE" ? Boolean(barcode && productName) : mode === "LABEL_OCR" ? Boolean(file && ocr) : false;
   const info = modeInfo[mode];
-  const busyLabel = mode === "IMAGE" || mode === "LABEL_OCR" ? t("scanner.uploadingPhoto") : t("scanner.startingAnalysis");
+  const busyLabel = mode === "LABEL_OCR" ? t("scanner.uploadingPhoto") : t("scanner.startingAnalysis");
   const tabsLocked = busy === "ocr" || busy === "submit";
 
   return <div className="mt-6 md:max-w-4xl">
@@ -192,7 +173,8 @@ export function ScannerClient() {
       <p className="mt-1 text-sm leading-6 text-subtle">{t(info.hint)}</p>
 
       <div className="mt-4">
-        {(mode === "IMAGE" || mode === "LABEL_OCR") && <ImageInput {...{ mode, file, preview, ocr, ocrConfidence, ocrProgress, busy, setOcr }} onSelect={selectFile} onClear={clearFile} onOcr={recognize} />}
+        <MealScanner className={mode === "IMAGE" ? "" : "hidden"} onBusyChange={(next) => setBusy(next ? "submit" : "")} />
+        {mode === "LABEL_OCR" && <ImageInput {...{ file, preview, ocr, ocrConfidence, ocrProgress, busy, setOcr }} onSelect={selectFile} onClear={clearFile} onOcr={recognize} />}
 
         {mode === "BARCODE" && <BarcodeScanner onDetected={lookupBarcode} busy={Boolean(busy)} productName={productName} onScanAnother={resetBarcode} />}
 
@@ -206,11 +188,9 @@ export function ScannerClient() {
 
     {error && <p role="alert" className="mt-3 rounded-md border border-red-500/20 bg-red-500/10 p-3 text-sm text-red-300">{error}</p>}
 
-    {mode === "IMAGE"
-      ? error && file && !busy && <Button className="mt-5 w-full" size="lg" onClick={retryPhoto}><RefreshCw className="size-4" />{t("scanner.retryUpload")}</Button>
-      : <Button className="mt-5 w-full" size="lg" disabled={!canSubmit || Boolean(busy)} aria-busy={busy === "submit"} onClick={submit}>
-        {busy === "submit" ? <Loader2 className="size-4 animate-spin" /> : <Sparkles className="size-4" />}
-        {busy === "submit" ? busyLabel : t(info.action)}
-      </Button>}
+    {mode !== "IMAGE" && <Button className="mt-5 w-full" size="lg" disabled={!canSubmit || Boolean(busy)} aria-busy={busy === "submit"} onClick={submit}>
+      {busy === "submit" ? <Loader2 className="size-4 animate-spin" /> : <Sparkles className="size-4" />}
+      {busy === "submit" ? busyLabel : t(info.action)}
+    </Button>}
   </div>;
 }

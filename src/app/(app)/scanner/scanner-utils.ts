@@ -1,6 +1,7 @@
 "use client";
 
 import type { TranslationKey, Translator } from "@/lib/i18n/t";
+import type { ScanDto } from "@/lib/scans/dto";
 
 type ErrorBody = { error?: { message?: string; fieldErrors?: Record<string, string[] | undefined> } };
 export type Translate = Translator;
@@ -53,4 +54,27 @@ export async function createScan(input: {
   const body = await response.json();
   if (!response.ok) throw new Error(errorMessage(body, "scanner.couldNotStartAnalysis", t));
   return body.data.id as string;
+}
+
+export async function getScan(scanId: string, t: Translate): Promise<ScanDto> {
+  const response = await fetch(`/api/scans/${scanId}`, { cache: "no-store" });
+  const body = await response.json();
+  if (!response.ok) throw new Error(errorMessage(body, "scanner.scanFailed", t));
+  return body.data as ScanDto;
+}
+
+export async function retryScan(scanId: string, t: Translate) {
+  const response = await fetch(`/api/scans/${scanId}/retry`, { method: "POST" });
+  if (!response.ok) {
+    const body = await response.json().catch(() => ({}));
+    throw new Error(errorMessage(body, "actions.cannotRetry", t));
+  }
+}
+
+export async function deleteScan(scanId: string, t: Translate) {
+  const response = await fetch(`/api/scans/${scanId}`, { method: "DELETE" });
+  if (!response.ok) {
+    const body = await response.json().catch(() => ({}));
+    throw new Error(errorMessage(body, "actions.couldNotDelete", t));
+  }
 }

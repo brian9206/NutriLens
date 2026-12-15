@@ -19,6 +19,8 @@ export type DiaryEntryDto = {
   fiberGrams: number | null;
   sugarGrams: number | null;
   sodiumMg: number | null;
+  /** AI-generated nutri-score grade from the scan version, if any. */
+  rating: string | null;
   version: number;
   /** True once the entry has been edited in the diary (the stored version moved past 1). */
   edited: boolean;

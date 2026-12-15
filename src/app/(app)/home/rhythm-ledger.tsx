@@ -13,7 +13,7 @@ import {
   Utensils,
 } from "lucide-react";
 import { Badge } from "@/components/ui/misc";
-import { NutriScoreBadge } from "@/components/ui/nutri-score";
+import { ListGradeKcal } from "@/components/ui/nutri-score";
 import { mealLabel } from "@/lib/i18n/labels";
 import { useLocale, useT } from "@/lib/i18n/provider";
 import { cn, formatNumber } from "@/lib/utils";
@@ -227,16 +227,8 @@ export function RhythmLedger({
                     </p>
                   </div>
                   <div className="ml-auto flex shrink-0 items-center gap-1">
-                    <div className="flex items-center gap-2 pr-2">
-                      {entry.rating && <NutriScoreBadge rating={entry.rating} />}
-                      <div className="text-right">
-                        <p className="text-sm font-semibold tabular-nums text-accent">
-                          {formatNumber(entry.calories, 0, locale)}
-                        </p>
-                        <p className="text-[12px] uppercase tracking-wider text-faint">
-                          {t("common.kcal")}
-                        </p>
-                      </div>
+                    <div className="pr-2">
+                      <ListGradeKcal rating={entry.rating} calories={entry.calories} locale={locale} unit={t("common.kcal")} />
                     </div>
                     <Link
                       href={`/diary/${entry.id}`}

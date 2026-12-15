@@ -1,4 +1,4 @@
-import { cn } from "@/lib/utils";
+import { cn, formatNumber } from "@/lib/utils";
 
 /**
  * The A+–E food grade drawn the way a Nutri-Score label is: a horizontal ribbon of five
@@ -50,13 +50,45 @@ export function NutriScoreBadge({
   return (
     <span
       className={cn(
-        "inline-flex shrink-0 items-center justify-center rounded-sm px-2 py-1 text-sm font-extrabold leading-none",
+        "inline-flex h-7 min-w-8 shrink-0 items-center justify-center rounded-sm px-2 text-sm font-extrabold leading-none",
         className,
       )}
       style={{ backgroundColor: band.color, color: band.ink }}
       title={`Nutri-Score ${normalized}`}
     >
       {normalized}
+    </span>
+  );
+}
+
+/**
+ * The grade chip plus kcal column shared by every food list. Both columns have fixed widths so
+ * the badge and the calorie digits line up vertically across rows regardless of the value shown.
+ */
+export function ListGradeKcal({
+  rating,
+  calories,
+  locale,
+  unit,
+}: {
+  rating: string | null;
+  calories: number | null;
+  locale: string;
+  unit: string;
+}) {
+  return (
+    <span className="flex shrink-0 items-center gap-2">
+      <span className="flex w-8 justify-center">
+        {rating && <NutriScoreBadge rating={rating} />}
+      </span>
+      <span className="block w-12 text-right">
+        <span className="block text-sm font-semibold tabular-nums text-accent">
+          {formatNumber(calories, 0, locale)}
+        </span>
+        <span className="block text-[12px] uppercase tracking-wider text-faint">
+          {unit}
+        </span>
+      </span>
     </span>
   );
 }

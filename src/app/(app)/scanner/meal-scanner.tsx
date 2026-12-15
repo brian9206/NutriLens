@@ -285,6 +285,7 @@ export function MealScanner({
   const completedWithKcal = items.filter((item) => item.phase === "completed" && item.result?.calories != null);
   const totalKcal = completedWithKcal.reduce((sum, item) => sum + (item.result?.calories ?? 0), 0);
   const pendingCount = items.filter((item) => item.phase === "pending").length;
+  const scanning = batchBusy || items.some((item) => item.phase === "uploading" || item.phase === "processing");
 
   return (
     <div className={cn("space-y-4", className)}>
@@ -314,38 +315,42 @@ export function MealScanner({
         onChange={onGalleryChange}
       />
 
-      <div className="grid gap-3 sm:grid-cols-3">
-        <Button
-          size="lg"
-          className="h-auto min-h-14 px-3"
-          disabled={quickBusy}
-          onClick={() => pick(quickCameraRef.current)}
-        >
-          <Camera className="size-5" />
-          <span>{t("scanner.mealQuickScan")}</span>
-        </Button>
-        <Button
-          size="lg"
-          variant="outline"
-          className="h-auto min-h-14 px-3"
-          disabled={quickBusy}
-          onClick={() => pick(batchCameraRef.current)}
-        >
-          <Camera className="size-5" />
-          <span>{t("scanner.mealBatchScan")}</span>
-        </Button>
-        <Button
-          size="lg"
-          variant="outline"
-          className="h-auto min-h-14 px-3"
-          disabled={quickBusy}
-          onClick={() => pick(galleryRef.current)}
-        >
-          <Images className="size-5" />
-          <span>{t("scanner.mealUploadPhotos")}</span>
-        </Button>
-      </div>
-      <p className="text-center text-xs text-zinc-500">{t("scanner.formats")}</p>
+      {!scanning && (
+        <>
+          <div className="grid gap-3 sm:grid-cols-3">
+            <Button
+              size="lg"
+              className="h-auto min-h-14 px-3"
+              disabled={quickBusy}
+              onClick={() => pick(quickCameraRef.current)}
+            >
+              <Camera className="size-5" />
+              <span>{t("scanner.mealQuickScan")}</span>
+            </Button>
+            <Button
+              size="lg"
+              variant="outline"
+              className="h-auto min-h-14 px-3"
+              disabled={quickBusy}
+              onClick={() => pick(batchCameraRef.current)}
+            >
+              <Camera className="size-5" />
+              <span>{t("scanner.mealBatchScan")}</span>
+            </Button>
+            <Button
+              size="lg"
+              variant="outline"
+              className="h-auto min-h-14 px-3"
+              disabled={quickBusy}
+              onClick={() => pick(galleryRef.current)}
+            >
+              <Images className="size-5" />
+              <span>{t("scanner.mealUploadPhotos")}</span>
+            </Button>
+          </div>
+          <p className="text-center text-xs text-zinc-500">{t("scanner.formats")}</p>
+        </>
+      )}
 
       {quick && (
         <div className="overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-950">
@@ -519,21 +524,23 @@ export function MealScanner({
             })}
           </ul>
 
-          <div className="flex flex-wrap gap-2 border-t border-zinc-800 px-3 py-2.5">
-            <Button variant="outline" size="sm" disabled={quickBusy} onClick={() => pick(batchCameraRef.current)}>
-              <Camera className="size-4" />
-              {t("scanner.scanMore")}
-            </Button>
-            <Button
-              size="sm"
-              className="ml-auto"
-              disabled={batchBusy || pendingCount === 0}
-              onClick={() => void startBatch()}
-            >
-              {batchBusy ? <Loader2 className="size-4 animate-spin" /> : <CheckCircle2 className="size-4" />}
-              {t("scanner.startBatch")}
-            </Button>
-          </div>
+          {!scanning && (
+            <div className="flex flex-wrap gap-2 border-t border-zinc-800 px-3 py-2.5">
+              <Button variant="outline" size="sm" disabled={quickBusy} onClick={() => pick(batchCameraRef.current)}>
+                <Camera className="size-4" />
+                {t("scanner.scanMore")}
+              </Button>
+              <Button
+                size="sm"
+                className="ml-auto"
+                disabled={batchBusy || pendingCount === 0}
+                onClick={() => void startBatch()}
+              >
+                {batchBusy ? <Loader2 className="size-4 animate-spin" /> : <CheckCircle2 className="size-4" />}
+                {t("scanner.startBatch")}
+              </Button>
+            </div>
+          )}
         </div>
       )}
 

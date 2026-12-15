@@ -1,4 +1,3 @@
-import Image from "next/image";
 import { initials, cn } from "@/lib/utils";
 
 export function Avatar({
@@ -13,12 +12,12 @@ export function Avatar({
   return (
     <span
       className={cn(
-        "relative grid size-10 shrink-0 place-items-center overflow-hidden rounded-full border border-zinc-700 bg-zinc-800 text-xs font-bold text-amber-300",
+        "relative grid size-10 shrink-0 place-items-center overflow-hidden rounded-md border border-hairline bg-raised font-mono text-[11px] font-semibold text-accent",
         className,
       )}
     >
       {src ? (
-        <img src={src} alt="" sizes="80px" className="object-cover" />
+        <img src={src} alt="" sizes="80px" className="size-full object-cover" />
       ) : (
         initials(name)
       )}

@@ -3,21 +3,21 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const variants = cva(
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/50 disabled:pointer-events-none disabled:opacity-50",
+  "inline-flex min-h-10 items-center justify-center gap-2 rounded-md border text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 disabled:pointer-events-none disabled:opacity-50",
   {
     variants: {
       variant: {
-        default: "bg-amber-500 text-zinc-950 hover:bg-amber-400",
-        secondary: "bg-zinc-800 text-zinc-50 hover:bg-zinc-700",
-        outline: "border border-zinc-800 bg-transparent text-zinc-100 hover:bg-zinc-900",
-        ghost: "text-zinc-300 hover:bg-zinc-800 hover:text-zinc-50",
-        destructive: "bg-red-500/15 text-red-300 hover:bg-red-500/25",
+        default: "border-accent bg-accent text-canvas hover:border-amber-300 hover:bg-amber-300",
+        secondary: "border-hairline bg-raised text-ink hover:border-accent/40 hover:bg-raised/80",
+        outline: "border-hairline bg-transparent text-ink hover:border-accent/40 hover:bg-raised",
+        ghost: "border-transparent text-subtle hover:bg-raised hover:text-ink",
+        destructive: "border-red-500/25 bg-red-500/10 text-red-300 hover:bg-red-500/20",
       },
       size: {
-        default: "h-11 px-4",
-        sm: "h-9 min-h-9 px-3 text-xs",
-        lg: "h-12 px-6 text-base",
-        icon: "size-11 p-0",
+        default: "h-10 px-3.5",
+        sm: "h-8 min-h-8 px-2.5 text-xs",
+        lg: "h-11 px-5 text-sm",
+        icon: "size-10 p-0",
       },
     },
     defaultVariants: { variant: "default", size: "default" },

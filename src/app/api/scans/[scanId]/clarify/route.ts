@@ -23,7 +23,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ sca
     const scan = await prisma.scan.findFirst({
       where: { id: scanId, userId: user.id },
       select: {
-        id: true, status: true, currentVersion: true,
+        id: true, status: true, attempt: true, currentVersion: true,
         versions: { orderBy: { version: "desc" }, take: 1, select: { provenance: true } },
       },
     });
@@ -32,21 +32,20 @@ export async function POST(request: Request, { params }: { params: Promise<{ sca
       throw new ApiError(409, "NOT_CLARIFIABLE", "This scan result can no longer be clarified.");
     }
     const claimed = await prisma.scan.updateMany({
-      // Matching the status read above also lets a stuck re-analysis be retried: the stale job
-      // keeps the lower `attempt`, so its fenced writes become no-ops.
-      where: { id: scan.id, status: scan.status },
+      // Matching the status AND attempt read above also lets a stuck re-analysis be retried: the
+      // stale job keeps the lower `attempt`, so its fenced writes become no-ops, and two concurrent
+      // claims cannot both win.
+      where: { id: scan.id, status: scan.status, attempt: scan.attempt },
       data: {
         status: "PROCESSING", stage: "QUEUED", failureCode: null, attempt: { increment: 1 },
         clarifications: parseClarifications(clarification),
       },
     });
     if (claimed.count === 0) throw new ApiError(409, "NOT_CLARIFIABLE", "This scan result can no longer be clarified.");
-    const updated = await prisma.scan.findUniqueOrThrow({
-      where: { id: scan.id },
-      select: { id: true, attempt: true, status: true },
-    });
-    after(() => processScan(updated.id, updated.attempt));
-    return json({ data: { id: updated.id, status: updated.status } }, { status: 202 });
+    // The claimed attempt is the one this request incremented to; re-reading it could pick up a
+    // concurrent claim's attempt and run two jobs with the same fencing token.
+    after(() => processScan(scan.id, scan.attempt + 1));
+    return json({ data: { id: scan.id, status: "PROCESSING" } }, { status: 202 });
   } catch (error) {
     return apiError(error);
   }

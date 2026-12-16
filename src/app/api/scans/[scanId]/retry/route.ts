@@ -14,8 +14,12 @@ export async function POST(_request: Request, { params }: { params: Promise<{ sc
     const scan = await prisma.scan.findFirst({ where: { id: scanId, userId: user.id } });
     if (!scan) throw new ApiError(404, "NOT_FOUND", "Scan not found.");
     if (!canRetryScan(scan.status)) throw new ApiError(409, "NOT_RETRYABLE", "Only failed or cancelled scans can be retried.");
-    const updated = await prisma.scan.update({ where: { id: scan.id }, data: { status: "PROCESSING", stage: "QUEUED", failureCode: null, attempt: { increment: 1 } } });
-    after(() => processScan(updated.id, updated.attempt));
-    return json({ data: { id: updated.id, status: updated.status } }, { status: 202 });
+    const claimed = await prisma.scan.updateMany({
+      where: { id: scan.id, status: scan.status, attempt: scan.attempt },
+      data: { status: "PROCESSING", stage: "QUEUED", failureCode: null, attempt: { increment: 1 } },
+    });
+    if (!claimed.count) throw new ApiError(409, "NOT_RETRYABLE", "Only failed or cancelled scans can be retried.");
+    after(() => processScan(scan.id, scan.attempt + 1));
+    return json({ data: { id: scan.id, status: "PROCESSING" } }, { status: 202 });
   } catch (error) { return apiError(error); }
 }

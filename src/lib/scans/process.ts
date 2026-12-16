@@ -19,30 +19,31 @@ function num(value: unknown) {
 }
 
 export async function processScan(scanId: string, attempt: number) {
-  const scan = await prisma.scan.findUnique({
-    where: { id: scanId },
-    include: {
-      // The image bytes are a column on the media row and the vision call below needs them, so
-      // `media: true` is intentional here — do not copy it into read paths that only need ids.
-      media: true,
-      productSnapshot: true,
-      user: { include: { profile: true, allergies: { include: { allergy: true } }, targets: { orderBy: [{ effectiveDate: "desc" }, { createdAt: "desc" }], take: 1 } } },
-    },
-  });
-  if (!scan || scan.status !== "PROCESSING" || scan.attempt !== attempt) return;
-  // A clarification re-estimates everything, overriding the Open Food Facts record.
-  const hasClarification = scan.clarifications.length > 0;
   // A failed re-analysis must not discard the version that is already logged.
-  const isReanalysis = scan.currentVersion > 0;
-  // Generated prose follows the account's language. Route Handlers cannot use
-  // `next/root-params`, so the locale is resolved from the owning user row.
-  const locale = toLocale(scan.user.locale);
-  const dict = await getDictionary(locale);
+  let isReanalysis = false;
   try {
+    const scan = await prisma.scan.findUnique({
+      where: { id: scanId },
+      include: {
+        // The image bytes are a column on the media row and the vision call below needs them, so
+        // `media: true` is intentional here — do not copy it into read paths that only need ids.
+        media: true,
+        productSnapshot: true,
+        user: { include: { profile: true, allergies: { include: { allergy: true } }, targets: { orderBy: [{ effectiveDate: "desc" }, { createdAt: "desc" }], take: 1 } } },
+      },
+    });
+    if (!scan || scan.status !== "PROCESSING" || scan.attempt !== attempt) return;
+    // A clarification re-estimates everything, overriding the Open Food Facts record.
+    const hasClarification = scan.clarifications.length > 0;
+    isReanalysis = scan.currentVersion > 0;
+    // Generated prose follows the account's language. Route Handlers cannot use
+    // `next/root-params`, so the locale is resolved from the owning user row.
+    const locale = toLocale(scan.user.locale);
+    const dict = await getDictionary(locale);
     const offProduct = scan.source === "BARCODE" && scan.productSnapshot
       ? readOpenFoodFactsRecord(scan.productSnapshot.payload)
       : null;
-    await prisma.scan.updateMany({ where: { id: scanId, attempt }, data: { stage: "ANALYZING", model: null, promptVersion: PROMPT_VERSION } });
+    await prisma.scan.updateMany({ where: { id: scanId, attempt, status: "PROCESSING" }, data: { stage: "ANALYZING", model: null, promptVersion: PROMPT_VERSION } });
     const aiResult = await analyzeWithAI({
       media: scan.media, text: scan.textInput, barcode: scan.barcode,
       offProduct,
@@ -53,7 +54,7 @@ export async function processScan(scanId: string, attempt: number) {
     });
     // Record the provider that actually answered, plus its display alias.
     await prisma.scan.updateMany({
-      where: { id: scanId, attempt },
+      where: { id: scanId, attempt, status: "PROCESSING" },
       data: { model: aiResult.provider.model, modelAlias: aiResult.provider.alias },
     });
     // Fresh Open Food Facts scans keep the database's serving and nutrient facts while the
@@ -164,13 +165,18 @@ export async function processScan(scanId: string, attempt: number) {
       // No review gate: a produced version is final and already logged. `missing`/allergen notes
       // stay on the version as "please verify" copy, they never block anything. Fenced by attempt
       // so a clarification retried while this job was mid-flight cannot be overwritten by it.
-      await tx.scan.updateMany({
+      const finished = await tx.scan.updateMany({
         where: { id: scanId, attempt, status: "PROCESSING" },
         data: { status: "COMPLETED", stage: "READY", currentVersion: versionNumber, failureCode: null },
       });
+      // Lost the fence mid-transaction (a superseding clarify/retry bumped `attempt`, or the scan
+      // was cancelled): roll back the version, narrative and diary writes with it.
+      if (finished.count === 0) throw new Error("SCAN_SUPERSEDED");
     });
   } catch (error) {
-    console.error("Scan processing failed", scanId, error instanceof Error ? error.message : "unknown");
+    // The fence loss was expected (a newer job owns the scan); nothing to mark or log.
+    if (error instanceof Error && error.message === "SCAN_SUPERSEDED") return;
+    console.error("Scan processing failed", scanId, error);
     await prisma.scan.updateMany({
       where: { id: scanId, attempt, status: "PROCESSING" },
       data: isReanalysis

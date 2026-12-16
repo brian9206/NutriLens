@@ -19,6 +19,8 @@ export function getGeminiClient(provider: AiProvider) {
     httpOptions: {
       ...(provider.baseUrl ? { baseUrl: provider.baseUrl } : {}),
       ...(provider.proxyUrl ? { fetch: createProxyFetch(provider.proxyUrl) } : {}),
+      // Bound each call so a hung provider cannot consume the route's 60s `after()` budget.
+      timeout: 20_000,
       // Provider failover owns retries: a failed provider must not delay the next attempt.
       retryOptions: { attempts: 1 },
     },
@@ -34,6 +36,8 @@ export function getOpenAIClient(provider: AiProvider) {
     apiKey: provider.apiKey,
     baseURL: provider.baseUrl,
     maxRetries: 0,
+    // Bound each call so a hung provider cannot consume the route's 60s `after()` budget.
+    timeout: 20_000,
     ...(provider.proxyUrl ? { fetch: createProxyFetch(provider.proxyUrl) } : {}),
   });
   openaiClients.set(provider, client);

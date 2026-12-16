@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { scanClarifySchema, scanCreateSchema } from "@/lib/validations";
+import { dateSchema, foodLogCreateSchema, scanClarifySchema, scanCreateSchema, timezoneSchema } from "@/lib/validations";
 import { MAX_CLARIFICATIONS, MAX_CLARIFICATION_LENGTH, parseClarifications } from "@/lib/scans/clarify";
 
 const uuid = "5419903c-7b17-4d67-bb2d-c89b1fdcc37c";
@@ -42,6 +42,45 @@ describe("scan clarification validation", () => {
   it("caps the note so one prompt cannot grow without bound", () => {
     expect(scanClarifySchema.safeParse({ clarification: "a".repeat(MAX_CLARIFICATION_LENGTH + 1) }).success).toBe(false);
     expect(scanClarifySchema.safeParse({ clarification: "a".repeat(MAX_CLARIFICATION_LENGTH) }).success).toBe(true);
+  });
+});
+
+describe("date and timezone validation", () => {
+  it("accepts real dates", () => {
+    expect(dateSchema.safeParse("2026-02-28").success).toBe(true);
+  });
+
+  it("rejects impossible calendar dates", () => {
+    expect(dateSchema.safeParse("2026-02-31").success).toBe(false);
+    expect(dateSchema.safeParse("2026-99-99").success).toBe(false);
+  });
+
+  it("accepts IANA timezones", () => {
+    expect(timezoneSchema.safeParse("Asia/Taipei").success).toBe(true);
+    expect(timezoneSchema.safeParse("UTC").success).toBe(true);
+  });
+
+  it("rejects timezones that would crash Intl.DateTimeFormat", () => {
+    expect(timezoneSchema.safeParse("Foo/Bar").success).toBe(false);
+  });
+});
+
+describe("manual entry validation", () => {
+  const base = {
+    clientMutationId: crypto.randomUUID(),
+    consumedAt: "2026-01-01T12:00:00.000Z",
+    timezone: "UTC",
+    meal: "LUNCH" as const,
+    manual: { foodName: "Rice", servingDescription: "1 bowl", calories: 200 },
+  };
+
+  it("accepts numeric nutrients", () => {
+    expect(foodLogCreateSchema.safeParse(base).success).toBe(true);
+  });
+
+  it("does not coerce blank or null calories to zero", () => {
+    expect(foodLogCreateSchema.safeParse({ ...base, manual: { ...base.manual, calories: "" } }).success).toBe(false);
+    expect(foodLogCreateSchema.safeParse({ ...base, manual: { ...base.manual, calories: null } }).success).toBe(false);
   });
 });
 

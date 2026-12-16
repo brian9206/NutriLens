@@ -2,9 +2,19 @@ import { z } from "zod";
 import { MEAL_VALUES } from "@/lib/diary/edit";
 import { MAX_CLARIFICATION_LENGTH } from "@/lib/scans/clarify";
 
-export const dateSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Use YYYY-MM-DD");
+export const dateSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Use YYYY-MM-DD").refine((value) => {
+  const date = new Date(`${value}T00:00:00.000Z`);
+  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
+}, "Use a real date (YYYY-MM-DD)");
 export const mutationId = z.string().uuid();
-export const timezoneSchema = z.string().min(1).max(80);
+export const timezoneSchema = z.string().min(1).max(80).refine((timezone) => {
+  try {
+    new Intl.DateTimeFormat("en", { timeZone: timezone });
+    return true;
+  } catch {
+    return false;
+  }
+}, "Use a valid timezone");
 // Supported UI locales. Kept in sync with LOCALES in src/lib/i18n/config.ts; the API
 // rejects anything else so a bad client cannot persist an unusable locale.
 export const localeSchema = z.enum(["en", "zh-TW"]);
@@ -79,13 +89,13 @@ export const foodLogCreateSchema = z.object({
   manual: z.object({
     foodName: z.string().trim().min(1).max(160),
     servingDescription: z.string().trim().min(1).max(120),
-    calories: z.coerce.number().min(0).max(100000),
-    proteinGrams: z.coerce.number().min(0).max(2000).optional(),
-    carbsGrams: z.coerce.number().min(0).max(2000).optional(),
-    fatsGrams: z.coerce.number().min(0).max(2000).optional(),
-    fiberGrams: z.coerce.number().min(0).max(2000).optional(),
-    sugarGrams: z.coerce.number().min(0).max(2000).optional(),
-    sodiumMg: z.coerce.number().min(0).max(1000000).optional(),
+    calories: z.number().min(0).max(100000),
+    proteinGrams: z.number().min(0).max(2000).optional(),
+    carbsGrams: z.number().min(0).max(2000).optional(),
+    fatsGrams: z.number().min(0).max(2000).optional(),
+    fiberGrams: z.number().min(0).max(2000).optional(),
+    sugarGrams: z.number().min(0).max(2000).optional(),
+    sodiumMg: z.number().min(0).max(1000000).optional(),
   }).optional(),
 }).superRefine((value, ctx) => {
   // Scans do not appear here: a completed scan auto-creates its entry. Only two sources remain.

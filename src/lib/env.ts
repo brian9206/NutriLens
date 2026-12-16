@@ -21,9 +21,18 @@ const schema = z.object({
   OPEN_FOOD_FACTS_USER_AGENT: z.string().default("NutriLens/1.0 (local)"),
 });
 
+// Production must supply its own signing secret: the fallback is public, and a server running
+// with it lets anyone forge invitation grants and Auth.js OAuth state/PKCE cookies. `next build`
+// imports this module to collect route data and sets NEXT_PHASE; it never serves traffic.
+const authSecret =
+  process.env.AUTH_SECRET ??
+  (process.env.NODE_ENV === "production" && process.env.NEXT_PHASE !== "phase-production-build"
+    ? undefined
+    : "development-only-secret-change-me");
+
 export const env = schema.parse({
   DATABASE_URL: process.env.DATABASE_URL,
-  AUTH_SECRET: process.env.AUTH_SECRET ?? "development-only-secret-change-me",
+  AUTH_SECRET: authSecret,
   AUTH_GOOGLE_ID: process.env.AUTH_GOOGLE_ID,
   AUTH_GOOGLE_SECRET: process.env.AUTH_GOOGLE_SECRET,
   AUTH_URL: process.env.AUTH_URL,

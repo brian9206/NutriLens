@@ -19,7 +19,8 @@ export async function PATCH(request: Request) {
     const input = profileSchema.parse(await readJson(request));
     if (!user.profile || input.version !== user.profile.version) throw new ApiError(409, "VERSION_CONFLICT", "Profile changed. Refresh and try again.");
     await prisma.$transaction(async (tx) => {
-      await tx.profile.update({ where: { userId: user.id }, data: { goal: input.goal, diet: input.diet, age: input.age, ageCapturedAt: new Date(), weightKg: input.weightKg, heightCm: input.heightCm, activityLevel: input.activityLevel, version: { increment: 1 } } });
+      const updated = await tx.profile.updateMany({ where: { userId: user.id, version: input.version }, data: { goal: input.goal, diet: input.diet, age: input.age, ageCapturedAt: new Date(), weightKg: input.weightKg, heightCm: input.heightCm, activityLevel: input.activityLevel, version: { increment: 1 } } });
+      if (!updated.count) throw new ApiError(409, "VERSION_CONFLICT", "Profile changed. Refresh and try again.");
       await tx.user.update({ where: { id: user.id }, data: { name: input.name, timezone: input.timezone } });
       await tx.userAllergy.deleteMany({ where: { userId: user.id } });
       if (input.allergyIds.length) await tx.userAllergy.createMany({ data: input.allergyIds.map((allergyId) => ({ userId: user.id, allergyId })), skipDuplicates: true });

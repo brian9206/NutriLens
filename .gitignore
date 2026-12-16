@@ -9,4 +9,5 @@ node_modules
 /storage
 *.tsbuildinfo
 coverage
-next-env.d.ts
+/next-env.d.ts
+/paseo.json

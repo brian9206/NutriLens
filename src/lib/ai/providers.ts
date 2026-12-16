@@ -13,6 +13,7 @@ const providerSchema = z.object({
   BASE_URL: httpUrl.optional(),
   PROXY_URL: httpUrl.optional(),
   TEMPERATURE: z.coerce.number().min(0).max(2).optional(),
+  TIMEOUT: z.coerce.number().int().positive().max(600).optional(),
 });
 
 export type AiProvider = {
@@ -26,6 +27,8 @@ export type AiProvider = {
   proxyUrl?: string;
   /** Sampling temperature passed to the model; defaults to 0.1 for stable JSON output. */
   temperature: number;
+  /** Per-call request timeout in seconds, from `AI_PROVIDER_<n>_TIMEOUT`; defaults to 60. */
+  timeoutSeconds: number;
 };
 
 type EnvSource = Record<string, string | undefined>;
@@ -57,6 +60,7 @@ export function parseAiProviders(source: EnvSource): AiProvider[] {
       BASE_URL: optional(source, `${prefix}_BASE_URL`),
       PROXY_URL: optional(source, `${prefix}_PROXY_URL`),
       TEMPERATURE: optional(source, `${prefix}_TEMPERATURE`),
+      TIMEOUT: optional(source, `${prefix}_TIMEOUT`),
     });
     if (!parsed.success) {
       const details = parsed.error.issues
@@ -74,6 +78,7 @@ export function parseAiProviders(source: EnvSource): AiProvider[] {
       baseUrl: provider.BASE_URL ?? (provider.TYPE === "openai" ? "https://api.openai.com/v1" : undefined),
       proxyUrl: provider.PROXY_URL,
       temperature: provider.TEMPERATURE ?? 0.1,
+      timeoutSeconds: provider.TIMEOUT ?? 60,
     };
   });
 }

@@ -11,6 +11,7 @@ const provider = (index: number, type: AiProvider["type"] = "gemini"): AiProvide
   model: `model-${index}`,
   alias: `Alias ${index}`,
   temperature: 0.1,
+  timeoutSeconds: 60,
 });
 
 function analysis(foodName = "Chicken rice") {
@@ -51,6 +52,7 @@ describe("AI provider configuration", () => {
         alias: "GPT Terra",
         proxyUrl: undefined,
         temperature: 0.4,
+        timeoutSeconds: 60,
       },
       {
         index: 2,
@@ -61,6 +63,7 @@ describe("AI provider configuration", () => {
         alias: "gemini-3.5-flash-lite",
         proxyUrl: undefined,
         temperature: 0.1,
+        timeoutSeconds: 60,
       },
     ]);
   });
@@ -77,6 +80,30 @@ describe("AI provider configuration", () => {
     expect(openai.alias).toBe("gpt-6.1-terra");
     expect(openai.proxyUrl).toBe("http://127.0.0.1:8877");
     expect(openai.temperature).toBe(0.1);
+    expect(openai.timeoutSeconds).toBe(60);
+  });
+
+  it("reads a per-provider timeout in seconds", () => {
+    const [openai] = parseAiProviders({
+      AI_PROVIDER_COUNT: "1",
+      AI_PROVIDER_1_TYPE: "openai",
+      AI_PROVIDER_1_API_KEY: "sk-openai",
+      AI_PROVIDER_1_MODEL: "gpt-6.1-terra",
+      AI_PROVIDER_1_TIMEOUT: "90",
+    });
+    expect(openai.timeoutSeconds).toBe(90);
+  });
+
+  it("rejects malformed provider timeouts", () => {
+    for (const timeout of ["0", "-5", "hot", "601"]) {
+      expect(() => parseAiProviders({
+        AI_PROVIDER_COUNT: "1",
+        AI_PROVIDER_1_TYPE: "gemini",
+        AI_PROVIDER_1_API_KEY: "key",
+        AI_PROVIDER_1_MODEL: "model",
+        AI_PROVIDER_1_TIMEOUT: timeout,
+      })).toThrow(/AI_PROVIDER_1_TIMEOUT/);
+    }
   });
 
   it("leaves AI disabled without a count or with an explicit zero", () => {

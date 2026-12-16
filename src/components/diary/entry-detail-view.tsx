@@ -170,6 +170,9 @@ export async function EntryDetailView({
         {entry.edited && (
           <Badge className="bg-amber-500/10 text-amber-300">{d.edited}</Badge>
         )}
+        {entry.archived && (
+          <Badge className="border-zinc-700 bg-zinc-800 text-zinc-300">{d.archived}</Badge>
+        )}
       </div>
 
       <section className="mt-4 rounded-2xl border border-zinc-800 bg-zinc-900 p-5 md:p-6">

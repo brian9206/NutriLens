@@ -78,3 +78,11 @@ export async function deleteScan(scanId: string, t: Translate) {
     throw new Error(errorMessage(body, "actions.couldNotDelete", t));
   }
 }
+
+export async function archiveScan(scanId: string, t: Translate) {
+  const response = await fetch(`/api/scans/${scanId}/archive`, { method: "POST" });
+  if (!response.ok) {
+    const body = await response.json().catch(() => ({}));
+    throw new Error(errorMessage(body, "actions.couldNotArchive", t));
+  }
+}

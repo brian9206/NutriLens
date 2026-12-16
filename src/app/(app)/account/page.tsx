@@ -204,7 +204,7 @@ export default async function AccountPage() {
                   copy={acc.foodDiaryCopy}
                 />
                 <AccountLink
-                  href="/diary/history?bookmarked=true"
+                  href="/diary/history?filter=bookmarked"
                   icon={<Bookmark className="size-4" aria-hidden />}
                   label={acc.savedFoods}
                   copy={acc.savedFoodsCopy}

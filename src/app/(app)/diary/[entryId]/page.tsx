@@ -32,9 +32,9 @@ export default async function DiaryEntryPage({ params }: { params: Promise<{ ent
     scan={scanDto}
     timezone={user.timezone}
     locale={locale}
-    backHref="/diary"
-    note={dict.diary.editCountsNote}
-    editor={<div className="flex flex-wrap items-center gap-2">
+    backHref={log.archived ? "/diary/history?filter=archived" : "/diary"}
+    note={log.archived ? undefined : dict.diary.editCountsNote}
+    editor={log.archived ? undefined : <div className="flex flex-wrap items-center gap-2">
       <NutritionEditForm entry={log} />
       {scanDto && <ClarifyScanForm scan={scanDto} />}
     </div>}

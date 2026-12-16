@@ -19,7 +19,7 @@ import { Badge } from "@/components/ui/misc";
 import { ListGradeKcal } from "@/components/ui/nutri-score";
 import { cn, formatNumber } from "@/lib/utils";
 import { useLocale, useT } from "@/lib/i18n/provider";
-import { createScan, deleteScan, getScan, retryScan, uploadImage } from "./scanner-utils";
+import { archiveScan, createScan, deleteScan, getScan, retryScan, uploadImage } from "./scanner-utils";
 
 const MAX_BYTES = 10 * 1024 * 1024;
 const POLL_MS = 2500;
@@ -218,7 +218,7 @@ export function MealScanner({
     setError("");
     setDeleting((prev) => new Set(prev).add(item.id));
     try {
-      if (item.scanId) await deleteScan(item.scanId, t);
+      if (item.scanId) await (item.phase === "completed" ? archiveScan(item.scanId, t) : deleteScan(item.scanId, t));
       previewUrls.current.delete(item.preview);
       URL.revokeObjectURL(item.preview);
       setItems((prev) => prev.filter((candidate) => candidate.id !== item.id));
@@ -513,8 +513,8 @@ export function MealScanner({
                           type="button"
                           onClick={() => void removeItem(item)}
                           disabled={isDeleting}
-                          aria-label={t("scanner.deleteScan")}
-                          title={t("scanner.deleteScan")}
+                          aria-label={item.phase === "completed" ? t("actions.archiveScan") : t("scanner.deleteScan")}
+                          title={item.phase === "completed" ? t("actions.archiveScan") : t("scanner.deleteScan")}
                           className="grid size-8 place-items-center rounded-md text-faint transition-colors hover:bg-raised hover:text-red-300 disabled:opacity-40"
                         >
                           {isDeleting ? <Loader2 className="size-3.5 animate-spin" /> : <Trash2 className="size-3.5" />}

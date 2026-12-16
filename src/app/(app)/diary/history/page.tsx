@@ -21,7 +21,7 @@ export const dynamic = "force-dynamic";
  * Everything you logged, newest first. This replaces the separate scan archive: search and the
  * bookmarked filter now run against diary entries, which is what the user actually recorded.
  */
-export default async function DiaryHistoryPage({ searchParams }: { searchParams: Promise<{ q?: string; meal?: string; bookmarked?: string; cursor?: string }> }) {
+export default async function DiaryHistoryPage({ searchParams }: { searchParams: Promise<{ q?: string; meal?: string; filter?: string; bookmarked?: string; cursor?: string }> }) {
   const user = await requireUser();
   const locale = toLocale(user.locale);
   const dict = await getDictionary(locale);
@@ -29,10 +29,12 @@ export default async function DiaryHistoryPage({ searchParams }: { searchParams:
   const d = dict.diary;
   const params = await searchParams;
   const meal = MEAL_VALUES.find((value) => value === params.meal);
-  const bookmarked = params.bookmarked === "true";
-  const history = await getHistory(user.id, { q: params.q?.trim() || undefined, meal, bookmarked, cursor: params.cursor });
+  const requestedFilter = params.filter ?? (params.bookmarked === "true" ? "bookmarked" : undefined);
+  const filter = requestedFilter === "bookmarked" || requestedFilter === "archived" ? requestedFilter : "all";
+  const history = await getHistory(user.id, { q: params.q?.trim() || undefined, meal, filter, cursor: params.cursor });
   const nextQuery = new URLSearchParams({
-    ...(params.q ? { q: params.q } : {}), ...(meal ? { meal } : {}), ...(bookmarked ? { bookmarked: "true" } : {}),
+    ...(params.q ? { q: params.q } : {}), ...(meal ? { meal } : {}),
+    ...(filter !== "all" ? { filter } : {}),
     cursor: history.nextCursor ?? "",
   }).toString();
 
@@ -48,15 +50,17 @@ export default async function DiaryHistoryPage({ searchParams }: { searchParams:
           <option value="">{d.allMeals}</option>
           {MEAL_VALUES.map((value) => <option key={value} value={value}>{mealLabel(value, t)}</option>)}
         </select>
-        <select name="bookmarked" defaultValue={bookmarked ? "true" : ""} aria-label={d.historyBookmarked} className="h-10 min-w-0 flex-1 rounded-md border border-hairline bg-raised px-3 text-xs text-ink md:w-36 md:flex-none">
-          <option value="">{d.allEntries}</option><option value="true">{d.historyBookmarked}</option>
+        <select name="filter" defaultValue={filter === "all" ? "" : filter} aria-label={d.historyFilter} className="h-10 min-w-0 flex-1 rounded-md border border-hairline bg-raised px-3 text-xs text-ink md:w-36 md:flex-none">
+          <option value="">{d.allEntries}</option>
+          <option value="bookmarked">{d.historyBookmarked}</option>
+          <option value="archived">{d.historyArchived}</option>
         </select>
         <Button type="submit" variant="secondary" className="shrink-0">{d.filter}</Button>
       </div>
     </form>
-    <AttentionCards scans={history.attention} timezone={user.timezone} />
+    {filter !== "archived" && <AttentionCards scans={history.attention} timezone={user.timezone} />}
     <div className="mt-5 grid gap-2 xl:grid-cols-2">{history.entries.map((entry) => <EntryCard key={entry.id} entry={entry} timezone={user.timezone} locale={locale} />)}</div>
-    {!history.entries.length && <div className="mt-5"><EmptyState title={d.historyEmptyTitle} description={params.q ? d.historyEmptySearch : d.emptyCopy} action={<Button asChild><Link href="/scanner">{dict.home.scanFood}</Link></Button>} /></div>}
+    {!history.entries.length && <div className="mt-5"><EmptyState title={d.historyEmptyTitle} description={filter === "archived" ? d.historyEmptyArchived : params.q ? d.historyEmptySearch : d.emptyCopy} action={<Button asChild><Link href="/scanner">{dict.home.scanFood}</Link></Button>} /></div>}
     <div className="mt-5 flex justify-between">
       {params.cursor && <Button asChild variant="outline"><Link href="/diary/history">{d.historyFirstPage}</Link></Button>}
       {history.hasMore && <Button asChild variant="secondary"><Link href={`/diary/history?${nextQuery}`}>{d.historyNextPage}</Link></Button>}

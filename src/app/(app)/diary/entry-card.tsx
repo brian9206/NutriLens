@@ -35,10 +35,11 @@ export async function EntryCard({ entry, timezone, locale }: { entry: DiaryEntry
           <Badge>F {formatNumber(entry.fatsGrams, 1, locale)}{dict.common.grams}</Badge>
           {entry.edited && <Badge className="border-accent/30 bg-accent/10 text-accent">{t("diary.edited")}</Badge>}
           {entry.bookmarked && <Badge className="border-recovery/30 bg-recovery/10 text-recovery">{t("actions.saved")}</Badge>}
+          {entry.archived && <Badge className="border-zinc-700 bg-zinc-800 text-zinc-300">{t("diary.archived")}</Badge>}
         </span>
       </span>
       <ListGradeKcal rating={entry.rating} calories={entry.calories} locale={locale} unit={dict.common.kcal} />
     </Link>
-    <div className="flex items-center pr-1.5"><DeleteEntry entryId={entry.id} foodName={entry.foodName} /></div>
+    {!entry.archived && <div className="flex items-center pr-1.5"><DeleteEntry entryId={entry.id} foodName={entry.foodName} /></div>}
   </div>;
 }

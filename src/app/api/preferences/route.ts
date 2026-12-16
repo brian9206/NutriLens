@@ -7,8 +7,11 @@ export async function PUT(request: Request) {
   try {
     const user = await requireApiUser();
     const input = preferencesSchema.parse(await readJson(request));
-    const preference = await prisma.preference.upsert({ where: { userId: user.id }, update: input, create: { userId: user.id, ...input } });
-    await prisma.consent.create({ data: { userId: user.id, type: "OFFLINE_CACHE", granted: input.offlineCache, policyVersion: "2026-12-09" } });
+    const preference = await prisma.$transaction(async (tx) => {
+      const row = await tx.preference.upsert({ where: { userId: user.id }, update: input, create: { userId: user.id, ...input } });
+      await tx.consent.create({ data: { userId: user.id, type: "OFFLINE_CACHE", granted: input.offlineCache, policyVersion: "2026-12-09" } });
+      return row;
+    });
     return json({ data: preference });
   } catch (error) { return apiError(error); }
 }

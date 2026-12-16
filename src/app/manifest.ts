@@ -9,7 +9,6 @@ export default async function manifest(): Promise<MetadataRoute.Manifest> {
     description: dict.meta.description,
     start_url: "/home",
     display: "standalone",
-    orientation: "portrait",
     background_color: "#09090B",
     theme_color: "#09090B",
     icons: [

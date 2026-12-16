@@ -169,7 +169,7 @@ describe("AI prompt localization", () => {
   });
 
   it("bumps the prompt version so stored scans stay attributable", () => {
-    expect(PROMPT_VERSION).toBe("scan-structured-v6");
+    expect(PROMPT_VERSION).toBe("scan-structured-v7");
   });
 
   it("sends every clarification to the model as an authoritative correction", () => {
@@ -183,6 +183,70 @@ describe("AI prompt localization", () => {
   it("omits the correction block when there is nothing to correct", () => {
     expect(buildScanPrompt({ ...base, language: "en", clarifications: [] })).not.toContain("User corrections");
     expect(buildScanPrompt({ ...base, language: "en" })).not.toContain("User corrections");
+  });
+
+  it("feeds the Open Food Facts record to the model and asks for a localized name", () => {
+    const prompt = buildScanPrompt({
+      ...base,
+      language: "zh-TW",
+      offProduct: {
+        barcode: "12345678",
+        foodName: "Chocolate Chip Cookies",
+        brand: "BrandCo",
+        servingDescription: "1 cookie (25 g)",
+        servingGrams: 25,
+        basis: "PER_SERVING",
+        calories: 120,
+        proteinGrams: 1.5,
+        carbsGrams: 17,
+        fatsGrams: 6,
+        fiberGrams: 0.5,
+        sugarGrams: 9,
+        sodiumMg: 80,
+        ingredientsText: "wheat flour, sugar",
+        ingredients: ["wheat flour", "sugar"],
+        offAllergens: ["wheat"],
+        additives: ["E322"],
+      },
+    });
+    expect(prompt).toContain("Open Food Facts record");
+    expect(prompt).toContain("Product name: Chocolate Chip Cookies");
+    expect(prompt).toContain("Brand: BrandCo");
+    expect(prompt).toContain("calories=120");
+    expect(prompt).toContain("Traditional Chinese (Taiwan, Traditional script)");
+    expect(prompt).toContain("natural, accurate name for this packaged product");
+    expect(prompt).toContain("wheat flour, sugar");
+    expect(prompt).toContain("Allergens (Open Food Facts tags): wheat");
+  });
+
+  it("lets clarifications override the Open Food Facts record", () => {
+    const prompt = buildScanPrompt({
+      ...base,
+      language: "en",
+      clarifications: ["I ate half the cookie"],
+      offProduct: {
+        barcode: "12345678",
+        foodName: "Chocolate Chip Cookies",
+        brand: "BrandCo",
+        servingDescription: "1 cookie (25 g)",
+        servingGrams: 25,
+        basis: "PER_SERVING",
+        calories: 120,
+        proteinGrams: 1.5,
+        carbsGrams: 17,
+        fatsGrams: 6,
+        fiberGrams: 0.5,
+        sugarGrams: 9,
+        sodiumMg: 80,
+        ingredientsText: "wheat flour, sugar",
+        ingredients: ["wheat flour", "sugar"],
+        offAllergens: ["wheat"],
+        additives: [],
+      },
+    });
+    expect(prompt).toContain("override what the image or Open Food Facts record appears to show");
+    expect(prompt).toContain("overriding the Open Food Facts record where they conflict");
+    expect(prompt).toContain("- I ate half the cookie");
   });
 
   // The model used to answer `null` for any nutrient not printed on the package, so a photo of a

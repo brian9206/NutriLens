@@ -39,8 +39,11 @@ describe("scan clarify policy", () => {
     expect(canClarifyScan("PROCESSING", "AI_ESTIMATE", 0)).toBe(false);
   });
 
-  it("keeps printed and database results out of the model's reach", () => {
-    expect(canClarifyScan("COMPLETED", "FOOD_DATABASE")).toBe(false);
+  it("clarifies a completed Open Food Facts result as well", () => {
+    expect(canClarifyScan("COMPLETED", "FOOD_DATABASE")).toBe(true);
+  });
+
+  it("keeps printed label results out of the model's reach", () => {
     expect(canClarifyScan("COMPLETED", "LABEL_OCR")).toBe(false);
     expect(canClarifyScan("COMPLETED", "USER_CORRECTION")).toBe(false);
     expect(canClarifyScan("COMPLETED", null)).toBe(false);

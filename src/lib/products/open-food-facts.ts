@@ -15,6 +15,7 @@ type OffProduct = {
 };
 
 function num(value: unknown) {
+  if (value === null || value === undefined || value === "") return null;
   const n = typeof value === "number" ? value : Number(value);
   return Number.isFinite(n) && n >= 0 ? n : null;
 }

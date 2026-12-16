@@ -6,6 +6,7 @@ import { buildScanPrompt } from "@/lib/ai/prompt";
 import { prepareImageForModel } from "@/lib/ai/image";
 import { withProviderFailover, type AiProvider } from "@/lib/ai/providers";
 import type { Locale } from "@/lib/i18n/config";
+import type { OpenFoodFactsRecord } from "@/lib/products/open-food-facts-record";
 
 export type AiAnalysisInput = {
   /** The owning `MediaAsset`'s bytes, straight from its `data` bytea column. */
@@ -13,6 +14,7 @@ export type AiAnalysisInput = {
   text?: string | null;
   ocrText?: string | null;
   barcode?: string | null;
+  offProduct?: OpenFoodFactsRecord | null;
   /** User notes that re-estimate a previous result; all of them are sent to the model. */
   clarifications?: string[];
   goal: string;

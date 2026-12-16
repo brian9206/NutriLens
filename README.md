@@ -175,6 +175,12 @@ key/placeholder parity between the two locales.
   (`src/lib/ai/image.ts`) downscales to at most 1024px WebP before `generateContent`, which cuts
   the uploaded payload by roughly 70–80% on real photos (and the billed image tiles with it).
   `analyzeWithAI` also caps output tokens; prompt limits live in `buildScanPrompt`.
+- **Open Food Facts scans also call the model.** The stored product record (name, brand, serving,
+  nutrients, ingredients, allergens, additives) is passed to the AI for the A+–E estimate, the
+  localized `summary`/`healthInsight` ("AI 營養解讀"), alternatives, and a localized `foodName`.
+  The database serving and nutrient values stay authoritative and the version keeps `FOOD_DATABASE`
+  provenance; a clarification re-estimates everything with the record as context and the user's
+  correction as authoritative (`AI_ESTIMATE`), so clarifications work on Open Food Facts scans too.
 - **AI-generated content follows the account language.** `buildScanPrompt` takes a `language`
   argument and instructs the model to write `summary`, `healthInsight`, `tags`, and the
   `alternatives[]` copy in that locale. Barcode fallback copy and the weekly insight narrative are

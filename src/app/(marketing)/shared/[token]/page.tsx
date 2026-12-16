@@ -4,6 +4,7 @@ import { formatNumber } from "@/lib/utils";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { createTranslator } from "@/lib/i18n/t";
 import { resolveLocale } from "@/lib/i18n/locale";
+import { localizedHref } from "@/lib/i18n/config";
 import { loadShare } from "@/lib/scans/share";
 import { EntryDetailView } from "@/components/diary/entry-detail-view";
 
@@ -67,6 +68,7 @@ export default async function SharedScanPage({ params }: { params: Promise<{ tok
       mediaSrc={data.hasPhoto ? `/api/shared/${encodeURIComponent(token)}/media` : null}
       showAllergens={false}
       owner={{ name: data.sharer.name ?? t("shared.ownerFallback"), image: data.sharer.image }}
+      closeHref={localizedHref("/", locale)}
       banner={
         <p className="text-xs font-bold uppercase tracking-[0.2em] text-amber-400">{dict.shared.badge}</p>
       }

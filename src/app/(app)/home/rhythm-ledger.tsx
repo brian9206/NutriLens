@@ -7,7 +7,6 @@ import {
   ImageIcon,
   Plus,
   ScanLine,
-  Utensils,
 } from "lucide-react";
 import { Badge } from "@/components/ui/misc";
 import { ListGradeKcal } from "@/components/ui/nutri-score";
@@ -154,7 +153,7 @@ export function RhythmLedger({
               return (
                 <li
                   key={row.id}
-                  className="grid grid-cols-[4.5rem_minmax(0,1fr)] gap-3 border-b border-hairline/70 px-5 py-3 last:border-b-0 md:px-7"
+                  className="grid grid-cols-[3.75rem_minmax(0,1fr)] gap-3 border-b border-hairline/70 px-5 py-3 last:border-b-0 md:px-7"
                 >
                   <span className="pt-1 text-[13px] tabular-nums text-faint">
                     <span className="block leading-tight">{time}</span>
@@ -185,61 +184,49 @@ export function RhythmLedger({
             return (
               <li
                 key={row.id}
-                className="grid grid-cols-[4.5rem_minmax(0,1fr)] gap-3 border-b border-hairline/70 px-5 py-3 last:border-b-0 md:px-7"
+                className="border-b border-hairline/70 last:border-b-0"
               >
-                <span className="pt-1 text-[13px] tabular-nums text-faint">
-                  <span className="block leading-tight">{time}</span>
-                  <span className="mt-0.5 block text-[11px] leading-tight">{dayLabel}</span>
-                </span>
-                <div className="flex min-w-0 flex-wrap items-start gap-3">
-                  <Link
-                    href={`/diary/${entry.id}`}
-                    className="grid size-10 shrink-0 place-items-center overflow-hidden rounded-md border border-hairline bg-raised text-faint"
-                  >
-                    {entry.mediaId ? (
-                      <img
-                        src={`/api/media/${entry.mediaId}?thumb=1`}
-                        alt=""
-                        className="size-full object-cover"
-                      />
-                    ) : (
-                      <ImageIcon className="size-4" aria-hidden />
-                    )}
-                  </Link>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <Link
-                        href={`/diary/${entry.id}`}
-                        className="truncate text-sm font-semibold text-ink hover:text-accent"
-                      >
-                        {entry.foodName}
-                      </Link>
-                      <Badge>{mealLabel(entry.meal, t)}</Badge>
-                      {entry.edited && (
-                        <Badge className="border-accent/30 bg-accent/10 text-accent">{t("diary.edited")}</Badge>
+                <Link
+                  href={`/diary/${entry.id}`}
+                  className="grid grid-cols-[3.75rem_minmax(0,1fr)] gap-3 px-5 py-3 transition-colors hover:bg-raised/60 md:px-7"
+                >
+                  <span className="pt-1 text-[13px] tabular-nums text-faint">
+                    <span className="block leading-tight">{time}</span>
+                    <span className="mt-0.5 block text-[11px] leading-tight">{dayLabel}</span>
+                  </span>
+                  <div className="flex min-w-0 flex-wrap items-start gap-3">
+                    <span className="grid size-10 shrink-0 place-items-center overflow-hidden rounded-md border border-hairline bg-raised text-faint">
+                      {entry.mediaId ? (
+                        <img
+                          src={`/api/media/${entry.mediaId}?thumb=1`}
+                          alt=""
+                          className="size-full object-cover"
+                        />
+                      ) : (
+                        <ImageIcon className="size-4" aria-hidden />
                       )}
-                      {entry.bookmarked && <Badge>{t("actions.saved")}</Badge>}
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="truncate text-sm font-semibold text-ink">{entry.foodName}</span>
+                        <Badge>{mealLabel(entry.meal, t)}</Badge>
+                        {entry.edited && (
+                          <Badge className="border-accent/30 bg-accent/10 text-accent">{t("diary.edited")}</Badge>
+                        )}
+                        {entry.bookmarked && <Badge>{t("actions.saved")}</Badge>}
+                      </div>
+                      <p className="mt-1 truncate text-[12px] tabular-nums text-faint">
+                        {amount} · P {formatNumber(entry.proteinGrams, 1, locale)}
+                        {t("common.grams")} · C {formatNumber(entry.carbsGrams, 1, locale)}
+                        {t("common.grams")} · F {formatNumber(entry.fatsGrams, 1, locale)}
+                        {t("common.grams")}
+                      </p>
                     </div>
-                    <p className="mt-1 truncate text-[12px] tabular-nums text-faint">
-                      {amount} · P {formatNumber(entry.proteinGrams, 1, locale)}
-                      {t("common.grams")} · C {formatNumber(entry.carbsGrams, 1, locale)}
-                      {t("common.grams")} · F {formatNumber(entry.fatsGrams, 1, locale)}
-                      {t("common.grams")}
-                    </p>
-                  </div>
-                  <div className="ml-auto flex shrink-0 items-center gap-1">
-                    <div className="pr-2">
+                    <div className="ml-auto flex shrink-0 items-center gap-1 pr-2">
                       <ListGradeKcal rating={entry.rating} calories={entry.calories} locale={locale} unit={t("common.kcal")} />
                     </div>
-                    <Link
-                      href={`/diary/${entry.id}`}
-                      aria-label={t("home.openEntry")}
-                      className="grid size-8 place-items-center rounded-md text-faint transition-colors hover:bg-raised hover:text-ink"
-                    >
-                      <Utensils className="size-3.5" aria-hidden />
-                    </Link>
                   </div>
-                </div>
+                </Link>
               </li>
             );
           })}

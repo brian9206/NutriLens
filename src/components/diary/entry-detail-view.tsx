@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { AlertTriangle, ArrowLeft, Info } from "lucide-react";
+import { AlertTriangle, ArrowLeft, Info, X } from "lucide-react";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/misc";
 import { NutriScore } from "@/components/ui/nutri-score";
@@ -32,6 +32,7 @@ export async function EntryDetailView({
   showAllergens = true,
   banner,
   owner,
+  closeHref = null,
   note,
   editor,
   actions,
@@ -51,6 +52,8 @@ export async function EntryDetailView({
   banner?: ReactNode;
   /** Who shared the food, shown at the top right of the photo. Only the share page sets it. */
   owner?: { name: string; image: string | null };
+  /** Close button shown at the top right; only the share page passes it. */
+  closeHref?: string | null;
   /** Small print under the numbers ("these numbers count toward your day"). */
   note?: string;
   editor?: ReactNode;
@@ -98,7 +101,7 @@ export async function EntryDetailView({
             <ArrowLeft className="size-5" />
           </Link>
         )}
-        {(banner || owner) && (
+        {(banner || owner || closeHref) && (
           <div
             className={`absolute top-4 flex items-start justify-end gap-2 ${backHref ? "left-20 right-4" : "inset-x-4"}`}
           >
@@ -112,6 +115,15 @@ export async function EntryDetailView({
                 <Avatar name={owner.name} src={owner.image} className="size-7 text-[12px]" />
                 <span className="truncate text-xs font-semibold text-zinc-200">{owner.name}</span>
               </div>
+            )}
+            {closeHref && (
+              <Link
+                href={closeHref}
+                aria-label={dict.common.close}
+                className="grid size-9 shrink-0 place-items-center rounded-full bg-zinc-950/75 text-zinc-200 backdrop-blur transition-colors hover:bg-zinc-900/85 hover:text-zinc-50"
+              >
+                <X className="size-4" aria-hidden />
+              </Link>
             )}
           </div>
         )}

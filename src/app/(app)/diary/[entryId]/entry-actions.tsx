@@ -61,14 +61,14 @@ export function EntryActions({ entry }: { entry: DiaryEntryDto }) {
     if (!entry.scanId) return;
     setBusy("archive");
     const response = await fetch(`/api/scans/${entry.scanId}/archive`, { method: "POST" });
-    if (response.ok) { setDialog(null); router.push("/diary"); router.refresh(); } else setDialogError(t("actions.couldNotArchive"));
+    if (response.ok) { setDialog(null); router.refresh(); } else setDialogError(t("actions.couldNotArchive"));
     setBusy("");
   }
   async function restoreScan() {
     if (!entry.scanId) return;
     setBusy("restore"); setMessage("");
     const response = await fetch(`/api/scans/${entry.scanId}/restore`, { method: "POST" });
-    if (response.ok) { router.push("/diary/history?filter=archived"); router.refresh(); } else setMessage(t("actions.couldNotRestore"));
+    if (response.ok) router.refresh(); else setMessage(t("actions.couldNotRestore"));
     setBusy("");
   }
   async function deleteScan() {

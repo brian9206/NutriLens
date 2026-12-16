@@ -92,7 +92,7 @@ export function EntryActions({ entry }: { entry: DiaryEntryDto }) {
         {entry.scanId && <>
           <Button variant="outline" size="sm" onClick={toggleBookmark} disabled={busy === "bookmark"}><Bookmark className={saved ? "size-4 fill-accent text-accent" : "size-4"} />{saved ? t("actions.saved") : t("actions.save")}</Button>
           <Button variant="outline" size="sm" onClick={share} disabled={busy === "share"}><Share2 className="size-4" />{t("actions.share")}</Button>
-          <Button variant="ghost" size="icon" onClick={() => openDialog("archive")} disabled={busy === "archive"} aria-label={t("actions.archiveScan")}><Archive className="size-4 text-amber-300" /></Button>
+          <Button variant="outline" size="sm" onClick={() => openDialog("archive")} disabled={busy === "archive"} aria-label={t("actions.archiveScan")}><Archive className="size-4 text-amber-300" />{t("actions.archiveScan")}</Button>
         </>}
       </>}
     </div>

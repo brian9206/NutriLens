@@ -1,4 +1,5 @@
 import { after } from "next/server";
+import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import { requireApiUser } from "@/lib/auth/require-user";
 import { ApiError, apiError, json, readJson } from "@/lib/api/response";
@@ -30,15 +31,23 @@ export async function POST(request: Request) {
       });
       productSnapshotId = snapshot.id;
     }
-    const scan = await prisma.scan.create({
-      data: {
-        userId: user.id, clientMutationId: input.clientMutationId, source: input.source, mediaId: input.mediaId,
-        textInput: input.textInput,
-        barcode: input.barcode, productSnapshotId, stage: "QUEUED",
-      },
-    });
-    after(() => processScan(scan.id, scan.attempt));
-    return json({ data: { id: scan.id, status: scan.status } }, { status: 202 });
+    try {
+      const scan = await prisma.scan.create({
+        data: {
+          userId: user.id, clientMutationId: input.clientMutationId, source: input.source, mediaId: input.mediaId,
+          textInput: input.textInput,
+          barcode: input.barcode, productSnapshotId, stage: "QUEUED",
+        },
+      });
+      after(() => processScan(scan.id, scan.attempt));
+      return json({ data: { id: scan.id, status: scan.status } }, { status: 202 });
+    } catch (error) {
+      // A concurrent replay with the same mutation id won the insert; return the existing scan.
+      if (!(error instanceof Prisma.PrismaClientKnownRequestError) || error.code !== "P2002") throw error;
+      const winner = await prisma.scan.findUnique({ where: { userId_clientMutationId: { userId: user.id, clientMutationId: input.clientMutationId } } });
+      if (!winner) throw error;
+      return json({ data: { id: winner.id, status: winner.status } });
+    }
   } catch (error) {
     return apiError(error);
   }

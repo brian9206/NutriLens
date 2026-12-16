@@ -1,9 +1,10 @@
+import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import { requireApiUser } from "@/lib/auth/require-user";
 import { ApiError, apiError, json, readJson } from "@/lib/api/response";
 import { foodLogCreateSchema, dateSchema } from "@/lib/validations";
 import { localDateFor } from "@/lib/utils";
-import { getDashboard, getDiary, serializeLog } from "@/lib/diary/queries";
+import { diaryLogInclude, getDashboard, getDiary, serializeLog } from "@/lib/diary/queries";
 import { toLocale } from "@/lib/i18n/config";
 
 const num = (value: unknown) => (value === null || value === undefined ? null : Number(value));
@@ -20,7 +21,7 @@ export async function POST(request: Request) {
   try {
     const user = await requireApiUser();
     const input = foodLogCreateSchema.parse(await readJson(request));
-    const existing = await prisma.foodLogEntry.findUnique({ where: { userId_clientMutationId: { userId: user.id, clientMutationId: input.clientMutationId } } });
+    const existing = await prisma.foodLogEntry.findUnique({ where: { userId_clientMutationId: { userId: user.id, clientMutationId: input.clientMutationId } }, include: diaryLogInclude });
     if (existing) return json({ data: serializeLog(existing) });
     const consumedAt = new Date(input.consumedAt);
     if (Number.isNaN(consumedAt.valueOf())) throw new ApiError(400, "INVALID_TIME", "Consumed time is invalid.");
@@ -53,17 +54,26 @@ export async function POST(request: Request) {
       // A manual entry describes one serving; servings stay editable afterwards.
       servingQuantity = servingQuantity ?? 1;
     }
-    const log = await prisma.foodLogEntry.create({
-      data: {
-        userId: user.id, clientMutationId: input.clientMutationId, scanId, nutritionVersionId, consumedAt,
-        localDate: new Date(`${localDate}T00:00:00.000Z`), timezone: input.timezone, meal: input.meal,
-        servingQuantity, consumedGrams,
-        foodName: snapshot.foodName!, servingDescription: snapshot.servingDescription!,
-        calories: snapshot.calories ?? null, proteinGrams: snapshot.proteinGrams ?? null, carbsGrams: snapshot.carbsGrams ?? null,
-        fatsGrams: snapshot.fatsGrams ?? null, fiberGrams: snapshot.fiberGrams ?? null, sugarGrams: snapshot.sugarGrams ?? null,
-        sodiumMg: snapshot.sodiumMg ?? null,
-      },
-    });
-    return json({ data: { ...serializeLog(log), dashboard: await getDashboard(user.id, user.timezone, toLocale(user.locale), localDate) } }, { status: 201 });
+    try {
+      const log = await prisma.foodLogEntry.create({
+        data: {
+          userId: user.id, clientMutationId: input.clientMutationId, scanId, nutritionVersionId, consumedAt,
+          localDate: new Date(`${localDate}T00:00:00.000Z`), timezone: input.timezone, meal: input.meal,
+          servingQuantity, consumedGrams,
+          foodName: snapshot.foodName!, servingDescription: snapshot.servingDescription!,
+          calories: snapshot.calories ?? null, proteinGrams: snapshot.proteinGrams ?? null, carbsGrams: snapshot.carbsGrams ?? null,
+          fatsGrams: snapshot.fatsGrams ?? null, fiberGrams: snapshot.fiberGrams ?? null, sugarGrams: snapshot.sugarGrams ?? null,
+          sodiumMg: snapshot.sodiumMg ?? null,
+        },
+        include: diaryLogInclude,
+      });
+      return json({ data: { ...serializeLog(log), dashboard: await getDashboard(user.id, user.timezone, toLocale(user.locale), localDate) } }, { status: 201 });
+    } catch (error) {
+      // A concurrent replay with the same mutation id won the insert; return the existing row.
+      if (!(error instanceof Prisma.PrismaClientKnownRequestError) || error.code !== "P2002") throw error;
+      const winner = await prisma.foodLogEntry.findUnique({ where: { userId_clientMutationId: { userId: user.id, clientMutationId: input.clientMutationId } }, include: diaryLogInclude });
+      if (!winner) throw error;
+      return json({ data: serializeLog(winner) });
+    }
   } catch (error) { return apiError(error); }
 }

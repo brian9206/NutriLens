@@ -210,6 +210,6 @@ describe("scan detail provenance label", () => {
   });
 
   it("does not replace provenance labels for non-AI sources", () => {
-    expect(provenanceLabel("LABEL_OCR", t, "GPT Terra")).toBe("provenance.labelOcr");
+    expect(provenanceLabel("FOOD_DATABASE", t, "GPT Terra")).toBe("provenance.foodDatabase");
   });
 });

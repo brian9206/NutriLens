@@ -3,9 +3,7 @@ import { prisma } from "@/lib/db";
 import { analyzeWithAI } from "@/lib/ai/analyze";
 import { PROMPT_VERSION } from "@/lib/ai/prompt";
 import { matchAllergens, allergenNote, scaleNutrients } from "@/lib/nutrition/calculations";
-import { parseNutritionLabel, LABEL_PARSER_VERSION } from "@/lib/nutrition/label-parser";
 import { buildAutoLogData, diaryMutationIdForScan, reconcileAutoLogAmount } from "@/lib/diary/auto-log";
-import type { AiNutrition } from "@/lib/ai/schema";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { toLocale } from "@/lib/i18n/config";
 import { readOpenFoodFactsRecord } from "@/lib/products/open-food-facts-record";
@@ -32,7 +30,7 @@ export async function processScan(scanId: string, attempt: number) {
     },
   });
   if (!scan || scan.status !== "PROCESSING" || scan.attempt !== attempt) return;
-  // A clarification re-runs a completed analysis: the deterministic paths below would ignore it.
+  // A clarification re-estimates everything, overriding the Open Food Facts record.
   const hasClarification = scan.clarifications.length > 0;
   // A failed re-analysis must not discard the version that is already logged.
   const isReanalysis = scan.currentVersion > 0;
@@ -44,46 +42,26 @@ export async function processScan(scanId: string, attempt: number) {
     const offProduct = scan.source === "BARCODE" && scan.productSnapshot
       ? readOpenFoodFactsRecord(scan.productSnapshot.payload)
       : null;
-    // A label photo already carries the printed panel as OCR text, so packaged products can be
-    // resolved deterministically instead of paying for a vision request. Anything the rules
-    // cannot read confidently falls through to the model below.
-    const labelText = scan.correctedOcrText || scan.ocrText;
-    const parsed =
-      !hasClarification && scan.source === "LABEL_OCR" && labelText
-        ? parseNutritionLabel(labelText, scan.ocrConfidence === null ? null : Number(scan.ocrConfidence))
-        : null;
-    let result;
-    if (parsed) {
-      await prisma.scan.updateMany({ where: { id: scanId, attempt }, data: { stage: "ANALYZING", model: "label-parser", promptVersion: LABEL_PARSER_VERSION } });
-      result = {
-        ...parsed, brand: null, rating: null, isProcessed: null, tags: [dict.ai.labelTag],
-        summary: dict.ai.labelSummary, healthInsight: dict.ai.labelInsight,
-        ingredients: [] as AiNutrition["ingredients"],
-        alternatives: [] as AiNutrition["alternatives"],
-        offAllergens: [], provenance: "LABEL_OCR" as const,
-      };
-    } else {
-      await prisma.scan.updateMany({ where: { id: scanId, attempt }, data: { stage: "ANALYZING", model: null, promptVersion: PROMPT_VERSION } });
-      const aiResult = await analyzeWithAI({
-        media: scan.media, text: scan.textInput, ocrText: scan.correctedOcrText || scan.ocrText, barcode: scan.barcode,
-        offProduct,
-        clarifications: scan.clarifications,
-        goal: scan.user.profile?.goal ?? "GENERAL_HEALTH", diet: scan.user.profile?.diet ?? "OMNIVORE",
-        calorieTarget: scan.user.targets[0]?.calories, allergies: scan.user.allergies.map((a) => a.allergy.name),
-        language: locale,
-      });
-      // Record the provider that actually answered, plus its display alias.
-      await prisma.scan.updateMany({
-        where: { id: scanId, attempt },
-        data: { model: aiResult.provider.model, modelAlias: aiResult.provider.alias },
-      });
-      // Fresh Open Food Facts scans keep the database's serving and nutrient facts while the
-      // model adds the rating, localized name, insight and alternatives. A clarification
-      // re-estimates everything, with the record as context and corrections authoritative.
-      result = offProduct && !hasClarification
-        ? { ...mergeOffProductWithAi(offProduct, aiResult.analysis), provenance: "FOOD_DATABASE" as const }
-        : { ...aiResult.analysis, offAllergens: offProduct?.offAllergens ?? [], provenance: "AI_ESTIMATE" as const };
-    }
+    await prisma.scan.updateMany({ where: { id: scanId, attempt }, data: { stage: "ANALYZING", model: null, promptVersion: PROMPT_VERSION } });
+    const aiResult = await analyzeWithAI({
+      media: scan.media, text: scan.textInput, barcode: scan.barcode,
+      offProduct,
+      clarifications: scan.clarifications,
+      goal: scan.user.profile?.goal ?? "GENERAL_HEALTH", diet: scan.user.profile?.diet ?? "OMNIVORE",
+      calorieTarget: scan.user.targets[0]?.calories, allergies: scan.user.allergies.map((a) => a.allergy.name),
+      language: locale,
+    });
+    // Record the provider that actually answered, plus its display alias.
+    await prisma.scan.updateMany({
+      where: { id: scanId, attempt },
+      data: { model: aiResult.provider.model, modelAlias: aiResult.provider.alias },
+    });
+    // Fresh Open Food Facts scans keep the database's serving and nutrient facts while the
+    // model adds the rating, localized name, insight and alternatives. A clarification
+    // re-estimates everything, with the record as context and corrections authoritative.
+    const result = offProduct && !hasClarification
+      ? { ...mergeOffProductWithAi(offProduct, aiResult.analysis), provenance: "FOOD_DATABASE" as const }
+      : { ...aiResult.analysis, offAllergens: offProduct?.offAllergens ?? [], provenance: "AI_ESTIMATE" as const };
 
     const ingredients = result.ingredients.map((ingredient) => ({
       ...ingredient,
@@ -91,11 +69,7 @@ export async function processScan(scanId: string, attempt: number) {
     }));
     const userAllergenKeys = scan.user.allergies.map((a) => a.allergy.key);
     const allergens = matchAllergens(ingredients.map((i) => i.text), userAllergenKeys, result.offAllergens);
-    const missing = [
-      ...([result.calories, result.proteinGrams, result.carbsGrams, result.fatsGrams].some((v) => v === null) ? [dict.ai.missingNutrients] : []),
-      // Label values are read from print rather than estimated, but they still deserve a glance.
-      ...(result.provenance === "LABEL_OCR" ? ["Parsed from label OCR — verify against the package"] : []),
-    ];
+    const missing = [result.calories, result.proteinGrams, result.carbsGrams, result.fatsGrams].some((v) => v === null) ? [dict.ai.missingNutrients] : [];
 
     await prisma.$transaction(async (tx) => {
       const current = await tx.scan.findFirst({ where: { id: scanId, attempt, status: "PROCESSING" } });

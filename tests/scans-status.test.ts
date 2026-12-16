@@ -43,8 +43,7 @@ describe("scan clarify policy", () => {
     expect(canClarifyScan("COMPLETED", "FOOD_DATABASE")).toBe(true);
   });
 
-  it("keeps printed label results out of the model's reach", () => {
-    expect(canClarifyScan("COMPLETED", "LABEL_OCR")).toBe(false);
+  it("never clarifies a manually corrected result", () => {
     expect(canClarifyScan("COMPLETED", "USER_CORRECTION")).toBe(false);
     expect(canClarifyScan("COMPLETED", null)).toBe(false);
     expect(canClarifyScan("COMPLETED")).toBe(false);

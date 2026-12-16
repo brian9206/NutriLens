@@ -24,7 +24,7 @@ export async function POST(request: Request) {
     let productSnapshotId: string | undefined;
     if (input.source === "BARCODE" && input.barcode) {
       const product = await fetchBarcodeProduct(input.barcode);
-      if (!product) throw new ApiError(404, "PRODUCT_NOT_FOUND", "This barcode is not available. Use a label or photo instead.");
+      if (!product) throw new ApiError(404, "PRODUCT_NOT_FOUND", "This barcode is not available. Use a photo or text description instead.");
       const snapshot = await prisma.productSnapshot.create({
         data: { barcode: input.barcode, payload: product, expiresAt: new Date(Date.now() + 7 * 86400000) },
       });
@@ -33,7 +33,7 @@ export async function POST(request: Request) {
     const scan = await prisma.scan.create({
       data: {
         userId: user.id, clientMutationId: input.clientMutationId, source: input.source, mediaId: input.mediaId,
-        textInput: input.textInput, ocrText: input.ocrText, ocrConfidence: input.ocrConfidence,
+        textInput: input.textInput,
         barcode: input.barcode, productSnapshotId, stage: "QUEUED",
       },
     });

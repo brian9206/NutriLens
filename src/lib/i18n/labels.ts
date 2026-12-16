@@ -12,15 +12,13 @@ const STATUS_KEYS = {
 
 const SOURCE_KEYS = {
   IMAGE: "scanSource.image",
-  LABEL_OCR: "scanSource.label",
   TEXT: "scanSource.text",
   BARCODE: "scanSource.barcode",
 } as const satisfies Record<string, TranslationKey>;
 
 // Where the numbers came from. Replaces the old "needs review" badge: nothing needs approval, but
-// it still matters whether a value was read off a label, a database, or estimated by the model.
+// it still matters whether a value came from a database or was estimated by the model.
 const PROVENANCE_KEYS = {
-  LABEL_OCR: "provenance.labelOcr",
   FOOD_DATABASE: "provenance.foodDatabase",
   AI_ESTIMATE: "provenance.aiEstimate",
   USER_CORRECTION: "provenance.userCorrection",

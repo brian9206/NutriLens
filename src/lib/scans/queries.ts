@@ -32,9 +32,8 @@ export function serializeScan(scan: Awaited<ReturnType<typeof getScanForUser>>, 
   const alternatives = (narrative?.alternatives as Array<{ name: string; reason: string; servingDescription: string; calories: number | null; proteinGrams: number | null; carbsGrams: number | null; fatsGrams: number | null; sugarGrams: number | null; fiberGrams: number | null; sodiumMg: number | null; allergens?: string[] }> | undefined) ?? [];
   return {
     id: scan.id, source: scan.source, status: scan.status, stage: scan.stage, scannedAt: scan.scannedAt.toISOString(),
-    mediaId: scan.mediaId, ocrText: scan.ocrText, correctedOcrText: scan.correctedOcrText,
+    mediaId: scan.mediaId,
     clarifications: scan.clarifications,
-    ocrConfidence: scan.ocrConfidence === null ? null : Number(scan.ocrConfidence),
     textInput: scan.textInput, barcode: scan.barcode, failureCode: scan.failureCode, currentVersion: scan.currentVersion,
     // Historical AI scans have no display alias, so fall back to the model that was stored then.
     modelAlias: scan.modelAlias ?? scan.model,

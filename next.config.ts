@@ -10,7 +10,7 @@ const nextConfig: NextConfig = {
   },
   // Emits `.next/standalone` (server + traced node_modules), which the Docker image ships.
   output: "standalone",
-  serverExternalPackages: ["@prisma/client", "sharp", "tesseract.js"],
+  serverExternalPackages: ["@prisma/client", "sharp"],
   experimental: {
     serverActions: { bodySizeLimit: "12mb" },
   },

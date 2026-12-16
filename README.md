@@ -1,12 +1,12 @@
 # NutriLens
 
-A dark-only, mobile-first nutrition PWA rebuilt from the analyzed Flutter prototype. It uses Next.js App Router, TypeScript, Auth.js Google OAuth, Prisma/PostgreSQL, OpenAI and Gemini structured analysis with randomized failover, Open Food Facts, browser OCR, and barcode scanning.
+A dark-only, mobile-first nutrition PWA rebuilt from the analyzed Flutter prototype. It uses Next.js App Router, TypeScript, Auth.js Google OAuth, Prisma/PostgreSQL, OpenAI and Gemini structured analysis with randomized failover, Open Food Facts, and barcode scanning.
 
 ## What works
 
 - Verified Google sign-in from the landing page — one Google button starts OAuth, there is no separate auth screen, guest mode, or email workflow
 - Six-stage onboarding with explicit reviewed calorie, macro, and hydration targets
-- Durable image, editable-label OCR, barcode, and text scans
+- Durable image, barcode, and text scans
 - Private media, structured AI validation, safe failure states, retry/cancel
 - **Scanning is logging**: every completed scan writes its own diary entry in the same transaction as its nutrition version, so there is no approval or "add to diary" step
 - A submitted scan lands on its progress screen and moves straight into the food's detail page once the analysis writes the entry — the diary list is never a detour
@@ -165,13 +165,6 @@ key/placeholder parity between the two locales.
   `/scans/[scanId]` is the post-scan screen: it shows the analysis running while the scan has no
   entry yet, then redirects into `/diary/[entryId]` as soon as the analysis writes one (it stays a
   plain redirect for a scan that already has an entry).
-- **Label scans do not always call the model.** `LABEL_OCR` scans are resolved by
-  `parseNutritionLabel` in `src/lib/nutrition/label-parser.ts` directly from the OCR text and
-  stored with provenance `LABEL_OCR`, `model = "label-parser"`, and `LABEL_PARSER_VERSION`. It
-  returns `null` (falling back to the vision model) when the text is not a nutrition panel, when
-  OCR confidence is below 60, or when fewer than two of calories/protein/carbs/fat can be read;
-  anything unreadable stays `null`, never `0`. Because nothing is estimated, allergen ingredients
-  are empty for these scans and the UI keeps the "insufficient data" state.
 - **The model never receives the 2048px display copy.** `prepareImageForModel`
   (`src/lib/ai/image.ts`) downscales to at most 1024px WebP before `generateContent`, which cuts
   the uploaded payload by roughly 70–80% on real photos (and the billed image tiles with it).

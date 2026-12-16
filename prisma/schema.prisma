@@ -33,7 +33,6 @@ enum ActivityLevel {
 
 enum ScanSource {
   IMAGE
-  LABEL_OCR
   TEXT
   BARCODE
 }
@@ -53,7 +52,6 @@ enum NutritionBasis {
 }
 
 enum NutritionProvenance {
-  LABEL_OCR
   FOOD_DATABASE
   AI_ESTIMATE
   USER_CORRECTION
@@ -251,12 +249,9 @@ model Scan {
   stage             String                 @default("QUEUED")
   scannedAt         DateTime               @default(now())
   mediaId           String?
-  ocrText           String?
-  correctedOcrText  String?
   // User notes that re-estimate a completed AI analysis ("I didn't eat the bread"). Each one is
   // appended and all are sent to the model on the next clarification run.
   clarifications    String[]               @default([])
-  ocrConfidence     Decimal?               @db.Decimal(5, 2)
   textInput         String?
   barcode           String?
   productSnapshotId String?

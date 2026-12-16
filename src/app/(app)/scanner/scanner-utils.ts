@@ -27,23 +27,10 @@ export async function uploadImage(file: File, t: Translate) {
   return body.data.id as string;
 }
 
-export async function runOcr(file: File, onProgress: (value: number) => void) {
-  const { createWorker } = await import("tesseract.js");
-  const worker = await createWorker("eng", 1, { logger: (m) => { if (m.progress) onProgress(m.progress); } });
-  try {
-    const result = await worker.recognize(file);
-    return { text: result.data.text.trim(), confidence: result.data.confidence };
-  } finally {
-    await worker.terminate();
-  }
-}
-
 export async function createScan(input: {
-  source: "IMAGE" | "LABEL_OCR" | "TEXT" | "BARCODE";
+  source: "IMAGE" | "TEXT" | "BARCODE";
   mediaId?: string;
   textInput?: string;
-  ocrText?: string;
-  ocrConfidence?: number;
   barcode?: string;
 }, t: Translate) {
   const response = await fetch("/api/scans", {

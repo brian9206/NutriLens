@@ -169,7 +169,7 @@ describe("AI prompt localization", () => {
   });
 
   it("bumps the prompt version so stored scans stay attributable", () => {
-    expect(PROMPT_VERSION).toBe("scan-structured-v8");
+    expect(PROMPT_VERSION).toBe("scan-structured-v9");
   });
 
   it("sends every clarification to the model as an authoritative correction", () => {

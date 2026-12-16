@@ -2,22 +2,20 @@
 
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { useRouter } from "next/navigation";
-import { Camera, FileText, Loader2, ScanBarcode, ScanText, Sparkles } from "lucide-react";
+import { Camera, FileText, Loader2, ScanBarcode, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/input";
 import { Label } from "@/components/ui/misc";
 import { cn } from "@/lib/utils";
 import { useT } from "@/lib/i18n/provider";
-import { createScan, runOcr, uploadImage } from "./scanner-utils";
+import { createScan } from "./scanner-utils";
 import { BarcodeScanner } from "./barcode-scanner";
-import { ImageInput } from "./image-input";
 import { MealScanner } from "./meal-scanner";
 
-type Mode = "IMAGE" | "LABEL_OCR" | "TEXT" | "BARCODE";
+type Mode = "IMAGE" | "TEXT" | "BARCODE";
 
 const modeInfo = {
   IMAGE: { title: "scanner.modeMealTitle", hint: "scanner.modeMealHint", action: "scanner.analyzeMeal" },
-  LABEL_OCR: { title: "scanner.modeLabelTitle", hint: "scanner.modeLabelHint", action: "scanner.analyzeLabel" },
   BARCODE: { title: "scanner.modeBarcodeTitle", hint: "scanner.modeBarcodeHint", action: "scanner.analyzeProduct" },
   TEXT: { title: "scanner.modeTextTitle", hint: "scanner.modeTextHint", action: "scanner.analyzeText" },
 } as const;
@@ -27,17 +25,11 @@ export function ScannerClient() {
   const t = useT();
   const tabs = [
     { id: "IMAGE" as const, label: t("scanner.tabMeal"), icon: Camera },
-    { id: "LABEL_OCR" as const, label: t("scanner.tabLabel"), icon: ScanText },
     { id: "BARCODE" as const, label: t("scanner.tabBarcode"), icon: ScanBarcode },
     { id: "TEXT" as const, label: t("scanner.tabText"), icon: FileText },
   ];
   const [mode, setMode] = useState<Mode>("IMAGE");
-  const [file, setFile] = useState<File | null>(null);
-  const [preview, setPreview] = useState("");
   const [text, setText] = useState("");
-  const [ocr, setOcr] = useState("");
-  const [ocrConfidence, setOcrConfidence] = useState<number | null>(null);
-  const [ocrProgress, setOcrProgress] = useState<number | null>(null);
   const [barcode, setBarcode] = useState("");
   const [productName, setProductName] = useState("");
   const [busy, setBusy] = useState("");
@@ -45,7 +37,6 @@ export function ScannerClient() {
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const lookupRef = useRef<AbortController | null>(null);
 
-  useEffect(() => () => { if (preview) URL.revokeObjectURL(preview); }, [preview]);
   useEffect(() => () => { lookupRef.current?.abort(); }, []);
 
   function changeMode(next: Mode) {
@@ -70,35 +61,6 @@ export function ScannerClient() {
     tabRefs.current[next]?.focus();
   }
 
-  function selectFile(next: File | null) {
-    setError("");
-    if (!next) return;
-    if (next.size > 10 * 1024 * 1024) {
-      setFile(null);
-      setPreview("");
-      setError(t("scanner.imageTooLarge"));
-      return;
-    }
-    setOcr("");
-    setOcrConfidence(null);
-    setFile(next);
-    setPreview(URL.createObjectURL(next));
-  }
-
-  function clearFile() {
-    setFile(null); setPreview(""); setOcr(""); setOcrConfidence(null); setOcrProgress(null); setError("");
-  }
-
-  async function recognize() {
-    if (!file) return;
-    setBusy("ocr"); setError(""); setOcrProgress(0);
-    try {
-      const result = await runOcr(file, setOcrProgress);
-      if (!result.text) throw new Error(t("scanner.noLabelText"));
-      setOcr(result.text); setOcrConfidence(result.confidence);
-    } catch (e) { setError(e instanceof Error ? e.message : t("scanner.ocrFailed")); }
-    finally { setBusy(""); setOcrProgress(null); }
-  }
   async function lookupBarcode(code: string) {
     lookupRef.current?.abort();
     const controller = new AbortController();
@@ -132,26 +94,19 @@ export function ScannerClient() {
       // The analysis writes the diary entry itself, so hand over to the scan screen: it reports
       // progress and swaps in the entry's detail page as soon as the entry exists. The diary list
       // is never in between.
-      let scanId: string;
-      if (mode === "TEXT") scanId = await createScan({ source: "TEXT", textInput: text }, t);
-      else if (mode === "BARCODE") scanId = await createScan({ source: "BARCODE", barcode }, t);
-      else {
-        if (!file) throw new Error(t("scanner.choosePhotoFirst"));
-        if (mode === "LABEL_OCR" && !ocr) throw new Error(t("scanner.labelTextFirst"));
-        const mediaId = await uploadImage(file, t);
-        scanId = await createScan({ source: mode, mediaId, ocrText: mode === "LABEL_OCR" ? ocr : undefined, ocrConfidence: ocrConfidence ?? undefined }, t);
-      }
+      const scanId = mode === "TEXT"
+        ? await createScan({ source: "TEXT", textInput: text }, t)
+        : await createScan({ source: "BARCODE", barcode }, t);
       router.push(`/scans/${scanId}`);
     } catch (e) { setError(e instanceof Error ? e.message : t("scanner.couldNotSubmit")); }
     finally { setBusy(""); }
   }
-  const canSubmit = mode === "TEXT" ? text.trim().length >= 2 : mode === "BARCODE" ? Boolean(barcode && productName) : mode === "LABEL_OCR" ? Boolean(file && ocr) : false;
+  const canSubmit = mode === "TEXT" ? text.trim().length >= 2 : Boolean(barcode && productName);
   const info = modeInfo[mode];
-  const busyLabel = mode === "LABEL_OCR" ? t("scanner.uploadingPhoto") : t("scanner.startingAnalysis");
-  const tabsLocked = busy === "ocr" || busy === "submit";
+  const tabsLocked = busy === "submit";
 
   return <div className="mt-6 md:max-w-4xl">
-    <div role="tablist" aria-label={t("scanner.scanInput")} className="grid grid-cols-4 gap-1 rounded-lg border border-hairline bg-panel p-1">
+    <div role="tablist" aria-label={t("scanner.scanInput")} className="grid grid-cols-3 gap-1 rounded-lg border border-hairline bg-panel p-1">
       {tabs.map(({ id, label, icon: Icon }, index) => <button
         key={id}
         ref={(node) => { tabRefs.current[index] = node; }}
@@ -174,7 +129,6 @@ export function ScannerClient() {
 
       <div className="mt-4">
         <MealScanner className={mode === "IMAGE" ? "" : "hidden"} onBusyChange={(next) => setBusy(next ? "submit" : "")} />
-        {mode === "LABEL_OCR" && <ImageInput {...{ file, preview, ocr, ocrConfidence, ocrProgress, busy, setOcr }} onSelect={selectFile} onClear={clearFile} onOcr={recognize} />}
 
         {mode === "BARCODE" && <BarcodeScanner onDetected={lookupBarcode} busy={Boolean(busy)} productName={productName} onScanAnother={resetBarcode} />}
 
@@ -190,7 +144,7 @@ export function ScannerClient() {
 
     {mode !== "IMAGE" && <Button className="mt-5 w-full" size="lg" disabled={!canSubmit || Boolean(busy)} aria-busy={busy === "submit"} onClick={submit}>
       {busy === "submit" ? <Loader2 className="size-4 animate-spin" /> : <Sparkles className="size-4" />}
-      {busy === "submit" ? busyLabel : t(info.action)}
+      {busy === "submit" ? t("scanner.startingAnalysis") : t(info.action)}
     </Button>}
   </div>;
 }

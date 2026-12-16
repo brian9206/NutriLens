@@ -47,11 +47,9 @@ export const profileSchema = z.object({
 
 export const scanCreateSchema = z.object({
   clientMutationId: mutationId,
-  source: z.enum(["IMAGE", "LABEL_OCR", "TEXT", "BARCODE"]),
+  source: z.enum(["IMAGE", "TEXT", "BARCODE"]),
   mediaId: entityId.optional(),
   textInput: z.string().trim().min(2).max(2000).optional(),
-  ocrText: z.string().max(10000).optional(),
-  ocrConfidence: z.number().min(0).max(100).optional(),
   barcode: z.string().regex(/^\d{8,14}$/).optional(),
 }).superRefine((value, ctx) => {
   if (value.source === "IMAGE" && !value.mediaId && !value.barcode) {

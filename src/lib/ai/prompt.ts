@@ -3,7 +3,7 @@ import type { OpenFoodFactsRecord } from "@/lib/products/open-food-facts-record"
 
 // Bump whenever the prompt or its localization rules change: the version is persisted on
 // every scan, so historical rows stay attributable to the prompt that produced them.
-export const PROMPT_VERSION = "scan-structured-v8";
+export const PROMPT_VERSION = "scan-structured-v9";
 
 function offValue(value: number | null | undefined): string {
   return value === null || value === undefined ? "unavailable" : String(value);
@@ -30,7 +30,6 @@ export function buildScanPrompt(input: {
   calorieTarget?: number;
   allergies: string[];
   text?: string | null;
-  ocrText?: string | null;
   barcode?: string | null;
   offProduct?: OpenFoodFactsRecord | null;
   clarifications?: string[];
@@ -85,5 +84,5 @@ Localization rules:
 ${foodNameRule}
 - Copy "brand", "ingredients[].text", "ingredients[].plainName", and every additive identifier (for example E621) verbatim from the image or label. Never translate, transliterate, or normalize them: they are matched against an allergen database keyed on the original text. Put the localized ingredient name in "ingredients[].localizedName".
 - Keep "basis", "rating", and every unit exactly as literal values from the shape above.
-${offRules}${clarifications}${input.ocrText ? `User-corrected label OCR:\n${input.ocrText}\n` : ""}${input.text ? `Food description: ${input.text}\n` : ""}${input.barcode ? `Barcode: ${input.barcode}\n` : ""}`;
+${offRules}${clarifications}${input.text ? `Food description: ${input.text}\n` : ""}${input.barcode ? `Barcode: ${input.barcode}\n` : ""}`;
 }

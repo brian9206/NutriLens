@@ -12,7 +12,6 @@ export type AiAnalysisInput = {
   /** The owning `MediaAsset`'s bytes, straight from its `data` bytea column. */
   media?: { data: Uint8Array; mimeType: string } | null;
   text?: string | null;
-  ocrText?: string | null;
   barcode?: string | null;
   offProduct?: OpenFoodFactsRecord | null;
   /** User notes that re-estimate a previous result; all of them are sent to the model. */

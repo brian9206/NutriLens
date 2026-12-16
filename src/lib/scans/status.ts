@@ -21,11 +21,10 @@ export function canCancelScan(status: string): boolean {
 
 /**
  * Clarifying re-runs the model, so it applies to a completed result that has model-generated
- * content. Open Food Facts scans keep database nutrients but now get their rating, insight,
- * localized name and alternatives from the model, so they can be clarified too. Label-parser
- * results stay deterministic and out of the model's reach. An already running re-analysis
- * (status `PROCESSING` with a version) may be retried: attempt fencing makes the superseded job's
- * writes no-ops, and a job whose request died would otherwise be stuck forever.
+ * content. Open Food Facts scans keep database nutrients but get their rating, insight,
+ * localized name and alternatives from the model, so they can be clarified too. An already running
+ * re-analysis (status `PROCESSING` with a version) may be retried: attempt fencing makes the
+ * superseded job's writes no-ops, and a job whose request died would otherwise be stuck forever.
  */
 export function canClarifyScan(status: string, provenance?: string | null, currentVersion = 0): boolean {
   if (status === "PROCESSING") return currentVersion > 0;

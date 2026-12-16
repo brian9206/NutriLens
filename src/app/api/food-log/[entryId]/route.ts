@@ -2,7 +2,7 @@ import { prisma } from "@/lib/db";
 import { requireApiUser } from "@/lib/auth/require-user";
 import { ApiError, apiError, json, readJson } from "@/lib/api/response";
 import { foodLogUpdateSchema } from "@/lib/validations";
-import { serializeLog } from "@/lib/diary/queries";
+import { diaryLogInclude, serializeLog } from "@/lib/diary/queries";
 import { applyEntryEdit } from "@/lib/diary/edit";
 
 export async function PATCH(request: Request, { params }: { params: Promise<{ entryId: string }> }) {
@@ -30,8 +30,8 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ en
     });
     // The diary entry is the editable record; the scan version stays immutable. Editing here
     // changes what counts toward your day without rewriting what the scan reported.
-    const updated = await prisma.foodLogEntry.update({
-      where: { id: entryId },
+    const updated = await prisma.foodLogEntry.updateMany({
+      where: { id: entryId, userId: user.id, version: input.version, deletedAt: null },
       data: {
         foodName: next.foodName, servingDescription: next.servingDescription, meal: next.meal,
         consumedAt: next.consumedAt, localDate: next.localDate, timezone: next.timezone,
@@ -41,7 +41,10 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ en
         sodiumMg: next.sodiumMg, version: { increment: 1 },
       },
     });
-    return json({ data: serializeLog(updated) });
+    if (!updated.count) throw new ApiError(409, "VERSION_CONFLICT", "This entry changed. Refresh and try again.");
+    const row = await prisma.foodLogEntry.findFirst({ where: { id: entryId, userId: user.id }, include: diaryLogInclude });
+    if (!row) throw new ApiError(404, "NOT_FOUND", "Diary entry not found.");
+    return json({ data: serializeLog(row) });
   } catch (error) { return apiError(error); }
 }
 

@@ -19,9 +19,24 @@ export async function DELETE(_request: Request, { params }: { params: Promise<{ 
   try {
     const user = await requireApiUser();
     const { scanId } = await params;
-    const scan = await prisma.scan.findFirst({ where: { id: scanId, userId: user.id }, select: { id: true, mediaId: true } });
+    const scan = await prisma.scan.findFirst({
+      where: { id: scanId, userId: user.id },
+      select: {
+        id: true, mediaId: true, archivedAt: true,
+        foodLogs: { where: { deletedAt: null }, select: { id: true }, take: 1 },
+      },
+    });
     if (!scan) throw new ApiError(404, "NOT_FOUND", "Scan not found.");
-    await prisma.scan.delete({ where: { id: scan.id } });
+    if (scan.foodLogs.length && !scan.archivedAt) {
+      throw new ApiError(409, "ARCHIVE_REQUIRED", "Archive this scan before deleting it.");
+    }
+    await prisma.$transaction(async (tx) => {
+      await tx.foodLogEntry.updateMany({
+        where: { scanId: scan.id, deletedAt: null },
+        data: { deletedAt: new Date() },
+      });
+      await tx.scan.delete({ where: { id: scan.id } });
+    });
     // The image bytes live in the media row, so deleting the row reclaims them; there is no
     // separate object store to clean up (and no way for the two to get out of sync).
     if (scan.mediaId) {

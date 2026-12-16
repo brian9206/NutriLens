@@ -38,7 +38,7 @@ export function serializeScan(scan: Awaited<ReturnType<typeof getScanForUser>>, 
     textInput: scan.textInput, barcode: scan.barcode, failureCode: scan.failureCode, currentVersion: scan.currentVersion,
     // Historical AI scans have no display alias, so fall back to the model that was stored then.
     modelAlias: scan.modelAlias ?? scan.model,
-    bookmarked: Boolean(scan.bookmark), loggedCount: scan.foodLogs.length,
+    bookmarked: Boolean(scan.bookmark), archived: scan.archivedAt !== null, loggedCount: scan.foodLogs.length,
     // The diary entry this scan produced. It only exists after the analysis transaction commits,
     // which is exactly what the post-scan screen waits for before showing the food's detail page.
     entryId: scan.foodLogs[0]?.id ?? null,

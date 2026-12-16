@@ -53,10 +53,12 @@ export async function GET(request: Request) {
     const search = searchParams.get("q")?.trim();
     const status = searchParams.get("status");
     const bookmarked = searchParams.get("bookmarked") === "true";
+    const archived = searchParams.get("archived") === "true";
     const source = searchParams.get("source");
     const scans = await prisma.scan.findMany({
       where: {
         userId: user.id,
+        ...(archived ? { archivedAt: { not: null } } : { archivedAt: null }),
         ...(status ? { status: status as never } : {}),
         ...(source ? { source: source as never } : {}),
         ...(bookmarked ? { bookmark: { isNot: null } } : {}),

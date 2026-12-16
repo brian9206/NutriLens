@@ -3,6 +3,7 @@ import { prisma } from "@/lib/db";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { createTranslator } from "@/lib/i18n/t";
 import type { Locale } from "@/lib/i18n/config";
+import { activeLogFilter } from "@/lib/diary/visibility";
 import { shiftWeek, weekDates, weekStartFor } from "./week";
 import { buildDailyCalories, buildHistoryWeek, buildInsightMetrics, sumWeek } from "./summary";
 
@@ -30,7 +31,7 @@ async function loadRows(userId: string, dates: string[]) {
   const range = dates.map((date) => new Date(`${date}T00:00:00.000Z`));
   const [logs, water] = await Promise.all([
     prisma.foodLogEntry.findMany({
-      where: { userId, localDate: { in: range }, deletedAt: null },
+      where: { userId, localDate: { in: range }, deletedAt: null, ...activeLogFilter },
       select: { localDate: true, calories: true, proteinGrams: true, foodName: true },
     }),
     prisma.hydrationEntry.findMany({
@@ -98,7 +99,7 @@ export async function getWeekHistory(userId: string, today: string, page: number
   const [targets, { logs }] = await Promise.all([targetsByDate(userId, dates), loadRows(userId, dates)]);
   const weeks = starts.map((start) => buildHistoryWeek(start, logs, targets));
   const oldest = await prisma.foodLogEntry.findFirst({
-    where: { userId, deletedAt: null },
+    where: { userId, deletedAt: null, ...activeLogFilter },
     orderBy: { localDate: "asc" },
     select: { localDate: true },
   });

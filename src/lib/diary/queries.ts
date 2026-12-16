@@ -7,6 +7,7 @@ import { getDictionary } from "@/lib/i18n/dictionaries";
 import { createTranslator } from "@/lib/i18n/t";
 import type { AttentionScanDto, DiaryEntryDto } from "@/lib/diary/types";
 import { buildInsightMetrics } from "@/lib/weekly/summary";
+import { activeLogFilter, archivedLogFilter } from "@/lib/diary/visibility";
 import { weekDates } from "@/lib/weekly/week";
 import type { Locale } from "@/lib/i18n/config";
 
@@ -18,12 +19,12 @@ const toNumber = (v: unknown) => v === null || v === undefined ? null : Number(v
  * photo and the bookmark badge.
  */
 export const diaryLogInclude = {
-  scan: { select: { id: true, source: true, status: true, mediaId: true, bookmark: { select: { createdAt: true } } } },
+  scan: { select: { id: true, source: true, status: true, mediaId: true, archivedAt: true, bookmark: { select: { createdAt: true } } } },
   nutritionVersion: { select: { rating: true } },
 } as const;
 
 type LogRow = FoodLogEntry & {
-  scan?: { id: string; source: ScanSource; status: ScanStatus; mediaId: string | null; bookmark: { createdAt: Date } | null } | null;
+  scan?: { id: string; source: ScanSource; status: ScanStatus; mediaId: string | null; archivedAt: Date | null; bookmark: { createdAt: Date } | null } | null;
   nutritionVersion?: { rating: string | null } | null;
 };
 
@@ -42,6 +43,7 @@ export function serializeLog(log: LogRow): DiaryEntryDto {
     source: log.scan?.source ?? null,
     scanStatus: log.scan?.status ?? null,
     bookmarked: Boolean(log.scan?.bookmark),
+    archived: log.scan?.archivedAt != null,
   };
 }
 
@@ -61,7 +63,7 @@ export function serializeAttention(scan: { id: string; status: ScanStatus; sourc
 async function attentionFor(userId: string, timezone: string, date?: string) {
   const scans = await prisma.scan.findMany({
     where: {
-      userId, status: { in: ["PROCESSING", "FAILED"] },
+      userId, status: { in: ["PROCESSING", "FAILED"] }, archivedAt: null,
       // Generous UTC window, then filtered by the user's local date below: avoids doing
       // timezone arithmetic against a `timestamptz` column for a handful of rows.
       ...(date ? { scannedAt: { gte: new Date(new Date(`${date}T12:00:00.000Z`).getTime() - 36 * 3600_000), lte: new Date(new Date(`${date}T12:00:00.000Z`).getTime() + 36 * 3600_000) } } : {}),
@@ -75,7 +77,7 @@ async function attentionFor(userId: string, timezone: string, date?: string) {
 export async function getDiary(userId: string, date: string, timezone: string) {
   const localDate = new Date(`${date}T00:00:00.000Z`);
   const [logs, water, attention] = await Promise.all([
-    prisma.foodLogEntry.findMany({ where: { userId, localDate, deletedAt: null }, include: diaryLogInclude, orderBy: { consumedAt: "asc" } }),
+    prisma.foodLogEntry.findMany({ where: { userId, localDate, deletedAt: null, ...activeLogFilter }, include: diaryLogInclude, orderBy: { consumedAt: "asc" } }),
     prisma.hydrationEntry.findMany({ where: { userId, localDate, deletedAt: null }, orderBy: { consumedAt: "asc" } }),
     attentionFor(userId, timezone, date),
   ]);
@@ -87,7 +89,7 @@ export async function getDiaryDates(userId: string, dates: string[]) {
   const localDates = dates.map((date) => new Date(`${date}T00:00:00.000Z`));
   const [logs, water] = await Promise.all([
     prisma.foodLogEntry.findMany({
-      where: { userId, localDate: { in: localDates }, deletedAt: null },
+      where: { userId, localDate: { in: localDates }, deletedAt: null, ...activeLogFilter },
       include: diaryLogInclude,
       orderBy: [{ consumedAt: "desc" }, { id: "desc" }],
     }),
@@ -135,15 +137,17 @@ export const HISTORY_PAGE_SIZE = 12;
  * The old scan archive, re-pointed at the diary entry: one searchable list of everything you
  * logged, plus the entry-less scans that still need attention.
  */
-export async function getHistory(userId: string, options: { q?: string; meal?: string; bookmarked?: boolean; cursor?: string; limit?: number }) {
+export async function getHistory(userId: string, options: { q?: string; meal?: string; filter?: "all" | "bookmarked" | "archived"; cursor?: string; limit?: number }) {
   const limit = options.limit ?? HISTORY_PAGE_SIZE;
+  const filter = options.filter ?? "all";
   const [logs, attention] = await Promise.all([
     prisma.foodLogEntry.findMany({
       where: {
         userId, deletedAt: null,
+        ...(filter === "archived" ? archivedLogFilter : activeLogFilter),
         ...(options.q ? { foodName: { contains: options.q, mode: "insensitive" as const } } : {}),
         ...(options.meal ? { meal: options.meal as MealType } : {}),
-        ...(options.bookmarked ? { scan: { bookmark: { isNot: null } } } : {}),
+        ...(filter === "bookmarked" ? { scan: { bookmark: { isNot: null } } } : {}),
       },
       include: diaryLogInclude,
       orderBy: [{ consumedAt: "desc" }, { id: "desc" }],
@@ -161,7 +165,7 @@ export async function getWeeklyInsight(userId: string, start: string, locale: Lo
   const dates = weekDates(start);
   const range = dates.map((date) => new Date(`${date}T00:00:00.000Z`));
   const [logs, water] = await Promise.all([
-    prisma.foodLogEntry.findMany({ where: { userId, localDate: { in: range }, deletedAt: null } }),
+    prisma.foodLogEntry.findMany({ where: { userId, localDate: { in: range }, deletedAt: null, ...activeLogFilter } }),
     prisma.hydrationEntry.findMany({ where: { userId, localDate: { in: range }, deletedAt: null } }),
   ]);
   const metrics = buildInsightMetrics(logs, water);

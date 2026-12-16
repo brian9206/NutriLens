@@ -28,6 +28,7 @@ export type DiaryEntryDto = {
   source: string | null;
   scanStatus: string | null;
   bookmarked: boolean;
+  archived: boolean;
 };
 
 /** A scan that has no diary entry yet: still processing, or failed. */

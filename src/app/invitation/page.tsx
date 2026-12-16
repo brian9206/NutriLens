@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { env } from "@/lib/env";
 import { getRequestDictionary, resolveLocale } from "@/lib/i18n/locale";
+import { BrandLogo } from "@/components/ui/logo";
 import { createTranslator } from "@/lib/i18n/t";
 import { InvitationForm } from "./invitation-form";
 
@@ -31,7 +32,7 @@ export default async function InvitationPage({
   return (
     <main id="main" className="flex min-h-dvh items-center justify-center bg-zinc-950 px-5 py-10 sm:px-8">
       <div className="w-full max-w-md rounded-2xl border border-zinc-800 bg-zinc-900 p-6 sm:p-8">
-        <span className="font-display text-2xl font-extrabold tracking-tight text-amber-400">NutriLens</span>
+        <BrandLogo markClassName="size-9 rounded-[0.65rem]" wordmarkClassName="text-2xl" />
         <h1 className="mt-6 font-display text-2xl font-bold tracking-tight text-zinc-50">{t("invitation.title")}</h1>
         <p className="mt-3 text-sm leading-6 text-zinc-400">{t("invitation.body")}</p>
         <InvitationForm email={email.trim().toLowerCase()} />

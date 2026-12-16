@@ -12,6 +12,7 @@ import {
   UserRound,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { LogoMark } from "@/components/ui/logo";
 import { useT } from "@/lib/i18n/provider";
 
 // The diary sits next to Home because scanning is logging: every completed scan becomes an entry,
@@ -46,7 +47,11 @@ export function AppNav({
   // Pre-hydration the sidebar defaults to collapsed on tablet and expanded on desktop,
   // matching the CSS width defaults in AppShell.
   const sidebarLabel =
-    collapsed === null ? "md:hidden lg:inline" : collapsed ? "md:hidden" : "";
+    collapsed === null
+      ? "max-w-[10rem] md:max-w-0 md:opacity-0 lg:max-w-[10rem] lg:opacity-100"
+      : collapsed
+        ? "max-w-[10rem] md:max-w-0 md:opacity-0"
+        : "max-w-[10rem] opacity-100";
   const rowJustify =
     collapsed === null
       ? "md:justify-center lg:justify-start"
@@ -59,12 +64,20 @@ export function AppNav({
       : collapsed
         ? "md:px-2"
         : "md:px-3";
+  const sidebarGap =
+    collapsed === null ? "md:gap-0 lg:gap-3" : collapsed ? "md:gap-0" : "md:gap-3";
   const brandJustify =
     collapsed === null
       ? "md:justify-center lg:justify-between"
       : collapsed
         ? "md:justify-center"
         : "md:justify-between";
+  const brandPadding =
+    collapsed === null
+      ? "md:px-0 lg:px-3"
+      : collapsed
+        ? "md:px-0"
+        : "md:px-3";
   const expanded = collapsed !== true;
 
   const renderLink = ({
@@ -79,7 +92,8 @@ export function AppNav({
         href={href}
         aria-current={active ? "page" : undefined}
         className={cn(
-          "relative flex min-h-12 min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-md px-2 text-[12px] font-bold uppercase tracking-wider transition-colors md:min-h-10 md:flex-none md:flex-row md:gap-3 md:font-normal",
+          "relative flex min-h-12 min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-md px-2 text-[12px] font-bold uppercase tracking-wider transition-colors md:min-h-10 md:flex-none md:flex-row md:font-normal",
+          sidebarGap,
           horizontalPadding,
           rowJustify,
           active
@@ -88,7 +102,7 @@ export function AppNav({
         )}
       >
         <Icon className="size-5 md:size-4" aria-hidden />
-        <span className={sidebarLabel}>{t(labelKey)}</span>
+        <span className={cn("overflow-hidden whitespace-nowrap transition-[max-width,opacity] duration-200 ease-out", sidebarLabel)}>{t(labelKey)}</span>
       </Link>
     );
   };
@@ -96,24 +110,29 @@ export function AppNav({
   return (
     <nav
       aria-label={t("nav.primary")}
-      className="fixed inset-x-0 bottom-0 z-40 md:inset-y-0 md:right-auto md:w-[var(--sidebar-w)]"
+      className="fixed inset-x-0 bottom-0 z-40 md:inset-y-0 md:right-auto md:w-[var(--sidebar-w)] md:transition-[width] md:duration-200 md:ease-out"
     >
       <div className="safe-bottom flex w-full items-stretch justify-around border-t border-hairline bg-panel/95 px-2 pt-2 backdrop-blur-md md:h-full md:flex-col md:items-stretch md:justify-start md:gap-1 md:border-r md:border-t-0 md:bg-panel md:p-3">
         <div
           className={cn(
-            "hidden h-12 shrink-0 items-center border-b border-hairline px-3 pb-3 md:flex",
+            "hidden h-12 shrink-0 items-center border-b border-hairline pb-3 md:flex",
             brandJustify,
-            collapsed === true && "md:px-0",
+            brandPadding,
           )}
         >
-          <span
+          <Link
+            href="/home"
+            aria-label="NutriLens"
             className={cn(
-              "font-display text-lg font-bold leading-none tracking-tight text-ink",
-              sidebarLabel,
+              "min-w-0 items-center gap-2.5",
+              collapsed === null ? "hidden lg:flex" : collapsed ? "hidden" : "flex",
             )}
           >
-            NUTRILENS
-          </span>
+            <LogoMark className="size-8 shrink-0 rounded-[0.6rem]" />
+            <span className="whitespace-nowrap font-display text-base font-extrabold leading-none tracking-tight text-ink">
+              NutriLens
+            </span>
+          </Link>
           <button
             type="button"
             onClick={onToggle}
@@ -139,7 +158,8 @@ export function AppNav({
             href={scanHref}
             aria-current={scanActive ? "page" : undefined}
             className={cn(
-              "absolute left-1/2 top-1/2 z-10 flex size-16 -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center gap-0.5 rounded-full border-4 border-canvas bg-accent text-canvas transition hover:bg-amber-300 active:scale-95 md:relative md:left-auto md:top-auto md:z-auto md:size-auto md:min-h-10 md:w-full md:translate-x-0 md:translate-y-0 md:flex-row md:gap-3 md:rounded-md md:border-0 md:bg-transparent md:text-faint md:hover:bg-transparent md:hover:text-subtle md:active:scale-100 md:shadow-none",
+              "absolute left-1/2 top-1/2 z-10 flex size-16 -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center gap-0.5 rounded-full border-4 border-canvas bg-accent text-canvas transition hover:bg-amber-300 active:scale-95 md:relative md:left-auto md:top-auto md:z-auto md:size-auto md:min-h-10 md:w-full md:translate-x-0 md:translate-y-0 md:flex-row md:rounded-md md:border-0 md:bg-transparent md:text-faint md:hover:bg-transparent md:hover:text-subtle md:active:scale-100 md:shadow-none",
+              sidebarGap,
               rowJustify,
               horizontalPadding,
               scanActive &&
@@ -149,7 +169,7 @@ export function AppNav({
             <ScanLine className="size-6 md:size-4" aria-hidden />
             <span
               className={cn(
-                "text-[12px] font-bold leading-none md:text-[12px] md:font-normal md:uppercase md:leading-normal md:tracking-wider",
+                "overflow-hidden whitespace-nowrap text-[12px] font-bold leading-none transition-[max-width,opacity] duration-200 ease-out md:text-[12px] md:font-normal md:uppercase md:leading-normal md:tracking-wider",
                 sidebarLabel,
               )}
             >

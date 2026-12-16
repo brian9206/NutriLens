@@ -3,6 +3,7 @@ import Link from "next/link";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { assertLocale } from "@/lib/i18n/locale";
 import { localizedHref } from "@/lib/i18n/config";
+import { BrandLogo } from "@/components/ui/logo";
 
 export async function generateMetadata({
   params,
@@ -26,7 +27,9 @@ export default async function TermsPage({ params }: { params: Promise<{ lang: st
   const { terms } = dict;
   return (
     <article className="mx-auto max-w-2xl px-6 py-12 text-sm leading-7 text-zinc-400">
-      <Link href={localizedHref("/", locale)} className="text-xs font-bold text-amber-400">← NutriLens</Link>
+      <Link href={localizedHref("/", locale)} aria-label="NutriLens" className="inline-flex">
+        <BrandLogo markClassName="size-6 rounded-[0.45rem]" wordmarkClassName="text-sm" />
+      </Link>
       <h1 className="mt-8 font-display text-4xl font-extrabold text-zinc-50">{terms.title}</h1>
       <div className="mt-8 space-y-6">
         <p>{terms.body1}</p>

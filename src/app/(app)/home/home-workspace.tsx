@@ -15,6 +15,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { Avatar } from "@/components/ui/avatar";
+import { BrandLogo } from "@/components/ui/logo";
 import { Progress } from "@/components/ui/misc";
 import { useLocale, useT } from "@/lib/i18n/provider";
 import { cn, formatDate, formatNumber, localDateFor } from "@/lib/utils";
@@ -205,8 +206,8 @@ export function HomeWorkspace({
     <div className="min-h-dvh bg-canvas">
       <header className="sticky top-0 z-30 flex h-12 items-center justify-between gap-2 border-b border-hairline bg-canvas/90 px-4 backdrop-blur md:px-6">
         <div className="flex min-w-0 items-center gap-2.5">
-          <Link href="/home" className="font-display text-sm font-bold tracking-tight text-ink">
-            NUTRILENS
+          <Link href="/home" aria-label="NutriLens" className="flex shrink-0 items-center">
+            <BrandLogo markClassName="size-6 rounded-[0.45rem]" wordmarkClassName="text-sm" />
           </Link>
           <span className="hidden items-center gap-1.5 border-l border-hairline pl-2.5 text-[12px] tabular-nums text-subtle md:flex">
             <CalendarDays className="size-3" aria-hidden />
@@ -242,7 +243,7 @@ export function HomeWorkspace({
               {t("home.logEntry")}
             </button>
           </div>
-          <Link href="/account" aria-label={t("header.openAccount")}>
+          <Link href="/account" aria-label={t("header.openAccount")} className="flex items-center">
             <Avatar name={userName} src={userImage} className="size-8 text-[12px]" />
           </Link>
         </div>

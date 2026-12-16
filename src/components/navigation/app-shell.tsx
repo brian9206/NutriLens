@@ -51,7 +51,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="md:[--sidebar-w:4rem] lg:[--sidebar-w:15rem]" style={style}>
-      <main id="main" className="min-h-dvh pb-20 md:pb-0 md:pl-[var(--sidebar-w)]">
+      <main
+        id="main"
+        className="min-h-dvh pb-20 md:pb-0 md:pl-[var(--sidebar-w)] md:transition-[padding-left] md:duration-200 md:ease-out"
+      >
         {children}
       </main>
       <AppNav collapsed={collapsed} onToggle={toggle} />

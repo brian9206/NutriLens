@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, Check, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { BrandLogo } from "@/components/ui/logo";
 import { Progress } from "@/components/ui/misc";
 import { calculateCalorieTarget, calculateHydrationTarget, calculateMacroTargets, type Activity } from "@/lib/nutrition/calculations";
 import { useT } from "@/lib/i18n/provider";
@@ -90,7 +91,7 @@ export function OnboardingForm({ initialName, allergies, alreadyComplete }: Prop
     <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col px-5 py-5 sm:max-w-2xl sm:px-8 lg:max-w-3xl lg:px-10 lg:py-8">
       <div className="mb-5 flex items-center justify-between">
         <Button variant="ghost" size="icon" onClick={() => setStep((s) => Math.max(0, s - 1))} disabled={step === 0} aria-label={t("onboarding.back")}><ArrowLeft /></Button>
-        <span className="font-display text-xl font-extrabold text-amber-400">NutriLens</span>
+        <BrandLogo markClassName="size-7 rounded-[0.5rem]" wordmarkClassName="text-lg" />
         <span className="w-11 text-right text-xs text-zinc-500">{step + 1}/{STEP_KEYS.length}</span>
       </div>
       <div className="mb-6">

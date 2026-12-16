@@ -16,6 +16,7 @@ export function mergeOffProductWithAi(
         const match = byText.get(text.trim().toLowerCase());
         return {
           text,
+          localizedName: match?.localizedName ?? null,
           plainName: match?.plainName ?? null,
           eNumber: match?.eNumber ?? null,
           confidence: match?.confidence ?? null,

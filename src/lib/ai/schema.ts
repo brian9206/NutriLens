@@ -29,6 +29,7 @@ export const aiNutritionSchema = z.object({
   healthInsight: z.string().max(2000),
   ingredients: z.array(z.object({
     text: z.string().min(1).max(120),
+    localizedName: z.string().max(160).nullable().optional(),
     plainName: z.string().max(160).nullable().optional(),
     eNumber: z.string().max(20).nullable().optional(),
     confidence: z.number().min(0).max(1).nullable().optional(),

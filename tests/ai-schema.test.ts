@@ -21,7 +21,7 @@ function analysis(overrides: Record<string, unknown> = {}) {
     tags: ["rice bowl"],
     summary: "A rice bowl with chicken and vegetables.",
     healthInsight: "Solid protein with moderate sodium.",
-    ingredients: [{ text: "chicken breast", plainName: null, eNumber: null, confidence: 0.9 }],
+    ingredients: [{ text: "chicken breast", localizedName: "雞胸肉", plainName: null, eNumber: null, confidence: 0.9 }],
     micronutrients: [],
     alternatives: [],
     confidence: 0.7,

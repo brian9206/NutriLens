@@ -169,7 +169,7 @@ describe("AI prompt localization", () => {
   });
 
   it("bumps the prompt version so stored scans stay attributable", () => {
-    expect(PROMPT_VERSION).toBe("scan-structured-v7");
+    expect(PROMPT_VERSION).toBe("scan-structured-v8");
   });
 
   it("sends every clarification to the model as an authoritative correction", () => {
@@ -216,6 +216,8 @@ describe("AI prompt localization", () => {
     expect(prompt).toContain("Traditional Chinese (Taiwan, Traditional script)");
     expect(prompt).toContain("natural, accurate name for this packaged product");
     expect(prompt).toContain("wheat flour, sugar");
+    expect(prompt).toContain('"ingredients[].localizedName"');
+    expect(prompt).toContain("one ingredient entry for every ingredient listed in the record");
     expect(prompt).toContain("Allergens (Open Food Facts tags): wheat");
   });
 

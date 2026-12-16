@@ -3,7 +3,7 @@ import type { OpenFoodFactsRecord } from "@/lib/products/open-food-facts-record"
 
 // Bump whenever the prompt or its localization rules change: the version is persisted on
 // every scan, so historical rows stay attributable to the prompt that produced them.
-export const PROMPT_VERSION = "scan-structured-v7";
+export const PROMPT_VERSION = "scan-structured-v8";
 
 function offValue(value: number | null | undefined): string {
   return value === null || value === undefined ? "unavailable" : String(value);
@@ -46,7 +46,7 @@ export function buildScanPrompt(input: {
     ? `Open Food Facts record rules:
 - Use the record as the factual source for this packaged product. Copy its servingDescription, servingGrams, basis and seven nutrient values into the matching fields; when the record omits a core nutrient, estimate a plausible number so the field is present.
 - Base "rating", "summary", "healthInsight", "tags" and "alternatives" on this record and the profile context. Recommend realistic alternatives for this product.
-- Copy ingredient text from the record verbatim so allergen matching stays reliable.
+- Return one ingredient entry for every ingredient listed in the record, copying its text verbatim so allergen matching stays reliable.
 ${offRecordBlock(offProduct)}`
     : "";
   const clarifications = input.clarifications?.length
@@ -65,7 +65,7 @@ Return only valid JSON matching this TypeScript-like shape:
  "carbsGrams": number, "fatsGrams": number, "fiberGrams": number,
  "sugarGrams": number, "sodiumMg": number, "rating": "A+"|"A"|"B"|"C"|"D"|"E",
  "isProcessed": boolean|null, "tags": string[], "summary": string, "healthInsight": string,
- "ingredients": [{"text":string,"plainName":string|null,"eNumber":string|null,"confidence":number}],
+ "ingredients": [{"text":string,"localizedName":string|null,"plainName":string|null,"eNumber":string|null,"confidence":number}],
  "micronutrients": [{"name":string,"amount":number|null,"unit":"mg"|"mcg"|"g","percentDailyValue":number|null}],
  "alternatives": [{"name":string,"reason":string,"servingDescription":string,"calories":number|null,"proteinGrams":number|null,"carbsGrams":number|null,"fatsGrams":number|null,"sugarGrams":number|null,"fiberGrams":number|null,"sodiumMg":number|null,"ingredients":string[]}],
  "confidence": number
@@ -78,12 +78,12 @@ Nutrient rules:
 - Use consistent cooking assumptions in estimationAssumptions: unless heavy oil, deep-frying, or thick sauce is clearly visible, assume standard moderate/light home or casual preparation rather than adding large hidden oil amounts from specular highlights or camera angle shifts.
 - Keep calories reasonably consistent with the estimated macros (protein ~4 kcal/g, carbs ~4 kcal/g, fat ~9 kcal/g).
 - Sodium is mg; everything else in the top-level nutrients is grams. Micronutrient amounts may be null when the label does not print them.
-- The rating is your estimated A+–E food quality grade, not official Nutri-Score. Do not diagnose or claim a food treats disease. Keep summary under 400 characters and healthInsight under 600, and portionBasis / estimationAssumptions concise (under 160 characters each). Return at most 3 alternatives (whose nutrients may be null), at most 40 ingredients, and micronutrients only when they are printed on the label (at most 12). Ingredients must come from visible label text when available. Lower confidence when camera angle, occlusion, lighting, or portion ambiguity makes the estimate uncertain.
+- The rating is your estimated A+–E food quality grade, not official Nutri-Score. Do not diagnose or claim a food treats disease. Keep summary under 400 characters and healthInsight under 600, and portionBasis / estimationAssumptions concise (under 160 characters each). Return at most 3 alternatives (whose nutrients may be null), at most 40 ingredients (for an Open Food Facts record, one entry for every record ingredient), and micronutrients only when they are printed on the label (at most 12). Ingredients must come from visible label text when available. Lower confidence when camera angle, occlusion, lighting, or portion ambiguity makes the estimate uncertain.
 Profile context: goal=${input.goal}; diet=${input.diet}; calorie target=${input.calorieTarget ?? "unknown"}; allergens to avoid=${input.allergies.join(", ") || "none"}.
 Localization rules:
-- Write these user-facing fields in ${languageName}: "summary", "healthInsight", "portionBasis", "estimationAssumptions", "tags", "alternatives[].name", "alternatives[].reason", "alternatives[].servingDescription".
+- Write these user-facing fields in ${languageName}: "summary", "healthInsight", "portionBasis", "estimationAssumptions", "tags", "alternatives[].name", "alternatives[].reason", "alternatives[].servingDescription", "ingredients[].localizedName".
 ${foodNameRule}
-- Copy "brand", "ingredients[].text", "ingredients[].plainName", and every additive identifier (for example E621) verbatim from the image or label. Never translate, transliterate, or normalize them: they are matched against an allergen database keyed on the original text.
+- Copy "brand", "ingredients[].text", "ingredients[].plainName", and every additive identifier (for example E621) verbatim from the image or label. Never translate, transliterate, or normalize them: they are matched against an allergen database keyed on the original text. Put the localized ingredient name in "ingredients[].localizedName".
 - Keep "basis", "rating", and every unit exactly as literal values from the shape above.
 ${offRules}${clarifications}${input.ocrText ? `User-corrected label OCR:\n${input.ocrText}\n` : ""}${input.text ? `Food description: ${input.text}\n` : ""}${input.barcode ? `Barcode: ${input.barcode}\n` : ""}`;
 }

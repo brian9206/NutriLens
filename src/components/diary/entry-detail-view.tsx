@@ -379,7 +379,7 @@ async function ScanAnalysis({
                 className="rounded-xl border border-zinc-800 bg-zinc-800 p-3"
               >
                 <summary className="min-h-6 cursor-pointer text-sm text-zinc-200">
-                  {ingredient.text}
+                  {ingredient.localizedName || ingredient.text}
                 </summary>
                 <div className="mt-2 border-t border-zinc-700 pt-2 text-xs leading-5 text-zinc-400">
                   <p>{ingredient.plainName || d.plainNameMissing}</p>

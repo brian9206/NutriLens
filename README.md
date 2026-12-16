@@ -140,7 +140,8 @@ key/placeholder parity between the two locales.
   the documented cost of serving a correct `<html lang>` from one root layout; marketing content is
   still crawlable, canonical, and carries `hreflang` alternates.
 - Keep `ingredients[].text`, `plainName`, `eNumber`, and `brand` verbatim in AI output — allergen
-  matching compares them against English `Allergy.synonyms`.
+  matching compares them against English `Allergy.synonyms`. Localized ingredient names go in
+  `ingredients[].localizedName`.
 - `localDateFor` and `mealForDate` in `src/lib/utils.ts` intentionally pin their locale; they compute
   ISO dates and meal buckets, not display text.
 - **The diary entry is the record; a scan is the analysis behind it.** `processScan`

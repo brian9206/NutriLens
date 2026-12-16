@@ -28,7 +28,7 @@ export function serializeScan(scan: Awaited<ReturnType<typeof getScanForUser>>, 
   if (!scan) return null;
   const current = scan.versions[0] ?? null;
   const narrative = scan.narrative;
-  const ingredients = (narrative?.ingredients as Array<{ text: string; plainName?: string | null; eNumber?: string | null; offAllergen?: string }> | undefined) ?? [];
+  const ingredients = (narrative?.ingredients as Array<{ text: string; localizedName?: string | null; plainName?: string | null; eNumber?: string | null; offAllergen?: string }> | undefined) ?? [];
   const alternatives = (narrative?.alternatives as Array<{ name: string; reason: string; servingDescription: string; calories: number | null; proteinGrams: number | null; carbsGrams: number | null; fatsGrams: number | null; sugarGrams: number | null; fiberGrams: number | null; sodiumMg: number | null; allergens?: string[] }> | undefined) ?? [];
   return {
     id: scan.id, source: scan.source, status: scan.status, stage: scan.stage, scannedAt: scan.scannedAt.toISOString(),

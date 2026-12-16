@@ -45,8 +45,8 @@ const analysis: AiNutrition = {
   summary: "高糖零食。",
   healthInsight: "糖分偏高，建議控制份量。",
   ingredients: [
-    { text: "Wheat Flour", plainName: "小麥粉", eNumber: null, confidence: 0.9 },
-    { text: "sugar", plainName: "糖", eNumber: null, confidence: 0.8 },
+    { text: "Wheat Flour", localizedName: "小麥粉", plainName: "小麥粉", eNumber: null, confidence: 0.9 },
+    { text: "sugar", localizedName: "糖", plainName: "糖", eNumber: null, confidence: 0.8 },
   ],
   micronutrients: [],
   alternatives: [{
@@ -123,9 +123,9 @@ describe("Open Food Facts AI merge", () => {
   it("keeps ingredient text verbatim and enriches it from matching AI entries", () => {
     const merged = mergeOffProductWithAi(record, analysis);
     expect(merged.ingredients).toEqual([
-      { text: "wheat flour", plainName: "小麥粉", eNumber: null, confidence: 0.9 },
-      { text: "sugar", plainName: "糖", eNumber: null, confidence: 0.8 },
-      { text: "palm oil", plainName: null, eNumber: null, confidence: null },
+      { text: "wheat flour", localizedName: "小麥粉", plainName: "小麥粉", eNumber: null, confidence: 0.9 },
+      { text: "sugar", localizedName: "糖", plainName: "糖", eNumber: null, confidence: 0.8 },
+      { text: "palm oil", localizedName: null, plainName: null, eNumber: null, confidence: null },
     ]);
   });
 });

@@ -4,6 +4,7 @@ import { getDictionary } from "@/lib/i18n/dictionaries";
 import { createTranslator } from "@/lib/i18n/t";
 import type { Locale } from "@/lib/i18n/config";
 import { activeLogFilter } from "@/lib/diary/visibility";
+import { overallNutriScore } from "@/lib/nutrition/nutri-score";
 import { shiftWeek, weekDates, weekStartFor } from "./week";
 import { buildDailyCalories, buildHistoryWeek, buildInsightMetrics, sumWeek } from "./summary";
 
@@ -32,14 +33,26 @@ async function loadRows(userId: string, dates: string[]) {
   const [logs, water] = await Promise.all([
     prisma.foodLogEntry.findMany({
       where: { userId, localDate: { in: range }, deletedAt: null, ...activeLogFilter },
-      select: { localDate: true, calories: true, proteinGrams: true, foodName: true },
+      select: {
+        localDate: true,
+        calories: true,
+        proteinGrams: true,
+        foodName: true,
+        nutritionVersion: { select: { rating: true } },
+      },
     }),
     prisma.hydrationEntry.findMany({
       where: { userId, localDate: { in: range }, deletedAt: null },
       select: { localDate: true, amountMl: true },
     }),
   ]);
-  return { logs, water };
+  return {
+    logs: logs.map(({ nutritionVersion, ...row }) => ({
+      ...row,
+      rating: nutritionVersion?.rating ?? null,
+    })),
+    water,
+  };
 }
 
 /** Everything the weekly page shows for one Monday-start week. */
@@ -49,6 +62,7 @@ export async function getWeekReport(userId: string, start: string, locale: Local
   const days = buildDailyCalories(start, logs, targets);
   const totals = sumWeek(days);
   const metrics = buildInsightMetrics(logs, water);
+  const rating = overallNutriScore(logs.map((row) => row.rating));
 
   const dict = await getDictionary(locale);
   const t = createTranslator(locale, dict);
@@ -77,6 +91,7 @@ export async function getWeekReport(userId: string, start: string, locale: Local
     days,
     totals,
     metrics,
+    rating,
     narrative,
     atCurrentWeek: start === weekStartFor(today),
     previousWeek: shiftWeek(start, -1),

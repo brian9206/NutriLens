@@ -465,6 +465,7 @@ const zhTW = {
     nextWeek: "下一週",
     currentWeek: "本週",
     totalCalories: "總熱量",
+    overallNutriScore: "整體 Nutri-Score",
     calorieDifference: "熱量赤字",
     differenceUnder: "低於目標",
     differenceOver: "高於目標",

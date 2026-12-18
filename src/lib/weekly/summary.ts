@@ -1,3 +1,4 @@
+import { overallNutriScore } from "@/lib/nutrition/nutri-score";
 import { addDays, weekDates } from "./week";
 
 export type DailyCalories = {
@@ -9,6 +10,8 @@ export type DailyCalories = {
   loggedEntries: number;
   /** Effective daily calorie target, or null when no target covered that date. */
   target: number | null;
+  /** Overall grade from the day's rated entries, or null when none are rated. */
+  rating: string | null;
 };
 
 export type WeekTotals = {
@@ -63,7 +66,7 @@ export function targetBaseline(days: DailyCalories[]): Baseline[] {
   return days.map((day) => ({ date: day.date, target: day.target }));
 }
 
-export type LogRow = { localDate: Date; calories: unknown; proteinGrams: unknown; foodName: string };
+export type LogRow = { localDate: Date; calories: unknown; proteinGrams: unknown; foodName: string; rating?: string | null };
 export type WaterRow = { localDate: Date; amountMl: number };
 
 const toNumber = (value: unknown) => (value === null || value === undefined ? null : Number(value));
@@ -86,6 +89,7 @@ export function buildDailyCalories(
       partial: values.some((value) => value === null),
       loggedEntries: dayRows.length,
       target: targets.get(date) ?? null,
+      rating: overallNutriScore(dayRows.map((row) => row.rating)),
     };
   });
 }

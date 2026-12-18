@@ -58,7 +58,25 @@ describe("daily calorie aggregation", () => {
       ],
       new Map(),
     );
-    expect(days[0]).toMatchObject({ calories: 500, partial: true, loggedEntries: 2 });
+    expect(days[0]).toMatchObject({ calories: 500, partial: true, loggedEntries: 2, rating: null });
+  });
+
+  it("assigns each day's overall grade from its rated entries", () => {
+    const days = buildDailyCalories(
+      "2026-12-14",
+      [
+        { localDate: day("2026-12-14"), calories: 300, proteinGrams: 20, foodName: "A", rating: "A+" },
+        { localDate: day("2026-12-14"), calories: 200, proteinGrams: 10, foodName: "B", rating: "a+" },
+        { localDate: day("2026-12-15"), calories: 400, proteinGrams: 20, foodName: "C", rating: "B" },
+        { localDate: day("2026-12-15"), calories: 100, proteinGrams: 5, foodName: "D", rating: null },
+        { localDate: day("2026-12-16"), calories: 500, proteinGrams: 30, foodName: "E" },
+      ],
+      new Map(),
+    );
+    expect(days[0].rating).toBe("A+");
+    expect(days[1].rating).toBe("B");
+    expect(days[2].rating).toBeNull();
+    expect(days[3].rating).toBeNull();
   });
 });
 

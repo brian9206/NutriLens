@@ -17,6 +17,8 @@ import {
 import { Avatar } from "@/components/ui/avatar";
 import { BrandLogo } from "@/components/ui/logo";
 import { Progress } from "@/components/ui/misc";
+import { NutriScoreBadge } from "@/components/ui/nutri-score";
+import { overallNutriScore } from "@/lib/nutrition/nutri-score";
 import { useLocale, useT } from "@/lib/i18n/provider";
 import { cn, formatDate, formatNumber, localDateFor } from "@/lib/utils";
 import type { DiaryEntryDto, DiaryTarget, DiaryTotals, WaterEntryDto } from "@/lib/diary/types";
@@ -82,6 +84,10 @@ export function HomeWorkspace({
   const [message, setMessage] = useState("");
 
   const totals = useMemo(() => computeTotals(logs), [logs]);
+  const overallRating = useMemo(
+    () => overallNutriScore(logs.map((entry) => entry.rating)),
+    [logs],
+  );
   const hydrationMl = useMemo(() => water.reduce((total, entry) => total + entry.amountMl, 0), [water]);
   const incomplete = logs.some(
     (entry) =>
@@ -261,15 +267,11 @@ export function HomeWorkspace({
             </h1>
           </div>
           <div className="text-right">
-            <p className="text-[12px] tabular-nums text-subtle">
-              <span className="text-ink">{formatNumber(totals.calories, 0, locale)}</span> /{" "}
-              {target ? formatNumber(target.calories, 0, locale) : "—"} {t("common.kcal")}
-            </p>
-            <p className="mt-0.5 text-[12px] uppercase tracking-wider text-faint">
-              {percent === null
-                ? t("home.logFoodToStart")
-                : t("home.percentOfTarget", { percent: Math.round(percent) })}
-            </p>
+            {overallRating ? (
+              <NutriScoreBadge rating={overallRating} className="h-9 min-w-11 px-3 text-lg" />
+            ) : (
+              <span className="text-lg text-faint">—</span>
+            )}
           </div>
         </div>
 

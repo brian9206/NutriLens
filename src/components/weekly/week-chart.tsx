@@ -1,5 +1,6 @@
 import { cn, formatNumber } from "@/lib/utils";
 import type { DailyCalories } from "@/lib/weekly/summary";
+import { NutriScoreBadge } from "@/components/ui/nutri-score";
 
 const WIDTH = 320;
 const HEIGHT = 180;
@@ -126,5 +127,30 @@ export function WeekChart({ days, locale, labels, variant = "full", className }:
         </text>
       )}
     </svg>
+  );
+}
+
+export function WeekDayRatings({ days, className }: { days: DailyCalories[]; className?: string }) {
+  return (
+    <div
+      className={cn("grid w-full grid-cols-7 items-center", className)}
+      style={{
+        paddingLeft: `${(PAD_LEFT / WIDTH) * 100}%`,
+        paddingRight: `${(PAD_RIGHT / WIDTH) * 100}%`,
+      }}
+    >
+      {days.map((day) => (
+        <span key={day.date} className="flex justify-center">
+          {day.rating ? (
+            <NutriScoreBadge
+              rating={day.rating}
+              className="h-5 min-w-6 px-1.5 text-[11px]"
+            />
+          ) : (
+            <span className="text-[12px] text-zinc-600">—</span>
+          )}
+        </span>
+      ))}
+    </div>
   );
 }

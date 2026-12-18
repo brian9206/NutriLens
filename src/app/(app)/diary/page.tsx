@@ -4,6 +4,8 @@ import { requireUser } from "@/lib/auth/require-user";
 import { getDashboard } from "@/lib/diary/queries";
 import { AppHeader } from "@/components/navigation/app-header";
 import { Badge, EmptyState, Progress } from "@/components/ui/misc";
+import { NutriScoreBadge } from "@/components/ui/nutri-score";
+import { overallNutriScore } from "@/lib/nutrition/nutri-score";
 import { Button } from "@/components/ui/button";
 import { formatNumber, localDateFor } from "@/lib/utils";
 import { EntryCard } from "./entry-card";
@@ -27,6 +29,7 @@ export default async function DiaryPage({ searchParams }: { searchParams: Promis
   const today = localDateFor(new Date(), user.timezone);
   const date = requested && /^\d{4}-\d{2}-\d{2}$/.test(requested) ? requested : today;
   const dashboard = await getDashboard(user.id, user.timezone, locale, date);
+  const overallRating = overallNutriScore(dashboard.logs.map((entry) => entry.rating));
   const showWater = user.preferences?.waterTracking ?? true;
   const previous = new Date(`${date}T00:00:00Z`); previous.setUTCDate(previous.getUTCDate() - 1);
   const next = new Date(`${date}T00:00:00Z`); next.setUTCDate(next.getUTCDate() + 1);
@@ -46,7 +49,7 @@ export default async function DiaryPage({ searchParams }: { searchParams: Promis
         <Button asChild size="sm"><Link href="/diary/new">{d.addFood}</Link></Button>
       </div>
     </div>
-    <div className="mt-5 flex items-center justify-between rounded-lg border border-hairline bg-panel p-1"><Link href={`/diary?date=${previous.toISOString().slice(0, 10)}`} className="min-h-10 rounded-md px-3 py-2.5 text-[12px] uppercase tracking-wider text-subtle hover:text-ink">{d.previous}</Link><span className="text-sm font-semibold tabular-nums text-ink">{date}</span><Link href={`/diary?date=${next.toISOString().slice(0, 10)}`} className="min-h-10 rounded-md px-3 py-2.5 text-[12px] uppercase tracking-wider text-subtle hover:text-ink">{d.next}</Link></div>
+    <div className="mt-5 flex items-center justify-between rounded-lg border border-hairline bg-panel p-1"><Link href={`/diary?date=${previous.toISOString().slice(0, 10)}`} className="min-h-10 rounded-md px-3 py-2.5 text-[12px] uppercase tracking-wider text-subtle hover:text-ink">{d.previous}</Link><span className="flex items-center gap-2"><span className="text-sm font-semibold tabular-nums text-ink">{date}</span>{overallRating && <NutriScoreBadge rating={overallRating} className="h-5 min-w-6 px-1.5 text-[11px]" />}</span><Link href={`/diary?date=${next.toISOString().slice(0, 10)}`} className="min-h-10 rounded-md px-3 py-2.5 text-[12px] uppercase tracking-wider text-subtle hover:text-ink">{d.next}</Link></div>
     <div className={`mt-4 grid grid-cols-6 gap-3 ${showWater ? "sm:grid-cols-5" : "sm:grid-cols-4"}`}>
       <div className={`min-w-0 rounded-lg border border-hairline bg-panel p-2.5 sm:col-span-1 sm:p-4 ${showWater ? "col-span-3" : "col-span-6"}`}>
         <p className="text-[12px] uppercase tracking-[0.16em] text-faint">{d.calories}</p>

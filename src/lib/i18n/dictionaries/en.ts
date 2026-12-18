@@ -467,7 +467,7 @@ const en = {
     nextWeek: "Next week",
     currentWeek: "Current week",
     totalCalories: "Total calories",
-    overallNutriScore: "Overall Nutri-Score",
+    overallNutriScore: "This week's Nutri-Score",
     calorieDifference: "Calorie difference",
     differenceUnder: "Below target",
     differenceOver: "Above target",

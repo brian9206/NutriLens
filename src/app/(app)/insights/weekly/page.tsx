@@ -138,7 +138,10 @@ export default async function WeeklyInsightPage({
             </p>
             <div className="mt-3">
               {report.rating ? (
-                <NutriScoreBadge rating={report.rating} />
+                <NutriScoreBadge
+                  rating={report.rating}
+                  className="h-9 min-w-11 px-3 text-lg"
+                />
               ) : (
                 <span className="text-2xl font-extrabold text-zinc-600">—</span>
               )}

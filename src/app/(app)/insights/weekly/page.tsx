@@ -17,7 +17,7 @@ import { formatWeekRange, weekStartFor } from "@/lib/weekly/week";
 import { AppHeader } from "@/components/navigation/app-header";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/misc";
-import { WeekChart, WeekDayRatings } from "@/components/weekly/week-chart";
+import { WeekChart } from "@/components/weekly/week-chart";
 import { NutriScoreBadge } from "@/components/ui/nutri-score";
 import { formatNumber, localDateFor } from "@/lib/utils";
 import { getDictionary } from "@/lib/i18n/dictionaries";
@@ -122,8 +122,8 @@ export default async function WeeklyInsightPage({
             locale={locale}
             className="mt-3 mx-auto max-w-2xl"
             labels={chartLabels}
+            showRatings
           />
-          <WeekDayRatings days={report.days} className="mx-auto mt-1 max-w-2xl" />
           {report.totals.partial && (
             <p className="mt-2 text-[12px] text-amber-500/90">
               {w.partialNote}
@@ -133,22 +133,16 @@ export default async function WeeklyInsightPage({
 
         <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
           <Card>
-            <Flame className="size-5 text-amber-400" />
-            <p className="mt-3 text-[12px] uppercase tracking-widest text-zinc-500">
-              {w.totalCalories}
+            <p className="text-[12px] uppercase tracking-widest text-zinc-500">
+              {w.overallNutriScore}
             </p>
-            <p className="font-display text-2xl font-extrabold tabular">
-              {formatNumber(report.totals.calories, 0, locale)}
-              <span className="text-sm font-medium text-zinc-500">
-                {" "}
-                {dict.common.kcal}
-              </span>
-            </p>
-            {report.totals.partial && (
-              <p className="mt-1 text-[12px] text-amber-500/90">
-                {w.partialShort}
-              </p>
-            )}
+            <div className="mt-3">
+              {report.rating ? (
+                <NutriScoreBadge rating={report.rating} />
+              ) : (
+                <span className="text-2xl font-extrabold text-zinc-600">—</span>
+              )}
+            </div>
           </Card>
           <Card>
             {tone === "under" && <TrendingDown className={`size-5 ${toneClass[tone]}`} />}
@@ -196,7 +190,24 @@ export default async function WeeklyInsightPage({
               </>
             )}
           </Card>
-
+          <Card>
+            <Flame className="size-5 text-amber-400" />
+            <p className="mt-3 text-[12px] uppercase tracking-widest text-zinc-500">
+              {w.totalCalories}
+            </p>
+            <p className="font-display text-2xl font-extrabold tabular">
+              {formatNumber(report.totals.calories, 0, locale)}
+              <span className="text-sm font-medium text-zinc-500">
+                {" "}
+                {dict.common.kcal}
+              </span>
+            </p>
+            {report.totals.partial && (
+              <p className="mt-1 text-[12px] text-amber-500/90">
+                {w.partialShort}
+              </p>
+            )}
+          </Card>
           <Card>
             <Utensils className="size-5 text-emerald-400" />
             <p className="mt-3 text-[12px] uppercase tracking-widest text-zinc-500">
@@ -216,18 +227,6 @@ export default async function WeeklyInsightPage({
               {formatNumber(report.metrics.averageCalories, 0, locale)}
               <span className="text-sm text-zinc-500"> {dict.common.kcal}</span>
             </p>
-          </Card>
-          <Card>
-            <p className="text-[12px] uppercase tracking-widest text-zinc-500">
-              {w.overallNutriScore}
-            </p>
-            <div className="mt-3">
-              {report.rating ? (
-                <NutriScoreBadge rating={report.rating} />
-              ) : (
-                <span className="text-2xl font-extrabold text-zinc-600">—</span>
-              )}
-            </div>
           </Card>
           <Card>
             <Utensils className="size-5 text-violet-400" />

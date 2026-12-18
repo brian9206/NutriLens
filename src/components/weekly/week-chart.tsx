@@ -1,6 +1,6 @@
 import { cn, formatNumber } from "@/lib/utils";
 import type { DailyCalories } from "@/lib/weekly/summary";
-import { NutriScoreBadge } from "@/components/ui/nutri-score";
+import { nutriScoreBand } from "@/components/ui/nutri-score";
 
 const WIDTH = 320;
 const HEIGHT = 180;
@@ -14,6 +14,7 @@ type Props = {
   locale: string;
   labels: { calories: string; target: string; partial: string; noTarget: string };
   variant?: "full" | "compact";
+  showRatings?: boolean;
   className?: string;
 };
 
@@ -22,15 +23,23 @@ type Props = {
  * days because a target change mid-week applies only from its effective date.
  * Rendered as inline SVG so the chart needs no client bundle.
  */
-export function WeekChart({ days, locale, labels, variant = "full", className }: Props) {
+export function WeekChart({
+  days,
+  locale,
+  labels,
+  variant = "full",
+  showRatings = false,
+  className,
+}: Props) {
   const compact = variant === "compact";
   const width = compact ? 112 : WIDTH;
-  const height = compact ? 40 : HEIGHT;
+  const baseHeight = compact ? 40 : HEIGHT;
+  const height = compact ? 40 : HEIGHT + (showRatings ? 24 : 0);
   const padLeft = compact ? 0 : PAD_LEFT;
   const padTop = compact ? 2 : PAD_TOP;
   const padBottom = compact ? 2 : PAD_BOTTOM;
   const plotWidth = width - padLeft - PAD_RIGHT;
-  const plotHeight = height - padTop - padBottom;
+  const plotHeight = baseHeight - padTop - padBottom;
 
   const peak = Math.max(
     1,
@@ -111,7 +120,7 @@ export function WeekChart({ days, locale, labels, variant = "full", className }:
           <text
             key={day.date}
             x={padLeft + slot * index + slot / 2}
-            y={height - 7}
+            y={baseHeight - 7}
             textAnchor="middle"
             className="fill-zinc-500 text-[7px] tabular-nums"
           >
@@ -121,36 +130,59 @@ export function WeekChart({ days, locale, labels, variant = "full", className }:
           </text>
         ))}
 
+      {!compact &&
+        showRatings &&
+        days.map((day, index) => {
+          const x = padLeft + slot * index + slot / 2;
+          const normalized = day.rating?.trim().toUpperCase();
+          const band = normalized ? nutriScoreBand(normalized) : undefined;
+          if (!normalized || !band) {
+            return (
+              <text
+                key={`rating-${day.date}`}
+                x={x}
+                y={baseHeight + 13}
+                textAnchor="middle"
+                dominantBaseline="central"
+                className="fill-zinc-600 text-[7px]"
+              >
+                —
+              </text>
+            );
+          }
+          const badgeWidth = normalized === "A+" ? 17 : 15;
+          const badgeHeight = 10;
+          const badgeY = baseHeight + 4;
+          return (
+            <g key={`rating-${day.date}`}>
+              <rect
+                x={x - badgeWidth / 2}
+                y={badgeY}
+                width={badgeWidth}
+                height={badgeHeight}
+                rx={2}
+                fill={band.color}
+              />
+              <text
+                x={x}
+                y={badgeY + badgeHeight / 2}
+                textAnchor="middle"
+                dominantBaseline="central"
+                fontSize={6}
+                fontWeight={800}
+                fill={band.ink}
+              >
+                {normalized}
+              </text>
+            </g>
+          );
+        })}
+
       {!compact && days.some((day) => day.partial) && (
         <text x={padLeft} y={padTop - 2} className="fill-amber-400 text-[7px]">
           {labels.partial}
         </text>
       )}
     </svg>
-  );
-}
-
-export function WeekDayRatings({ days, className }: { days: DailyCalories[]; className?: string }) {
-  return (
-    <div
-      className={cn("grid w-full grid-cols-7 items-center", className)}
-      style={{
-        paddingLeft: `${(PAD_LEFT / WIDTH) * 100}%`,
-        paddingRight: `${(PAD_RIGHT / WIDTH) * 100}%`,
-      }}
-    >
-      {days.map((day) => (
-        <span key={day.date} className="flex justify-center">
-          {day.rating ? (
-            <NutriScoreBadge
-              rating={day.rating}
-              className="h-5 min-w-6 px-1.5 text-[11px]"
-            />
-          ) : (
-            <span className="text-[12px] text-zinc-600">—</span>
-          )}
-        </span>
-      ))}
-    </div>
   );
 }

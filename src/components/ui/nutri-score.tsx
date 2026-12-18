@@ -36,6 +36,11 @@ function chevron(index: number) {
   return `${points.join(" ")} Z`;
 }
 
+export function nutriScoreBand(rating: string) {
+  const normalized = rating.trim().toUpperCase();
+  return BANDS.find((item) => item.letter === normalized.charAt(0));
+}
+
 /** Compact grade chip for list rows: just the letter in its band color. */
 export function NutriScoreBadge({
   rating,
@@ -45,7 +50,7 @@ export function NutriScoreBadge({
   className?: string;
 }) {
   const normalized = rating.trim().toUpperCase();
-  const band = BANDS.find((item) => item.letter === normalized.charAt(0));
+  const band = nutriScoreBand(normalized);
   if (!band) return null;
   return (
     <span

@@ -5,6 +5,7 @@ import { requireApiUser } from "@/lib/auth/require-user";
 import { ApiError, apiError, json, readJson } from "@/lib/api/response";
 import { scanCreateSchema } from "@/lib/validations";
 import { processScan } from "@/lib/scans/process";
+import { createImageScan } from "@/lib/scans/create";
 import { scanInclude } from "@/lib/scans/queries";
 import { fetchBarcodeProduct } from "@/lib/products/open-food-facts";
 
@@ -18,6 +19,11 @@ export async function POST(request: Request) {
     const existing = await prisma.scan.findUnique({ where: { userId_clientMutationId: { userId: user.id, clientMutationId: input.clientMutationId } }, include: scanInclude });
     if (existing) return json({ data: { id: existing.id, status: existing.status } });
 
+    if (input.source === "IMAGE" && input.mediaId) {
+      const scan = await createImageScan({ userId: user.id, mediaId: input.mediaId, clientMutationId: input.clientMutationId });
+      if (scan.created) after(() => processScan(scan.id, scan.attempt));
+      return json({ data: { id: scan.id, status: scan.status } }, { status: 202 });
+    }
     if (input.mediaId) {
       const media = await prisma.mediaAsset.findFirst({ where: { id: input.mediaId, userId: user.id, status: "READY" } });
       if (!media) throw new ApiError(400, "INVALID_MEDIA", "Upload a valid image first.");

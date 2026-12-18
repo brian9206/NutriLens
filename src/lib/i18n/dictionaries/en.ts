@@ -564,6 +564,17 @@ const en = {
     couldNotStartAnalysis: "Could not start analysis.",
     invalidInput: "Invalid input — {details}",
   },
+  share: {
+    resultsTitle: "Shared meals",
+    resultsCopy: "Photos you shared to NutriLens are analyzed here and saved to your diary.",
+    uploadFailed: {
+      one: "{count} photo could not be uploaded.",
+      other: "{count} photos could not be uploaded.",
+    },
+    noPhotos: "No photos were received from the share sheet.",
+    viewDiary: "Open diary",
+    scanMore: "Scan more",
+  },
   scans: {
     // Only the status words survive: the scan archive is the diary history now.
     statusCompleted: "Completed",

@@ -559,6 +559,17 @@ const zhTW = {
     couldNotStartAnalysis: "無法開始分析。",
     invalidInput: "輸入內容有誤 — {details}",
   },
+  share: {
+    resultsTitle: "分享的餐點",
+    resultsCopy: "分享到 NutriLens 的照片會在這裡分析，並儲存到你的飲食日記。",
+    uploadFailed: {
+      one: "{count} 張照片無法上傳。",
+      other: "{count} 張照片無法上傳。",
+    },
+    noPhotos: "沒有收到分享的照片。",
+    viewDiary: "開啟日記",
+    scanMore: "掃描更多",
+  },
   scans: {
     // 只保留狀態用語：掃描紀錄已併入飲食日記的歷史。
     statusCompleted: "已完成",

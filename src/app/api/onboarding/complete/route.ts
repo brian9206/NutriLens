@@ -2,6 +2,7 @@ import { prisma } from "@/lib/db";
 import { requireApiUser } from "@/lib/auth/require-user";
 import { apiError, json, readJson } from "@/lib/api/response";
 import { onboardingSchema } from "@/lib/validations";
+import { calorieMethodFor } from "@/lib/nutrition/calculations";
 import { localDateFor } from "@/lib/utils";
 
 export async function POST(request: Request) {
@@ -23,6 +24,7 @@ export async function POST(request: Request) {
           ageCapturedAt: new Date(),
           weightKg: input.weightKg,
           heightCm: input.heightCm,
+          bodyFatPct: input.bodyFatPct ?? null,
           activityLevel: input.activityLevel,
           version: { increment: 1 },
         },
@@ -33,6 +35,7 @@ export async function POST(request: Request) {
           age: input.age,
           weightKg: input.weightKg,
           heightCm: input.heightCm,
+          bodyFatPct: input.bodyFatPct ?? null,
           activityLevel: input.activityLevel,
         },
       });
@@ -45,6 +48,7 @@ export async function POST(request: Request) {
           carbsGrams: input.carbsGrams,
           fatsGrams: input.fatsGrams,
           hydrationMl: input.hydrationMl,
+          calorieMethod: calorieMethodFor(input.bodyFatPct),
           manualOverride: true,
           sourceProfileVersion: profile.version,
         },

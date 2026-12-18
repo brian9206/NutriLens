@@ -17,7 +17,7 @@ export function OnboardingReview(p: Props) {
     <h1 className="font-display text-3xl font-extrabold tracking-tight">{t("onboarding.reviewTitle")}</h1>
     <p className="mt-2 text-sm leading-6 text-zinc-400">{t("onboarding.reviewCopy")}</p>
     <Card className="mt-5 space-y-4">
-      <NumberField label={t("onboarding.dailyCalories")} value={p.calories} unit={t("common.kcal")} min={1} max={20000} onChange={p.setCalories} />
+      <NumberField label={t("onboarding.dailyCalories")} value={p.calories} unit={t("common.kcal")} min={1} max={20000} step={1} onChange={p.setCalories} />
       <div className="grid grid-cols-3 gap-2">
         <SmallNumber label={t("diary.proteinG")} value={p.protein} setValue={p.setProtein} />
         <SmallNumber label={t("diary.carbsG")} value={p.carbs} setValue={p.setCarbs} />

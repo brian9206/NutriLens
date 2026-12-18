@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { Check } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/misc";
@@ -14,8 +15,34 @@ export function ChoiceStep({ title, copy, children }: { title: string; copy: str
   return <div className="animate-fade-up"><h1 className="font-display text-3xl font-extrabold tracking-tight">{title}</h1><p className="mb-5 mt-2 text-sm leading-6 text-zinc-400">{copy}</p><div className="grid gap-2 md:grid-cols-2">{children}</div></div>;
 }
 
-export function NumberField({ label, value, unit, min, max, onChange }: { label: string; value: number; unit: string; min: number; max: number; onChange: (n: number) => void }) {
-  return <div><div className="mb-1.5 flex items-center justify-between"><Label className="mb-0">{label}</Label><span className="text-xs font-bold text-amber-400">{value} {unit}</span></div><input aria-label={label} type="range" min={min} max={max} value={value} onChange={(e) => onChange(Number(e.target.value))} className="h-11 w-full accent-amber-500" /></div>;
+export function NumberField({ label, value, unit, min, max, step = "any", onChange }: { label: string; value: number; unit: string; min: number; max: number; step?: number | string; onChange: (n: number) => void }) {
+  const [draft, setDraft] = useState(String(value));
+  const [syncedValue, setSyncedValue] = useState(value);
+  if (syncedValue !== value) {
+    setSyncedValue(value);
+    const parsed = Number(draft);
+    if (draft.trim() === "" || !Number.isFinite(parsed) || parsed !== value) setDraft(String(value));
+  }
+  function handleChange(next: string) {
+    setDraft(next);
+    const parsed = Number(next);
+    if (next.trim() !== "" && Number.isFinite(parsed) && parsed >= min && parsed <= max) onChange(parsed);
+  }
+  function handleBlur() {
+    const parsed = Number(draft);
+    if (draft.trim() === "" || !Number.isFinite(parsed)) {
+      setDraft(String(value));
+      return;
+    }
+    const clamped = Math.min(max, Math.max(min, parsed));
+    if (clamped !== parsed) {
+      setDraft(String(clamped));
+      onChange(clamped);
+      return;
+    }
+    setDraft(String(parsed));
+  }
+  return <div><div className="mb-1.5 flex items-center justify-between"><Label className="mb-0">{label}</Label><span className="text-xs font-bold text-amber-400">{value} {unit}</span></div><Input aria-label={label} type="number" inputMode="decimal" min={min} max={max} step={step} value={draft} onChange={(e) => handleChange(e.target.value)} onBlur={handleBlur} /></div>;
 }
 
 export function SmallNumber({ label, value, setValue, min = "0", max, step }: { label: string; value: string; setValue: (v: string) => void; min?: string; max?: string; step?: string }) {

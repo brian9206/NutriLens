@@ -1,10 +1,28 @@
 import { describe, expect, it } from "vitest";
-import { calculateCalorieTarget, calculateHydrationTarget, calculateMacroTargets, matchAllergens, scaleNutrients } from "@/lib/nutrition/calculations";
+import { calculateCalorieTarget, calculateHydrationTarget, calculateMacroTargets, calorieMethodFor, matchAllergens, scaleNutrients } from "@/lib/nutrition/calculations";
 
 describe("calorie targets", () => {
   it("preserves the documented generic formula", () => {
     expect(calculateCalorieTarget(70, 170, 25, "MODERATE")).toBe(2546);
     expect(calculateCalorieTarget(70, 170, 22, "LIGHT")).toBe(2279);
+  });
+
+  it("uses Katch-McArdle when body fat is provided", () => {
+    expect(calculateCalorieTarget(70, 170, 25, "MODERATE", 20)).toBe(2448);
+    expect(calculateCalorieTarget(70, 150, 40, "MODERATE", 20)).toBe(2448);
+  });
+
+  it("falls back to Mifflin when body fat is missing or invalid", () => {
+    expect(calculateCalorieTarget(70, 170, 25, "MODERATE", null)).toBe(2546);
+    expect(calculateCalorieTarget(70, 170, 25, "MODERATE", 0)).toBe(2546);
+    expect(calculateCalorieTarget(70, 170, 25, "MODERATE", 100)).toBe(2546);
+  });
+
+  it("reports which formula applies", () => {
+    expect(calorieMethodFor(20)).toBe("katch-mcardle-v1");
+    expect(calorieMethodFor(null)).toBe("mifflin-generic-v1");
+    expect(calorieMethodFor(undefined)).toBe("mifflin-generic-v1");
+    expect(calorieMethodFor(0)).toBe("mifflin-generic-v1");
   });
 });
 

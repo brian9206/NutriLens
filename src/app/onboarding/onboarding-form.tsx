@@ -19,6 +19,7 @@ const STEP_KEYS: readonly TranslationKey[] = [
   "onboarding.stepDiet",
   "onboarding.stepBody",
   "onboarding.stepActivity",
+  "onboarding.stepBodyFat",
   "onboarding.stepReview",
 ];
 const DEFAULT_AGE = 25;
@@ -27,6 +28,16 @@ const DEFAULT_HEIGHT_CM = 170;
 const DEFAULT_ACTIVITY: Activity = "MODERATE";
 const DEFAULT_CALORIES = calculateCalorieTarget(DEFAULT_WEIGHT_KG, DEFAULT_HEIGHT_CM, DEFAULT_AGE, DEFAULT_ACTIVITY);
 const DEFAULT_MACROS = calculateMacroTargets(DEFAULT_CALORIES);
+const BODY_FAT_MIN = 3;
+const BODY_FAT_MAX = 60;
+
+function parseBodyFat(raw: string): number | null {
+  const trimmed = raw.trim();
+  if (trimmed === "") return null;
+  const value = Number(trimmed);
+  if (!Number.isFinite(value) || value < BODY_FAT_MIN || value > BODY_FAT_MAX) return null;
+  return value;
+}
 
 export function OnboardingForm({ initialName, allergies, alreadyComplete }: Props) {
   const router = useRouter();
@@ -41,6 +52,7 @@ export function OnboardingForm({ initialName, allergies, alreadyComplete }: Prop
   const [age, setAge] = useState(DEFAULT_AGE);
   const [weightKg, setWeightKg] = useState(DEFAULT_WEIGHT_KG);
   const [heightCm, setHeightCm] = useState(DEFAULT_HEIGHT_CM);
+  const [bodyFat, setBodyFat] = useState("");
   const [activity, setActivity] = useState<Activity>(DEFAULT_ACTIVITY);
   const [calories, setCalories] = useState(DEFAULT_CALORIES);
   const [protein, setProtein] = useState(String(DEFAULT_MACROS.proteinGrams));
@@ -49,6 +61,7 @@ export function OnboardingForm({ initialName, allergies, alreadyComplete }: Prop
   const [hydration, setHydration] = useState(String(calculateHydrationTarget(DEFAULT_WEIGHT_KG)));
   const [offlineCache, setOfflineCache] = useState(false);
   const timezone = useMemo(() => Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC", []);
+  const bodyFatInvalid = bodyFat.trim() !== "" && parseBodyFat(bodyFat) === null;
 
   function suggestMacros(nextCalories: number) {
     const suggested = calculateMacroTargets(nextCalories);
@@ -57,8 +70,8 @@ export function OnboardingForm({ initialName, allergies, alreadyComplete }: Prop
     setFats(String(suggested.fatsGrams));
   }
   function updateCalories(nextCalories: number) { setCalories(nextCalories); suggestMacros(nextCalories); }
-  function recalc(a = age, w = weightKg, h = heightCm, act = activity) {
-    updateCalories(calculateCalorieTarget(w, h, a, act));
+  function recalc(a = age, w = weightKg, h = heightCm, act = activity, bfRaw = bodyFat) {
+    updateCalories(calculateCalorieTarget(w, h, a, act, parseBodyFat(bfRaw)));
     if (w !== weightKg) setHydration(String(calculateHydrationTarget(w)));
   }
   function skip() {
@@ -67,18 +80,19 @@ export function OnboardingForm({ initialName, allergies, alreadyComplete }: Prop
     if (step === 2) { setDiet("OMNIVORE"); setAllergyIds([]); }
     if (step === 3) {
       setAge(DEFAULT_AGE); setWeightKg(DEFAULT_WEIGHT_KG); setHeightCm(DEFAULT_HEIGHT_CM);
-      updateCalories(calculateCalorieTarget(DEFAULT_WEIGHT_KG, DEFAULT_HEIGHT_CM, DEFAULT_AGE, DEFAULT_ACTIVITY));
+      updateCalories(calculateCalorieTarget(DEFAULT_WEIGHT_KG, DEFAULT_HEIGHT_CM, DEFAULT_AGE, DEFAULT_ACTIVITY, parseBodyFat(bodyFat)));
       setHydration(String(calculateHydrationTarget(DEFAULT_WEIGHT_KG)));
     }
     if (step === 4) { setActivity(DEFAULT_ACTIVITY); recalc(age, weightKg, heightCm, DEFAULT_ACTIVITY); }
-    setStep((s) => Math.min(5, s + 1));
+    if (step === 5) { setBodyFat(""); recalc(age, weightKg, heightCm, activity, ""); }
+    setStep((s) => Math.min(6, s + 1));
   }
   async function complete() {
     setError(""); setSaving(true);
     try {
       const response = await fetch("/api/onboarding/complete", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, goal, diet, age, weightKg, heightCm, activityLevel: activity, timezone, calories, proteinGrams: protein, carbsGrams: carbs, fatsGrams: fats, hydrationMl: hydration, allergyIds, aiConsent: true, offlineCache }),
+        body: JSON.stringify({ name, goal, diet, age, weightKg, heightCm, bodyFatPct: parseBodyFat(bodyFat), activityLevel: activity, timezone, calories, proteinGrams: protein, carbsGrams: carbs, fatsGrams: fats, hydrationMl: hydration, allergyIds, aiConsent: true, offlineCache }),
       });
       const body = await response.json();
       if (!response.ok) throw new Error(body.error?.message ?? t("onboarding.couldNotSave"));
@@ -99,7 +113,7 @@ export function OnboardingForm({ initialName, allergies, alreadyComplete }: Prop
         <Progress value={((step + 1) / STEP_KEYS.length) * 100} />
       </div>
       <div className="flex-1">
-        {step < 5 ? (
+        {step < 6 ? (
           <OnboardingSteps
             step={step} name={name} setName={setName} goal={goal} setGoal={setGoal} diet={diet} setDiet={setDiet}
             allergyIds={allergyIds} setAllergyIds={setAllergyIds} allergies={allergies}
@@ -107,14 +121,16 @@ export function OnboardingForm({ initialName, allergies, alreadyComplete }: Prop
             setAge={(v) => { setAge(v); recalc(v); }} setWeight={(v) => { setWeightKg(v); recalc(age, v); }}
             setHeight={(v) => { setHeightCm(v); recalc(age, weightKg, v); }}
             selectActivity={(v) => { setActivity(v); recalc(age, weightKg, heightCm, v); }}
+            bodyFat={bodyFat} setBodyFat={(v) => { setBodyFat(v); recalc(age, weightKg, heightCm, activity, v); }}
+            bodyFatError={bodyFatInvalid ? t("onboarding.bodyFatRangeError") : undefined}
           />
         ) : (
           <OnboardingReview {...{ calories, setCalories: updateCalories, protein, setProtein, carbs, setCarbs, fats, setFats, hydration, setHydration, offlineCache, setOfflineCache, alreadyComplete, error }} />
         )}
       </div>
       <div className="sticky bottom-0 mt-6 flex gap-3 bg-zinc-950 py-3">
-        {step < 5 && <Button variant="outline" className="flex-1" onClick={skip}>{t("onboarding.skip")}</Button>}
-        {step < 5 ? <Button className="flex-[2]" onClick={() => setStep((s) => Math.min(5, s + 1))}>{t("onboarding.continue")} <ArrowRight className="size-4" /></Button> : <Button className="w-full" onClick={complete} disabled={saving || !protein || !carbs || !fats || !hydration}>{saving ? <Loader2 className="size-4 animate-spin" /> : <Check className="size-4" />}{saving ? t("onboarding.saving") : t("onboarding.saveAndContinue")}</Button>}
+        {step < 6 && <Button variant="outline" className="flex-1" onClick={skip}>{t("onboarding.skip")}</Button>}
+        {step < 6 ? <Button className="flex-[2]" onClick={() => setStep((s) => Math.min(6, s + 1))} disabled={step === 5 && bodyFatInvalid}>{t("onboarding.continue")} <ArrowRight className="size-4" /></Button> : <Button className="w-full" onClick={complete} disabled={saving || !protein || !carbs || !fats || !hydration}>{saving ? <Loader2 className="size-4 animate-spin" /> : <Check className="size-4" />}{saving ? t("onboarding.saving") : t("onboarding.saveAndContinue")}</Button>}
       </div>
     </div>
   );

@@ -150,6 +150,7 @@ model Profile {
   ageCapturedAt DateTime      @default(now())
   weightKg      Decimal       @db.Decimal(6, 2)
   heightCm      Decimal       @db.Decimal(6, 2)
+  bodyFatPct    Decimal?      @db.Decimal(5, 2)
   activityLevel ActivityLevel @default(MODERATE)
   unitSystem    String        @default("METRIC")
   avatarMediaId String?

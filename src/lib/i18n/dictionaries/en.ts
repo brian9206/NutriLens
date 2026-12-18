@@ -752,6 +752,7 @@ const en = {
     stepDiet: "Diet",
     stepBody: "Body",
     stepActivity: "Activity",
+    stepBodyFat: "Body fat",
     stepReview: "Review",
     defaultName: "Health Explorer",
     welcomeTitle: "Welcome to",
@@ -770,7 +771,14 @@ const en = {
       "Matching uses ingredient text, not the AI. Missing ingredients produce an unknown state.",
     bodyTitle: "Your body",
     bodyCopy:
-      "The calorie estimate uses a generic Mifflin-style equation and is not medical advice.",
+      "The calorie estimate uses a generic Mifflin-style equation and is not medical advice. You can add body fat % in a later step to use Katch-McArdle.",
+    bodyFatTitle: "Body fat percentage",
+    bodyFatCopy:
+      "Optional. If you know your body fat percentage, the calorie estimate uses the Katch-McArdle formula; leave it blank to use Mifflin-St Jeor. This is not medical advice.",
+    bodyFatLabel: "Body fat percentage (optional)",
+    bodyFatPlaceholder: "Leave blank if unknown",
+    bodyFatRangeError: "Enter a body fat percentage between 3 and 60, or leave it blank.",
+    unitPercent: "%",
     activityTitle: "Activity level",
     activityCopy: "Choose the closest description for a typical week.",
     age: "Age",

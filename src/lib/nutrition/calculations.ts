@@ -7,9 +7,26 @@ export const ACTIVITY_MULTIPLIER = {
 } as const;
 
 export type Activity = keyof typeof ACTIVITY_MULTIPLIER;
+export type CalorieMethod = "katch-mcardle-v1" | "mifflin-generic-v1";
 
-export function calculateCalorieTarget(weightKg: number, heightCm: number, age: number, activity: Activity) {
-  const bmr = 10 * weightKg + 6.25 * heightCm - 5 * age + 5;
+function hasValidBodyFat(bodyFatPct: number | null | undefined): bodyFatPct is number {
+  return typeof bodyFatPct === "number" && Number.isFinite(bodyFatPct) && bodyFatPct > 0 && bodyFatPct < 100;
+}
+
+export function calorieMethodFor(bodyFatPct?: number | null): CalorieMethod {
+  return hasValidBodyFat(bodyFatPct) ? "katch-mcardle-v1" : "mifflin-generic-v1";
+}
+
+export function calculateCalorieTarget(
+  weightKg: number,
+  heightCm: number,
+  age: number,
+  activity: Activity,
+  bodyFatPct?: number | null,
+) {
+  const bmr = hasValidBodyFat(bodyFatPct)
+    ? 370 + 21.6 * (weightKg * (1 - bodyFatPct / 100))
+    : 10 * weightKg + 6.25 * heightCm - 5 * age + 5;
   return Math.round(bmr * ACTIVITY_MULTIPLIER[activity]);
 }
 

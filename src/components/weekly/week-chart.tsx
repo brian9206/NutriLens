@@ -141,7 +141,7 @@ export function WeekChart({
               <text
                 key={`rating-${day.date}`}
                 x={x}
-                y={baseHeight + 13}
+                y={baseHeight + 9}
                 textAnchor="middle"
                 dominantBaseline="central"
                 className="fill-zinc-600 text-[7px]"
